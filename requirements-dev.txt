@@ -1,0 +1,3 @@
+# Só para rodar os testes localmente; o Streamlit Cloud não instala este arquivo.
+-r requirements.txt
+pytest==8.4.2

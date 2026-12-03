@@ -1,0 +1,30 @@
+# Dados brutos da Receita (vários GB) e o parquet COMPLETO, que contém razão
+# social, nome fantasia, CNPJ, endereço, telefones e e-mail.
+# Nada em dados/ vai para o repositório.
+dados/
+
+# publicado/ é justamente o que VAI para o repositório (parquet sem campo
+# sensível + dicionário em JSON), então não entra nesta lista.
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Editores / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+referencia_bi/

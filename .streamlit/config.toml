@@ -1,0 +1,16 @@
+# Tema claro fixo: o protótipo é apresentado ao time de design, e a paleta
+# dos gráficos (em CORES, no app.py) foi escolhida sobre fundo claro.
+[theme]
+base = "light"
+primaryColor = "#3E6E8E"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F4F6F8"
+textColor = "#1C2733"
+font = "sans serif"
+
+[server]
+# o app só lê arquivos do repositório; não recebe upload
+maxUploadSize = 1
+
+[browser]
+gatherUsageStats = false
