@@ -134,7 +134,7 @@ class TestKeysEstaticas:
         """Se uma aba parar de aparecer aqui, o detector cegou."""
         chaves = {chave for _, chave, _ in keys_literais}
         for prefixo in ("visao_", "territorio_", "perfil_", "evolucao_",
-                        "dicionario_", "sidebar_"):
+                        "dicionario_", "sidebar_", "cruzamento_"):
             assert any(c.startswith(prefixo) for c in chaves), prefixo
 
     def test_o_app_tem_elementos_com_id(self, chamadas):
@@ -196,7 +196,7 @@ class TestKeysEstaticas:
 
     def test_key_de_grafico_tem_prefixo_da_aba(self, arvore):
         prefixos = ("visao_", "territorio_", "perfil_", "evolucao_",
-                    "dicionario_", "sidebar_", "filtro_")
+                    "dicionario_", "sidebar_", "filtro_", "cruzamento_")
         fora_do_padrao = []
         for no in ast.walk(arvore):
             if (isinstance(no, ast.Call) and isinstance(no.func, ast.Name)
@@ -363,3 +363,155 @@ class TestOrdemExplicitaDasCategorias:
             assert isinstance(ordens[0].value, ast.Name)
             assert ordens[0].value.id == "ORDEM_OPCAO"
         assert vistos == alvos, f"faltou achar {alvos - vistos}"
+
+
+# --------------------------------------------------------------------------
+# Aba CNPJ × COFEN
+# --------------------------------------------------------------------------
+
+
+@pytest.fixture
+def projeto_com_cofen(projeto_com_parquet: Path, arquivos_cofen) -> Path:
+    """Acrescenta uma coleta do COFEN ao repositório falso.
+
+    Os municípios da fixture do COFEN são os mesmos dos zips falsos, para o
+    casamento ter o que casar.
+    """
+    import cofen
+
+    df_uf, mun = cofen.le_estados(arquivos_cofen[0])
+    nacional = cofen.le_nacional(arquivos_cofen[1])
+    cofen.escreve_publicacao_cofen(df_uf, mun, nacional, "2026-12-08",
+                                   projeto_com_parquet / "publicado")
+    return projeto_com_parquet
+
+
+class TestAbaCruzamento:
+    def test_aba_aparece_e_o_app_roda(self, projeto_com_cofen: Path):
+        AppTest = pytest.importorskip(
+            "streamlit.testing.v1", reason="streamlit não instalado"
+        ).AppTest
+
+        at = AppTest.from_file(str(APP), default_timeout=90).run()
+        assert not at.exception, [str(e) for e in at.exception]
+
+    def test_sem_cofen_a_aba_nao_aparece_e_nada_quebra(self, projeto_com_parquet: Path):
+        """O app tem de rodar igual num repositório sem dados do COFEN."""
+        AppTest = pytest.importorskip(
+            "streamlit.testing.v1", reason="streamlit não instalado"
+        ).AppTest
+
+        import cofen
+        assert cofen.datas_disponiveis(projeto_com_parquet / "publicado") == []
+        at = AppTest.from_file(str(APP), default_timeout=90).run()
+        assert not at.exception, [str(e) for e in at.exception]
+
+    def test_cards_do_cofen_aparecem(self, projeto_com_cofen: Path):
+        AppTest = pytest.importorskip(
+            "streamlit.testing.v1", reason="streamlit não instalado"
+        ).AppTest
+
+        at = AppTest.from_file(str(APP), default_timeout=90).run()
+        assert not at.exception, [str(e) for e in at.exception]
+        rotulos = [m.label for m in at.metric]
+        assert "Profissionais (COFEN, Brasil)" in rotulos
+        assert "Ativos por 1.000 profissionais" in rotulos
+
+    def test_o_aviso_de_bases_diferentes_esta_na_tela(self, projeto_com_cofen: Path):
+        AppTest = pytest.importorskip(
+            "streamlit.testing.v1", reason="streamlit não instalado"
+        ).AppTest
+
+        at = AppTest.from_file(str(APP), default_timeout=90).run()
+        assert not at.exception
+        texto = " ".join(str(w.value) for w in at.warning)
+        assert "contam coisas diferentes" in texto
+
+    def test_slider_do_minimo_de_profissionais(self, projeto_com_cofen: Path):
+        AppTest = pytest.importorskip(
+            "streamlit.testing.v1", reason="streamlit não instalado"
+        ).AppTest
+
+        at = AppTest.from_file(str(APP), default_timeout=90).run()
+        assert not at.exception
+        at.session_state["cruzamento_minimo_profissionais"] = 0
+        at = at.run()
+        assert not at.exception, [str(e) for e in at.exception]
+
+
+class TestAbaCruzamentoUsaOsMesmosDados:
+    """A aba CNPJ × COFEN tem de usar o recorte e a competência da lateral.
+
+    Quando o parquet publicado foi sobrescrito por um de 3 registros, a aba
+    mostrou "1 estabelecimento ativo no Brasil". A causa era o arquivo, não a
+    ligação — mas sem teste não havia como distinguir as duas coisas, e é
+    isto que os testes abaixo fixam.
+    """
+
+    def test_recebe_o_dataframe_filtrado_e_a_competencia(self, arvore):
+        """Estático: a chamada passa `filtrado` e `competencia`, não `df`."""
+        chamadas = [
+            no for no in ast.walk(arvore)
+            if isinstance(no, ast.Call) and isinstance(no.func, ast.Name)
+            and no.func.id == "aba_cruzamento"
+        ]
+        assert len(chamadas) == 1, "esperada uma única chamada a aba_cruzamento"
+        argumentos = [a.id for a in chamadas[0].args if isinstance(a, ast.Name)]
+        assert argumentos[0] == "filtrado", (
+            f"a aba recebe {argumentos[0]!r}; tem de receber o recorte filtrado")
+        assert argumentos[1] == "competencia", (
+            "a aba tem de receber a competência selecionada na lateral")
+
+    def test_todas_as_abas_de_dados_usam_o_mesmo_recorte(self, arvore):
+        """Nenhuma aba pode ler o conjunto inteiro por conta própria."""
+        esperado = {
+            "aba_visao_geral": "filtrado",
+            "aba_territorio": "filtrado",
+            "aba_perfil": "filtrado",
+            "aba_evolucao": "filtrado",
+            "aba_cruzamento": "filtrado",
+        }
+        vistos = {}
+        for no in ast.walk(arvore):
+            if (isinstance(no, ast.Call) and isinstance(no.func, ast.Name)
+                    and no.func.id in esperado and no.args
+                    and isinstance(no.args[0], ast.Name)):
+                vistos[no.func.id] = no.args[0].id
+        assert vistos == esperado
+
+    def test_a_aba_nao_tem_seletor_proprio_de_competencia(self, arvore):
+        """O único seletor dela é o da data de coleta do COFEN."""
+        for no in ast.walk(arvore):
+            if not (isinstance(no, ast.FunctionDef) and no.name == "aba_cruzamento"):
+                continue
+            chaves = [
+                kw.value.value
+                for interno in ast.walk(no)
+                if isinstance(interno, ast.Call)
+                for kw in interno.keywords
+                if kw.arg == "key" and isinstance(kw.value, ast.Constant)
+            ]
+            assert not any("competencia" in c for c in chaves), chaves
+            return
+        pytest.fail("aba_cruzamento não encontrada")
+
+    def test_o_filtro_da_lateral_muda_os_numeros_da_aba(self, projeto_com_cofen: Path):
+        """Execução: filtrar por situação muda o card de ativos da aba."""
+        AppTest = pytest.importorskip(
+            "streamlit.testing.v1", reason="streamlit não instalado"
+        ).AppTest
+
+        at = AppTest.from_file(str(APP), default_timeout=90).run()
+        assert not at.exception, [str(e) for e in at.exception]
+        antes = {m.label: m.value for m in at.metric}
+        assert antes["Estabelecimentos ativos (CNPJ)"] != "0"
+
+        at.session_state["filtro_situacao_cadastral_descricao"] = ["BAIXADA"]
+        at = at.run()
+        assert not at.exception, [str(e) for e in at.exception]
+        depois = {m.label: m.value for m in at.metric}
+        # sem nenhuma ATIVA no recorte, o card da aba tem de zerar
+        assert depois["Estabelecimentos ativos (CNPJ)"] == "0"
+        # e o lado COFEN não se move: o filtro é só do lado CNPJ
+        assert depois["Profissionais (COFEN, Brasil)"] == \
+            antes["Profissionais (COFEN, Brasil)"]

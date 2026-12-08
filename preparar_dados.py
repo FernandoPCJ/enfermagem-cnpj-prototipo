@@ -20,6 +20,7 @@ from pathlib import Path
 
 import pandas as pd
 
+import cofen
 from cnpj_publicacao import PASTA_PUBLICADO, escreve_publicacao
 from cnpj_layout import (
     CNAE_ENFERMAGEM,
@@ -463,11 +464,63 @@ def publica_do_parquet(competencia: str, saida: Path,
     return caminhos
 
 
+def prepara_cofen(caminho_estados: Path, caminho_nacional: Path, data: str,
+                  saida: Path = Path("dados/processados"),
+                  raiz_publicacao: Path = PASTA_PUBLICADO,
+                  competencia: str | None = None) -> dict[str, Path]:
+    """Lê os JSON do COFEN, publica os agregados e confere o casamento."""
+    log.info("lendo os dados do COFEN")
+    df_uf, df_mun = cofen.le_estados(caminho_estados)
+    nacional = cofen.le_nacional(caminho_nacional)
+    log.info("   %s UFs, %s municípios, %s profissionais no nacional",
+             len(df_uf), f"{len(df_mun):,}",
+             f"{nacional['totalizadores']['total_profissionais']:,}")
+    soma = cofen.soma_das_ufs(df_uf)
+    log.info("   soma das UFs: %s (+%s sem UF = %s)", f"{soma:,}",
+             f"{nacional['totalizadores']['total_profissionais'] - soma:,}",
+             f"{nacional['totalizadores']['total_profissionais']:,}")
+
+    caminhos = cofen.escreve_publicacao_cofen(df_uf, df_mun, nacional, data,
+                                              raiz_publicacao)
+    for nome, caminho in caminhos.items():
+        log.info("   %s: %s", nome, caminho)
+
+    competencia = competencia or ultima_competencia_preparada(saida)
+    if competencia is None:
+        log.warning("nenhum parquet completo em %s — o relatório de casamento "
+                    "precisa dele; rode a preparação do CNPJ antes", saida)
+        return caminhos
+
+    log.info("conferindo o casamento de municípios contra a competência %s",
+             competencia)
+    completo = pd.read_parquet(caminho_parquet_completo(competencia, saida),
+                               columns=["uf", "municipio_descricao"])
+    receita = cofen.chaves_da_receita(completo)
+    relatorio = cofen.relatorio_casamento(df_mun, receita)
+    print(cofen.formata_relatorio(relatorio))
+    return caminhos
+
+
+def ultima_competencia_preparada(saida: Path) -> str | None:
+    """Competência mais recente com parquet completo no disco."""
+    pasta = Path(saida)
+    if not pasta.is_dir():
+        return None
+    prefixo = "estabelecimentos_enfermagem_"
+    competencias = sorted(
+        (p.stem[len(prefixo):] for p in pasta.glob(f"{prefixo}*.parquet")),
+        reverse=True,
+    )
+    return competencias[0] if competencias else None
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Prepara o parquet de estabelecimentos de enfermagem (CNAE 8650-0/01)."
     )
-    parser.add_argument("--competencia", required=True, help="competência no formato AAAA-MM")
+    parser.add_argument("--competencia",
+                        help="competência no formato AAAA-MM; no modo COFEN é "
+                             "opcional (usa a mais recente já preparada)")
     parser.add_argument("--origem", type=Path,
                         help="pasta com os .zip da Receita (ex.: dados/brutos/2026-08); "
                              "obrigatório, exceto com --somente-publicacao")
@@ -477,14 +530,38 @@ def main(argv: list[str] | None = None) -> int:
                         help=f"pasta da versão de publicação (padrão: {PASTA_PUBLICADO})")
     parser.add_argument("--chunksize", type=int, default=CHUNKSIZE_PADRAO,
                         help=f"linhas por pedaço de leitura (padrão: {CHUNKSIZE_PADRAO})")
+    parser.add_argument("--cofen", type=Path,
+                        help="JSON do COFEN por UF (chave \"estados\")")
+    parser.add_argument("--cofen-nacional", type=Path,
+                        help="JSON do COFEN sem filtro de UF (chave \"brasil\")")
+    parser.add_argument("--data-cofen",
+                        help="data da coleta do COFEN, AAAA-MM-DD")
     parser.add_argument("--somente-publicacao", action="store_true",
                         help="gera só a versão de publicação, a partir do parquet "
                              "completo que já está no disco (não relê os zips)")
     args = parser.parse_args(argv)
 
-    if not re.fullmatch(r"\d{4}-\d{2}", args.competencia):
+    modo_cofen = any((args.cofen, args.cofen_nacional, args.data_cofen))
+    if modo_cofen:
+        faltando = [nome for nome, valor in (
+            ("--cofen", args.cofen),
+            ("--cofen-nacional", args.cofen_nacional),
+            ("--data-cofen", args.data_cofen),
+        ) if not valor]
+        if faltando:
+            parser.error("no modo COFEN são necessários: " + ", ".join(faltando))
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", args.data_cofen):
+            parser.error("--data-cofen deve estar no formato AAAA-MM-DD")
+        for rotulo, caminho in (("--cofen", args.cofen),
+                                ("--cofen-nacional", args.cofen_nacional)):
+            if not caminho.is_file():
+                parser.error(f"{rotulo} não é um arquivo: {caminho}")
+
+    if args.competencia and not re.fullmatch(r"\d{4}-\d{2}", args.competencia):
         parser.error("--competencia deve estar no formato AAAA-MM")
-    if not args.somente_publicacao:
+    if not modo_cofen and not args.competencia:
+        parser.error("--competencia é obrigatório")
+    if not modo_cofen and not args.somente_publicacao:
         if args.origem is None:
             parser.error("--origem é obrigatório (ou use --somente-publicacao)")
         if not args.origem.is_dir():
@@ -497,7 +574,10 @@ def main(argv: list[str] | None = None) -> int:
         stream=sys.stdout,
     )
 
-    if args.somente_publicacao:
+    if modo_cofen:
+        prepara_cofen(args.cofen, args.cofen_nacional, args.data_cofen,
+                      args.saida, args.publicado, args.competencia)
+    elif args.somente_publicacao:
         try:
             publica_do_parquet(args.competencia, args.saida, args.publicado)
         except FileNotFoundError as erro:

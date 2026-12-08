@@ -26,6 +26,8 @@ import plotly.express as px
 import streamlit as st
 
 import cnpj_agregados as agregados
+import cofen
+import cruzamento
 from cnpj_publicacao import (
     COLUNA_EMPRESA_ID,
     PASTA_PUBLICADO,
@@ -86,6 +88,12 @@ def carrega(competencia: str) -> pd.DataFrame:
 @st.cache_data(show_spinner=False)
 def carrega_dicionario(competencia: str) -> dict:
     return le_dicionario(competencia)
+
+
+@st.cache_data(show_spinner="Carregando os dados do COFEN...")
+def carrega_cofen(data: str):
+    """(por UF, por município, nacional) da coleta publicada do COFEN."""
+    return cofen.le_publicacao_cofen(data)
 
 
 @st.cache_data(show_spinner=False)
@@ -574,6 +582,167 @@ def aba_evolucao(df: pd.DataFrame, competencia: str) -> None:
         st.caption(legenda_parcial + ".")
 
 
+def aba_cruzamento(df: pd.DataFrame, competencia: str, data_cofen: str) -> None:
+    st.subheader("CNPJ × COFEN")
+
+    df_uf_cofen, df_mun_cofen, nacional = carrega_cofen(data_cofen)
+
+    st.caption(
+        f"**CNPJ**: Dados Abertos da Receita Federal, competência "
+        f"{competencia} · **COFEN**: painel público, coletado em {data_cofen}."
+    )
+    st.warning(
+        "**As duas bases contam coisas diferentes.** O COFEN conta "
+        "**profissionais** inscritos nos Conselhos Regionais; o CNPJ conta "
+        "**estabelecimentos** com CNAE 8650-0/01. Um profissional não é um "
+        "estabelecimento, e um estabelecimento pode ter muitos profissionais "
+        "ou nenhum. Por isso nada aqui soma ou subtrai as duas bases: todo "
+        "número cruzado é uma razão explícita (*por 1.000 profissionais*). "
+        "As datas também são diferentes.",
+        icon="⚠️",
+    )
+    st.info(
+        "Os filtros da barra lateral (situação cadastral, porte, matriz/filial…) "
+        "valem **apenas para o lado CNPJ**. O lado COFEN é sempre o total "
+        "publicado da coleta — ele não tem esses atributos.",
+        icon="ℹ️",
+    )
+
+    cards = cruzamento.cards_nacionais(df, nacional)
+    linha1 = st.columns(4)
+    linha1[0].metric("Profissionais (COFEN, Brasil)", numero(cards["profissionais"]))
+    linha1[1].metric("Enfermeiros", numero(cards["enfermeiros"]))
+    linha1[2].metric("Técnicos", numero(cards["tecnicos"]))
+    linha1[3].metric("Auxiliares", numero(cards["auxiliares"]))
+
+    linha2 = st.columns(4)
+    linha2[0].metric("Estabelecimentos ativos (CNPJ)",
+                     numero(cards["estabelecimentos_ativos"]))
+    linha2[1].metric("Ativos por 1.000 profissionais",
+                     f"{cards['ativos_por_mil_prof']:.2f}".replace(".", ",")
+                     if cards["ativos_por_mil_prof"] is not None else "—")
+    linha2[2].metric("Profissionais sem UF no COFEN",
+                     numero(cards["nao_localizados"]))
+    linha2[3].metric("Municípios no COFEN", numero(len(df_mun_cofen)))
+
+    st.caption(
+        "O total nacional do COFEN **não** é a soma das 27 UFs: "
+        f"{numero(cards['nao_localizados'])} profissionais não têm UF "
+        "identificada e só aparecem no número do país. A soma das categorias "
+        "também é maior que o total, porque um profissional pode ter mais de "
+        "uma inscrição — não trate enfermeiros, técnicos e auxiliares como "
+        "partes de um todo."
+    )
+
+    st.divider()
+    st.markdown("**Por UF**")
+    tabela_uf = cruzamento.tabela_por_uf(df, df_uf_cofen)
+    st.dataframe(
+        tabela_uf.rename(columns={
+            "uf": "UF",
+            "profissionais": "Profissionais (COFEN)",
+            "estabelecimentos": "Estabelecimentos",
+            "ativos": "Ativos",
+            "ativos_por_mil_prof": "Ativos / 1.000 prof.",
+            "pct_scp": "% SCP",
+            "scp_por_mil_prof": "SCP / 1.000 prof.",
+        })[["UF", "Profissionais (COFEN)", "Estabelecimentos", "Ativos",
+            "Ativos / 1.000 prof.", "% SCP", "SCP / 1.000 prof."]],
+        width="stretch", hide_index=True, key="cruzamento_tabela_uf",
+        column_config={
+            "% SCP": st.column_config.ProgressColumn(
+                "% SCP", format="%.1f%%", min_value=0, max_value=100),
+        },
+    )
+
+    st.divider()
+    st.markdown("**Profissionais × estabelecimentos ativos, por município**")
+    tabela_mun = cruzamento.marca_destaques(
+        cruzamento.tabela_por_municipio(df, df_mun_cofen))
+    com_ativos = tabela_mun[(tabela_mun["ativos"] > 0)
+                            & (tabela_mun["profissionais"] > 0)]
+    if com_ativos.empty:
+        st.info("Sem municípios com estabelecimento ativo nos filtros escolhidos.")
+    else:
+        fig = px.scatter(
+            com_ativos, x="profissionais", y="ativos",
+            color="pct_scp", log_x=True, log_y=True,
+            hover_name="municipio",
+            hover_data={"profissionais": ":,", "ativos": ":,",
+                        "pct_scp": ":.1f", "ativos_por_mil_prof": ":.2f"},
+            labels={"profissionais": "profissionais inscritos (COFEN)",
+                    "ativos": "estabelecimentos ativos (CNPJ)",
+                    "pct_scp": "% SCP"},
+            color_continuous_scale="Oranges",
+        )
+        destaques = com_ativos[com_ativos["destaque"]]
+        if not destaques.empty:
+            fig.add_scatter(
+                x=destaques["profissionais"], y=destaques["ativos"],
+                mode="markers", name="fora do padrão",
+                marker=dict(size=14, symbol="circle-open",
+                            line=dict(width=2.5, color=CORES[5]), color=CORES[5]),
+                text=destaques["municipio"],
+                hovertemplate="%{text}<extra>fora do padrão</extra>",
+            )
+            fig.update_layout(legend=dict(orientation="h", y=-0.25))
+        mostra_grafico(fig, key="cruzamento_dispersao", altura=620)
+        referencia = tabela_mun.attrs.get("referencia_por_mil")
+        if referencia is not None:
+            st.caption(
+                "Escala logarítmica nos dois eixos. Marcados como fora do "
+                f"padrão os municípios com 200 profissionais ou mais e razão "
+                f"4 vezes acima da do conjunto ({referencia:.2f} ativos por "
+                "1.000 profissionais)."
+                + (f" {len(destaques)} município(s) marcado(s)."
+                   if not destaques.empty else " Nenhum marcado neste recorte.")
+            )
+
+    st.divider()
+    st.markdown("**Mais estabelecimentos ativos por 1.000 profissionais**")
+    minimo = st.slider(
+        "Mínimo de profissionais no município", 0, 5000, 500, step=100,
+        key="cruzamento_minimo_profissionais",
+        help="Município pequeno produz razão enorme com dois ou três "
+             "estabelecimentos; o mínimo evita que o ranking vire isso.")
+    ranking = cruzamento.ranking_por_mil(tabela_mun, minimo, top=20)
+    if ranking.empty:
+        st.info("Nenhum município atende ao mínimo de profissionais escolhido.")
+    else:
+        st.dataframe(
+            ranking.rename(columns={
+                "municipio": "Município",
+                "profissionais": "Profissionais (COFEN)",
+                "ativos": "Ativos",
+                "ativos_por_mil_prof": "Ativos / 1.000 prof.",
+                "pct_scp": "% SCP",
+                "scp_por_mil_prof": "SCP / 1.000 prof.",
+            })[["Município", "Profissionais (COFEN)", "Ativos",
+                "Ativos / 1.000 prof.", "% SCP", "SCP / 1.000 prof."]],
+            width="stretch", hide_index=True, key="cruzamento_ranking",
+            column_config={
+                "% SCP": st.column_config.ProgressColumn(
+                    "% SCP", format="%.1f%%", min_value=0, max_value=100),
+            },
+        )
+
+    st.divider()
+    st.markdown("**Ligação com o Objetivo 3 da pesquisa**")
+    st.caption(
+        "O Objetivo 3 investiga **tipos de vínculo** na enfermagem, entre eles "
+        "a contratação via pessoa jurídica (“pejotização”). A concentração de "
+        "Sociedades em Conta de Participação em alguns municípios **pode** ser "
+        "um indício dessas formas de contratação — a SCP é uma figura jurídica "
+        "usada para reunir pessoas físicas sob um CNPJ sem sociedade "
+        "aparente.\n\n"
+        "Isso é **hipótese a investigar, não conclusão**. Esta tela mostra "
+        "apenas que há registros concentrados; ela não diz nada sobre quem "
+        "trabalha onde, sob qual contrato, nem se há irregularidade. Confirmar "
+        "exigiria dado de vínculo (RAIS, CAGED, eSocial) ou trabalho de campo, "
+        "que não está em nenhuma das duas bases aqui."
+    )
+
+
 # --------------------------------------------------------------------------
 # Principal
 # --------------------------------------------------------------------------
@@ -616,13 +785,17 @@ def main() -> None:
         st.warning("Nenhum estabelecimento atende aos filtros escolhidos.")
         return
 
-    abas = st.tabs([
+    rotulos = [
         "📖 Dicionário de dados",
         "📊 Visão geral",
         "🗺️ Território",
         "🏢 Perfil das empresas",
         "📈 Evolução",
-    ])
+    ]
+    datas_cofen = cofen.datas_disponiveis()
+    if datas_cofen:
+        rotulos.append("🩺 CNPJ × COFEN")
+    abas = st.tabs(rotulos)
     with abas[0]:
         aba_dicionario(dicionario)
     with abas[1]:
@@ -633,6 +806,14 @@ def main() -> None:
         aba_perfil(filtrado)
     with abas[4]:
         aba_evolucao(filtrado, competencia)
+    if datas_cofen:
+        with abas[5]:
+            data_cofen = (
+                st.selectbox("Coleta do COFEN", datas_cofen,
+                             key="cruzamento_data_cofen")
+                if len(datas_cofen) > 1 else datas_cofen[0]
+            )
+            aba_cruzamento(filtrado, competencia, data_cofen)
 
 
 main()

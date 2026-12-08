@@ -282,12 +282,19 @@ class TestExecucaoCompleta:
     def test_prepara_grava_parquet(self, origem: Path, tmp_path: Path):
         pytest.importorskip("pyarrow", reason="parquet exige pyarrow")
         saida = tmp_path / "processados"
-        df = pd_mod.prepara("2026-08", origem, saida, chunksize=2)
+        # raiz_publicacao é OBRIGATÓRIA aqui: no default ela é Path("publicado"),
+        # relativa ao cwd, e foi assim que uma rodada de pytest na raiz do
+        # projeto sobrescreveu o parquet publicado de verdade.
+        df = pd_mod.prepara("2026-08", origem, saida, chunksize=2,
+                            raiz_publicacao=tmp_path / "publicado")
         destino = saida / "estabelecimentos_enfermagem_2026-08.parquet"
         assert destino.exists()
         relido = pd.read_parquet(destino)
         assert len(relido) == len(df) == 3
         assert relido["razao_social"].iloc[0] == "CLÍNICA SÃO JOSÉ LTDA"
+        # a publicação foi para o tmp, e não para publicado/ do projeto
+        assert (tmp_path / "publicado" / "2026-08" /
+                "estabelecimentos_2026-08.parquet").exists()
 
     def test_main_rejeita_competencia_invalida(self, origem: Path):
         with pytest.raises(SystemExit):

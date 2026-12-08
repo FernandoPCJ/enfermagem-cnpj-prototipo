@@ -1,6 +1,6 @@
 {
   "competencia": "2026-08",
-  "gerado_em": "2026-12-03T12:43:58Z",
+  "gerado_em": "2026-12-08T12:27:32Z",
   "total_linhas": 74877,
   "empresas_distintas": 69232,
   "observacao": "Estatísticas calculadas sobre o conjunto completo da competência, antes da remoção dos campos sensíveis. Campos sensíveis aparecem aqui com exemplo mascarado e não estão no parquet publicado.",

@@ -1,0 +1,51 @@
+{
+  "fonte": "COFEN - Power BI (coleta automatizada experimental)",
+  "coletado_em_utc": "20261208T114129Z",
+  "consultado_em": "2026-12-08T11:41:30.959Z",
+  "totalizadores": {
+    "total_profissionais": 2670650,
+    "enfermeiros": 713913,
+    "tecnicos": 1750165,
+    "outros": 471131,
+    "nao_localizados": 72698,
+    "auxiliares": 459307,
+    "demais_categorias": 11837
+  },
+  "detalhamento_categorias": [
+    {
+      "categoria": "TÉCNICO DE ENFERMAGEM",
+      "quantidade": 1750165
+    },
+    {
+      "categoria": "ENFERMEIRO",
+      "quantidade": 713913
+    },
+    {
+      "categoria": "AUXILIAR DE ENFERMAGEM",
+      "quantidade": 459307
+    },
+    {
+      "categoria": "ATENDENTE",
+      "quantidade": 11449
+    },
+    {
+      "categoria": "OBSTETRIZ",
+      "quantidade": 385
+    },
+    {
+      "categoria": "PARTEIRA",
+      "quantidade": 3
+    },
+    {
+      "categoria": "NÃO INFORMADO",
+      "quantidade": 0
+    }
+  ],
+  "profissionais_por_10_mil": 125.62813479393415,
+  "estrangeiros_total": 2380,
+  "quantidade_municipios": 5297,
+  "observacao_categorias": "A soma das categorias é maior que o total de profissionais porque um profissional pode ter mais de uma inscrição. Não somar categorias nem tratá-las como partes de um todo.",
+  "data_coleta": "2026-12-08",
+  "soma_das_ufs": 2597952,
+  "observacao_nacional": "O total nacional não é a soma das UFs: a diferença são os profissionais sem UF identificada (nao_localizados). Use sempre este arquivo para número nacional."
+}

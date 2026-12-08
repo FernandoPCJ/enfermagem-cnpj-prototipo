@@ -68,9 +68,14 @@ enfermagem-cnpj-prototipo/
     brutos/<AAAA-MM>/*.zip        # 27 zips baixados do site da Receita
     processados/                  # parquet completo, com dados pessoais
     geo/br_uf.geojson             # opcional: habilita o mapa por UF
+  dados/cofen/                    # JSON coletados do painel do COFEN
   publicado/<AAAA-MM>/            # ESTE vai para o git
     estabelecimentos_<AAAA-MM>.parquet   # sem campo pessoal
     dicionario_<AAAA-MM>.json            # estatísticas de todos os campos
+  publicado/cofen_<AAAA-MM-DD>/   # ESTE também
+    profissionais_municipio.parquet
+    profissionais_uf.parquet
+    nacional.json
   .streamlit/config.toml          # tema claro
   docs/cnpj-metadados.pdf         # dicionário oficial da Receita
   referencia_bi/                  # jsons de consulta ao painel original (só referência)
@@ -83,6 +88,8 @@ enfermagem-cnpj-prototipo/
   requirements.txt                # versões fixas, para o Streamlit Cloud
   requirements-dev.txt            # o de cima + pytest
   cnpj_publicacao.py              # gera a versão publicável
+  cofen.py                        # leitura do COFEN e casamento de municípios
+  cruzamento.py                   # indicadores CNPJ × COFEN
   pytest.ini
 ```
 
@@ -115,6 +122,39 @@ python -m pytest
 
 Os testes não usam os dados reais: cada um gera zips falsos minúsculos no mesmo
 formato (sem cabeçalho, `;`, latin-1).
+
+### Por que nenhum teste pode escrever em `publicado/` ou `dados/`
+
+Isto já deu problema de verdade. Um teste passava a pasta do parquet completo
+como `tmp_path` mas deixava `raiz_publicacao` no default — que é
+`Path("publicado")`, **relativo ao diretório de trabalho**. Rodando o pytest na
+raiz do projeto, a etapa de publicação gravou os 3 registros das fixtures em
+cima de `publicado/2026-08/estabelecimentos_2026-08.parquet` (3.846.396 →
+24.877 bytes), e o app passou a mostrar 1 estabelecimento ativo no Brasil.
+
+Há vários caminhos relativos assim (`publicado`, `dados/processados`,
+`dados/geo`) e eles **têm de continuar relativos**: é assim que o app acha os
+dados no Streamlit Cloud. Então a proteção fica no arranjo dos testes, em
+`tests/protecao.py` e na fixture autouse `arvore_do_projeto_intacta`:
+
+1. **prevenção** — cada teste roda com o diretório de trabalho num `tmp_path`
+   próprio, então um default relativo que escape cai no descartável;
+2. **detecção** — um retrato de `publicado/` e `dados/` (tamanho + data de
+   modificação de cada arquivo) é tirado antes da suíte e conferido no fim de
+   cada teste. Se algo mudou, **o teste que mudou falha**, dizendo qual arquivo
+   e de quantos para quantos bytes.
+
+Ao escrever teste novo, passe `tmp_path` para toda pasta de saída, sempre, mesmo
+quando o parâmetro tem default. A mesma regra vale para qualquer verificação
+manual com dados reais: rode de um diretório temporário, nunca da raiz do
+projeto.
+
+Se o arquivo publicado for sobrescrito, a recuperação é barata porque o parquet
+completo em `dados/processados/` não é tocado:
+
+```powershell
+python preparar_dados.py --somente-publicacao --competencia 2026-08
+```
 
 ---
 
@@ -306,6 +346,117 @@ git push
 
 O seletor de competência do app passa a listar a nova automaticamente. O
 dicionário de dados é lido do JSON daquela competência, então ele acompanha.
+
+## Dados do COFEN
+
+A segunda base são os **profissionais** de enfermagem inscritos nos Conselhos
+Regionais, coletados do painel público do COFEN. São contagens por município,
+por UF e do país — **não há pessoa física em nenhum arquivo**, então eles vão
+para `publicado/` sem precisar de versão limpa.
+
+### Ressalva sobre a fonte
+
+Os arquivos vêm de uma **coleta automatizada experimental do painel público do
+COFEN em Power BI**, como o próprio campo `fonte` dos JSON declara. Não é uma
+API oficial nem um dado homologado: a extração depende das medidas e dos
+filtros do painel, que podem mudar sem aviso.
+
+Isso serve para protótipo e para orientar a conversa com o time de design.
+**Não serve como fonte para produção nem para número publicado em artigo** —
+para isso o caminho é pedir os dados ao COFEN ou citar as publicações oficiais
+dele. O campo `profissionais_por_10_mil` traz na própria observação que a
+definição exata da medida precisa ser validada com o COFEN.
+
+### Como atualizar
+
+1. Gere os dois JSON novos e ponha em `dados\cofen\`:
+   `coren_brasil_<AAAA-MM-DD>.json` (por UF, chave `estados`) e
+   `coren_brasil_nacional_<AAAA-MM-DD>.json` (país, chave `brasil`).
+2. Rode:
+
+```powershell
+python preparar_dados.py ^
+  --cofen dados\cofen\coren_brasil_2026-12-08.json ^
+  --cofen-nacional dados\cofen\coren_brasil_nacional_2026-12-08.json ^
+  --data-cofen 2026-12-08
+```
+
+Isso grava `publicado\cofen_2026-12-08\` e imprime o **relatório de
+casamento** de municípios contra a competência de CNPJ mais recente que
+estiver preparada (ou use `--competencia` para escolher outra).
+
+3. Confira o relatório (abaixo) e faça o commit de `publicado\cofen_<data>\`.
+
+O app passa a oferecer a nova data no seletor da aba **CNPJ × COFEN**.
+
+### Três coisas que os arquivos revelam
+
+**O total nacional não é a soma das UFs.** Em 2026-12-08 as 27 UFs somam
+2.597.952 e o nacional é 2.670.650. A diferença, 72.698, é exatamente o
+`nao_localizados` nacional — profissionais sem UF identificada, que não
+aparecem em nenhum estado. Todo número nacional sai do arquivo nacional.
+
+**No arquivo nacional o município vem sem UF.** Cada entrada traz `uf: "BR"`,
+e a lista tem 5.297 nomes contra 5.570 somando as UFs: nomes iguais em estados
+diferentes foram fundidos ("SÃO DOMINGOS" existe em 5 UFs). Por isso o nível
+de município sai sempre do arquivo por UF.
+
+**A soma das categorias é maior que o total.** Nacionalmente
+713.913 + 1.750.165 + 471.131 = 2.935.209 contra 2.670.650 de total. Um
+profissional pode ter mais de uma inscrição — quem era técnico e se formou
+enfermeiro, por exemplo. Categorias não se somam nem são partes de um todo.
+
+O município traz só `total_profissionais`, `enfermeiros`, `tecnicos` e
+`outros`. `auxiliares` existe apenas no nível de UF e do país.
+
+### Casamento de municípios
+
+O COFEN identifica município por **nome + UF**; a Receita tem código próprio
+(que **não** é o do IBGE) e o nome em `municipio_descricao`. O casamento é por
+`(UF, nome normalizado)`:
+
+- maiúsculas, sem acento, espaços colapsados;
+- **hífen vira espaço** (`BIRITIBA-MIRIM` → `BIRITIBA MIRIM`);
+- **apóstrofo é removido**, não vira espaço — a Receita escreve
+  `SANT'ANA DO LIVRAMENTO` como `SANTANA DO LIVRAMENTO`, e virar espaço daria
+  `SANT ANA`, que não casaria.
+
+O que a normalização não resolve está em `APELIDOS_MUNICIPIO`, em `cofen.py`,
+com dez entradas levantadas do relatório sobre os dados reais — grafia (`AÇU` /
+`ASSU`, `PARATY` / `PARATI`, `BRAZÓPOLIS` / `BRASÓPOLIS`), preposição
+(`ELDORADO DO CARAJÁS` / `ELDORADO DOS CARAJAS`) e nome oficial trocado em um
+dos cadastros (`JANUÁRIO CICCO` / `BOA SAÚDE`).
+
+#### Como ler o relatório
+
+Ele separa duas coisas que não devem ser somadas:
+
+| bloco | o que mede | o que esperar |
+| --- | --- | --- |
+| **qualidade do casamento** | municípios da Receita que acharam par; divergências de grafia pendentes | tem de fechar: 99,98% e **zero** divergências |
+| **cobertura dos profissionais** | % dos profissionais do COFEN em município que tem estabelecimento | ~96%, e **não dá para subir** |
+
+A cobertura não chega a 99% porque **1.523 municípios têm profissional
+inscrito e nenhum CNPJ com CNAE 8650-0/01** — 106.308 profissionais. Não há o
+que casar ali: é um achado sobre o país, não um defeito do cruzamento. A meta
+de 99% faz sentido para a primeira linha, não para a segunda.
+
+### A aba CNPJ × COFEN
+
+Mostra os dois lados juntos, sempre como **razão** (`por 1.000 profissionais`),
+nunca como soma ou diferença: o COFEN conta profissionais, o CNPJ conta
+estabelecimentos, e as datas são diferentes.
+
+Os filtros da barra lateral (situação, porte, matriz/filial) valem **só para o
+lado CNPJ** — o lado COFEN é o total publicado da coleta, que não tem esses
+atributos. A aba diz isso na tela.
+
+A seção final liga o cruzamento ao **Objetivo 3** da pesquisa (tipos de
+vínculo, contratação via pessoa jurídica). A concentração de Sociedades em
+Conta de Participação em alguns municípios **pode** indicar essas formas de
+contratação, mas é **hipótese a investigar, não conclusão**: confirmar exigiria
+dado de vínculo (RAIS, CAGED, eSocial) ou trabalho de campo, que não está em
+nenhuma das duas bases.
 
 ## Convenção de `key` no app
 

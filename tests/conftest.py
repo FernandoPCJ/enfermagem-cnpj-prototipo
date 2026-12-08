@@ -13,6 +13,55 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from protecao import (  # noqa: E402
+    RAIZ_PROJETO,
+    compara_retratos,
+    mensagem_de_falha,
+    tira_retrato,
+)
+
+
+# --------------------------------------------------------------------------
+# Proteção da árvore do projeto (ver tests/protecao.py)
+# --------------------------------------------------------------------------
+
+
+@pytest.fixture(scope="session")
+def retrato_inicial() -> dict:
+    """Retrato de publicado/ e dados/ tirado antes do primeiro teste.
+
+    Guardado dentro de um dicionário para poder ser atualizado: depois de
+    acusar uma violação, a referência passa a ser o estado novo, senão todos
+    os testes seguintes acusariam a mesma mudança e o culpado se perderia
+    numa cascata de centenas de erros iguais.
+    """
+    return {"retrato": tira_retrato(RAIZ_PROJETO)}
+
+
+@pytest.fixture(autouse=True)
+def arvore_do_projeto_intacta(retrato_inicial, tmp_path, monkeypatch):
+    """Roda todo teste fora do projeto e falha se algo lá mudar.
+
+    Camada 1 (prevenção): o diretório de trabalho de cada teste é um tmp_path
+    próprio, então qualquer caminho relativo que escape de um default — e há
+    vários: `publicado`, `dados/processados`, `dados/geo` — cai no
+    descartável em vez de na árvore do projeto.
+
+    Camada 2 (detecção): se mesmo assim algo mudar, o teste que mudou falha,
+    com o arquivo e os tamanhos na mensagem.
+    """
+    trabalho = tmp_path / "cwd"
+    trabalho.mkdir(exist_ok=True)
+    monkeypatch.chdir(trabalho)
+
+    yield
+
+    agora = tira_retrato(RAIZ_PROJETO)
+    mudancas = compara_retratos(retrato_inicial["retrato"], agora)
+    if mudancas:
+        retrato_inicial["retrato"] = agora  # só o culpado é acusado
+        pytest.fail(mensagem_de_falha(mudancas), pytrace=False)
+
 
 def escreve_zip(destino: Path, nome_interno: str, linhas: list[list[str]]) -> Path:
     """Grava um zip com um único CSV no formato da Receita.
@@ -99,6 +148,14 @@ def linha_simples(**campos) -> list[str]:
     }
     padrao.update(campos)
     return [padrao[coluna] for coluna in COLUNAS_SIMPLES]
+
+
+@pytest.fixture
+def arquivos_cofen(tmp_path: Path):
+    """Dois JSON do COFEN no formato real (reexportado de test_cofen)."""
+    from test_cofen import arquivos_cofen as _fabrica  # noqa: F401
+    # a fixture de test_cofen depende só de tmp_path; reaproveita a função
+    return _fabrica.__wrapped__(tmp_path)
 
 
 @pytest.fixture
