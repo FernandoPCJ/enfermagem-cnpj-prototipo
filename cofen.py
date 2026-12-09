@@ -105,6 +105,24 @@ APELIDOS_MUNICIPIO: dict[tuple[str, str], str] = {
     # Nome oficial trocado em um dos cadastros
     ("RN", "JANUARIO CICCO"): "BOA SAUDE",
     ("TO", "SAO VALERIO"): "SAO VALERIO DA NATIVIDADE",
+
+    # --- Grafia do CNES, que difere do COFEN e da Receita -------------
+    # Conferidos um a um contra o br_municip_completo.cnv real: as 10
+    # grafias de origem existem no CNES e nenhum destino colidia com
+    # município já presente na mesma UF.
+    # g/j, s/z, o/u, th/t
+    ("CE", "ITAPAGE"): "ITAPAJE",
+    ("MT", "POXOREO"): "POXOREU",
+    ("SP", "SAO LUIS DO PARAITINGA"): "SAO LUIZ DO PARAITINGA",
+    ("MG", "SAO THOME DAS LETRAS"): "SAO TOME DAS LETRAS",
+    ("SP", "FLORINIA"): "FLORINEA",
+    ("MG", "DONA EUSEBIA"): "DONA EUZEBIA",
+    # Preposição diferente
+    ("PE", "BELEM DE SAO FRANCISCO"): "BELEM DO SAO FRANCISCO",
+    ("SE", "AMPARO DE SAO FRANCISCO"): "AMPARO DO SAO FRANCISCO",
+    # Município renomeado: o CNES guarda o nome antigo
+    ("RN", "AUGUSTO SEVERO"): "CAMPO GRANDE",
+    ("TO", "FORTALEZA DO TABOCAO"): "TABOCAO",
 }
 
 # Municípios que existem na Receita e não no painel do COFEN por serem
@@ -429,6 +447,44 @@ def datas_disponiveis(raiz=None) -> list[str]:
         and caminho_nacional(data, raiz).exists()
     ]
     return sorted(completas, reverse=True)
+
+
+def datas_com_ufs(raiz=None) -> list[str]:
+    """Coletas cujo total por UF está publicado, mais recente primeiro.
+
+    Diferente de `datas_disponiveis`, que exige a publicação completa
+    (municípios + UFs + nacional). Quem só precisa do total por UF — a aba
+    de vínculos do CNES, que compara inscritos com profissionais com vínculo
+    — não deve ficar sem a comparação porque falta o arquivo de municípios,
+    que ela nem lê.
+    """
+    from cnpj_publicacao import PASTA_PUBLICADO
+
+    base = Path(raiz if raiz is not None else PASTA_PUBLICADO)
+    if not base.is_dir():
+        return []
+    datas = [pasta.name[len(PREFIXO_PASTA_COFEN):] for pasta in base.iterdir()
+             if pasta.is_dir() and pasta.name.startswith(PREFIXO_PASTA_COFEN)]
+    return sorted((d for d in datas if caminho_ufs(d, raiz).exists()),
+                  reverse=True)
+
+
+def coleta_mais_recente_com_ufs(preferida: str | None = None,
+                                raiz=None) -> str | None:
+    """Qual coleta do COFEN usar, sem depender de nenhuma outra tela.
+
+    `preferida` é respeitada quando existe; senão vale a mais recente. Fica
+    aqui, e não no app, para poder ser testada sem subir o Streamlit.
+    """
+    datas = datas_com_ufs(raiz)
+    if not datas:
+        return None
+    return preferida if preferida in datas else datas[0]
+
+
+def le_ufs(data: str, raiz=None) -> pd.DataFrame:
+    """Só o total por UF de uma coleta publicada."""
+    return pd.read_parquet(caminho_ufs(data, raiz))
 
 
 def escreve_publicacao_cofen(df_uf: pd.DataFrame, df_mun: pd.DataFrame,

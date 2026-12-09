@@ -1,0 +1,210 @@
+{
+  "competencia": "2026-08",
+  "fonte": "CNES/DATASUS, arquivo de Profissionais (PF)",
+  "recorte": "Vínculos de enfermagem: CBO das famílias 2235 (enfermeiros) e 3222 (técnicos e auxiliares), menos os CBOs que o rótulo oficial mostra não serem de enfermagem.",
+  "unidade_da_linha": "O PF tem uma linha por VÍNCULO (profissional x estabelecimento x CBO), não por pessoa.",
+  "arquivos": {
+    "ufs.parquet": {
+      "linhas": 27,
+      "colunas": [
+        "uf",
+        "vinculos",
+        "profissionais",
+        "estabelecimentos"
+      ]
+    },
+    "ufs_recortes.parquet": {
+      "linhas": 1276,
+      "colunas": [
+        "uf",
+        "recorte",
+        "categoria",
+        "unidade",
+        "valor"
+      ]
+    },
+    "municipios.parquet": {
+      "linhas": 5571,
+      "colunas": [
+        "uf",
+        "codigo_ibge",
+        "municipio",
+        "vinculos",
+        "profissionais",
+        "estabelecimentos"
+      ]
+    },
+    "municipios_recortes.parquet": {
+      "linhas": 51222,
+      "colunas": [
+        "uf",
+        "codigo_ibge",
+        "municipio",
+        "recorte",
+        "categoria",
+        "unidade",
+        "valor"
+      ]
+    },
+    "natureza_familia.parquet": {
+      "linhas": 1743,
+      "colunas": [
+        "natureza",
+        "natureza_rotulo",
+        "familia",
+        "vinculos",
+        "uf"
+      ]
+    },
+    "receita.parquet": {
+      "linhas": 27,
+      "colunas": [
+        "uf",
+        "estab_cnes_pj",
+        "estab_receita_enfermagem",
+        "casados",
+        "so_no_cnes",
+        "so_na_receita",
+        "scp_ativas_receita",
+        "scp_com_vinculo_cnes",
+        "scp_ativas_sem_vinculo",
+        "vinculos_em_cooperativa"
+      ]
+    }
+  },
+  "nacional": {
+    "ufs": 27,
+    "vinculos": 1818920,
+    "profissionais_somando_ufs": 1471496,
+    "profissionais_deduplicados": 1461022,
+    "em_mais_de_uma_uf": 10424,
+    "estabelecimentos": 109481
+  },
+  "recortes": {
+    "classe": "Enfermeiro, técnico ou auxiliar, pelo CBO.",
+    "familia_vinculo": "Família do código de vínculo (VINCULAC).",
+    "codigo_vinculo": "Código de vínculo completo, 6 dígitos.",
+    "faixa_jornada": "Jornada semanal somada por profissional, 4 faixas.",
+    "vinculos_por_profissional": "Nº de vínculos por profissional, 4 faixas.",
+    "vinculo_grupo": "Vínculo em 3 grupos: direto (famílias 01 e 10), intermediado (08) e outros.",
+    "jornada_2_faixas": "Jornada somada por profissional, 2 faixas.",
+    "vinculos_2_categorias": "Nº de vínculos por profissional, 2 categorias."
+  },
+  "supressao": {
+    "marca": "<5",
+    "limite": 5,
+    "onde": "Só no nível de município. UF e Brasil sem supressão.",
+    "regra": "Contagens de 1 a 4 viram '<5'. Zero não é suprimido. Quando sobra uma única célula suprimida num recorte, a menor das publicadas é suprimida também, senão a célula voltaria por subtração contra o total. Totais de município de 1 a 4 também são suprimidos, pelo mesmo motivo."
+  },
+  "ressalvas": [
+    "VINCULAC é declaração do estabelecimento ao CNES, não o contrato de fato.",
+    "Jornada somada acima de 80h semanais pode ser erro de cadastro.",
+    "O CNES só tem quem está vinculado a estabelecimento de saúde: quem não tem vínculo nenhum não aparece.",
+    "Profissionais somados entre municípios dão mais que o total da UF, porque quem trabalha em dois municípios conta nos dois. UF e Brasil são os números que fecham.",
+    "O total nacional de profissionais é deduplicado pelo CNS entre UFs; o CNS não é publicado."
+  ],
+  "municipios_fundidos": [
+    {
+      "uf": "AM",
+      "municipio": "ALVARAES",
+      "canonico": "130002",
+      "codigos_fundidos": "130002, 130029"
+    },
+    {
+      "uf": "AM",
+      "municipio": "MANAUS",
+      "canonico": "130260",
+      "codigos_fundidos": "130260, 132603"
+    },
+    {
+      "uf": "AM",
+      "municipio": "PARINTINS",
+      "canonico": "130340",
+      "codigos_fundidos": "130340, 133403"
+    },
+    {
+      "uf": "BA",
+      "municipio": "SERRA DO RAMALHO",
+      "canonico": "293015",
+      "codigos_fundidos": "293015, 293025"
+    },
+    {
+      "uf": "GO",
+      "municipio": "GOIANIA",
+      "canonico": "520870",
+      "codigos_fundidos": "520870, 528707"
+    },
+    {
+      "uf": "MA",
+      "municipio": "BARREIRINHAS",
+      "canonico": "210170",
+      "codigos_fundidos": "210170, 211707"
+    },
+    {
+      "uf": "MA",
+      "municipio": "CODO",
+      "canonico": "210330",
+      "codigos_fundidos": "210330, 213307"
+    },
+    {
+      "uf": "MT",
+      "municipio": "ITANHANGA",
+      "canonico": "510445",
+      "codigos_fundidos": "510445, 510454"
+    },
+    {
+      "uf": "PB",
+      "municipio": "ALAGOINHA",
+      "canonico": "250050",
+      "codigos_fundidos": "250050, 250502"
+    },
+    {
+      "uf": "PB",
+      "municipio": "ARARA",
+      "canonico": "250090",
+      "codigos_fundidos": "250090, 250908"
+    },
+    {
+      "uf": "PB",
+      "municipio": "CAMPINA GRANDE",
+      "canonico": "250400",
+      "codigos_fundidos": "250400, 254009"
+    },
+    {
+      "uf": "PB",
+      "municipio": "JOAO PESSOA",
+      "canonico": "250750",
+      "codigos_fundidos": "250750, 257507"
+    },
+    {
+      "uf": "PE",
+      "municipio": "FERNANDO DE NORONHA",
+      "canonico": "260545",
+      "codigos_fundidos": "200010, 260545"
+    },
+    {
+      "uf": "RJ",
+      "municipio": "VOLTA REDONDA",
+      "canonico": "330630",
+      "codigos_fundidos": "330630, 336305"
+    },
+    {
+      "uf": "RR",
+      "municipio": "BOA VISTA",
+      "canonico": "140010",
+      "codigos_fundidos": "140010, 140100"
+    },
+    {
+      "uf": "RS",
+      "municipio": "PINTO BANDEIRA",
+      "canonico": "430145",
+      "codigos_fundidos": "430145, 431453, 431454"
+    },
+    {
+      "uf": "SC",
+      "municipio": "CELSO RAMOS",
+      "canonico": "420411",
+      "codigos_fundidos": "420411, 420415"
+    }
+  ]
+}

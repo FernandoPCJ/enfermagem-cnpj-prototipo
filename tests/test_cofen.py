@@ -443,3 +443,122 @@ class TestPublicacao:
         raiz = tmp_path / "publicado"
         (raiz / "cofen_2026-01-01").mkdir(parents=True)
         assert cofen.datas_disponiveis(raiz) == []
+
+
+class TestApelidosDoCnes:
+    """Os 10 apelidos de grafia do CNES, conferidos contra o pacote real."""
+
+    CASOS = [
+        ("CE", "Itapagé", "Itapajé"),
+        ("PE", "Belém de São Francisco", "Belém do São Francisco"),
+        ("MT", "Poxoreo", "Poxoréu"),
+        ("SP", "São Luis do Paraitinga", "São Luiz do Paraitinga"),
+        ("MG", "São Thomé das Letras", "São Tomé das Letras"),
+        ("RN", "Augusto Severo", "Campo Grande"),
+        ("SP", "Florínia", "Florínea"),
+        ("TO", "Fortaleza do Tabocão", "Tabocão"),
+        ("MG", "Dona Eusébia", "Dona Euzébia"),
+        ("SE", "Amparo de São Francisco", "Amparo do São Francisco"),
+    ]
+
+    @pytest.mark.parametrize("uf,nome_cnes,nome_cofen", CASOS)
+    def test_as_duas_grafias_dao_a_mesma_chave(self, uf, nome_cnes, nome_cofen):
+        assert cofen.chave_municipio(uf, nome_cnes) == cofen.chave_municipio(uf, nome_cofen)
+
+    def test_nenhum_apelido_novo_quebra_os_antigos(self):
+        """Os apelidos que já casavam COFEN e Receita continuam valendo."""
+        antigos = [("RN", "Açu", "Assu"), ("RJ", "Paraty", "Parati"),
+                   ("MG", "Brazópolis", "Brasópolis"),
+                   ("PA", "Santa Izabel do Pará", "Santa Isabel do Pará"),
+                   ("SE", "Gracho Cardoso", "Graccho Cardoso"),
+                   ("SC", "Balneário Piçarras", "Balneário de Piçarras"),
+                   ("PA", "Eldorado do Carajás", "Eldorado dos Carajás"),
+                   ("BA", "Muquém do São Francisco",
+                    "Muquém de São Francisco"),
+                   ("RN", "Januário Cicco", "Boa Saúde"),
+                   ("TO", "São Valério", "São Valério da Natividade")]
+        for uf, a, b in antigos:
+            assert cofen.chave_municipio(uf, a) == cofen.chave_municipio(uf, b), f"{uf} {a}"
+
+    def test_apelido_e_por_uf(self):
+        """Campo Grande/MS não é afetado pelo apelido de Augusto Severo/RN."""
+        assert cofen.chave_municipio("MS", "Campo Grande") == ("MS", "CAMPO GRANDE")
+        assert cofen.chave_municipio("RN", "Augusto Severo") == ("RN", "CAMPO GRANDE")
+        assert cofen.chave_municipio("MS", "Augusto Severo") == ("MS",
+                                                           "AUGUSTO SEVERO")
+
+    def test_apelido_e_idempotente(self):
+        """Aplicar no destino não muda nada."""
+        for uf, _, destino in self.CASOS:
+            uma = cofen.chave_municipio(uf, destino)
+            assert cofen.chave_municipio(uf, uma[1]) == uma, f"{uf} {destino}"
+
+    def test_nenhum_destino_e_origem_de_outro(self):
+        """Dois apelidos em cadeia dariam resultado dependente de ordem."""
+        origens = set(cofen.APELIDOS_MUNICIPIO)
+        for (uf, _), destino in cofen.APELIDOS_MUNICIPIO.items():
+            assert (uf, destino) not in origens, f"{uf} {destino} é cadeia"
+
+
+class TestColetaParaAAbaDoCnes:
+    """A resolução da coleta, fora do app para poder ser testada.
+
+    O bug: os dois testes de independência da aba passavam a fixture sem
+    nenhum `publicado/cofen_<data>/`, então não testavam nada — a comparação
+    não aparecia porque não havia COFEN publicado, e eu li isso como falha
+    de independência.
+    """
+
+    @pytest.fixture
+    def publicado(self, tmp_path):
+        pytest.importorskip("pyarrow", reason="o parquet exige pyarrow")
+        raiz = tmp_path / "publicado"
+        ufs = pd.DataFrame({"uf": ["PE", "CE"],
+                            "total_profissionais": [90_000, 80_000]})
+        municipios = pd.DataFrame({
+            "uf": ["PE"], "municipio_cofen": ["Caruaru"],
+            "municipio_normalizado": ["CARUARU"],
+            "total_profissionais": [3_000]})
+        for data in ("2026-10-01", "2026-12-08"):
+            cofen.escreve_publicacao_cofen(
+                ufs, municipios, {"total_profissionais": 200_000}, data, raiz)
+        return raiz
+
+    def test_lista_as_coletas_com_uf(self, publicado):
+        assert cofen.datas_com_ufs(publicado) == ["2026-12-08", "2026-10-01"]
+
+    def test_mais_recente_por_padrao(self, publicado):
+        assert cofen.coleta_mais_recente_com_ufs(raiz=publicado) == "2026-12-08"
+
+    def test_respeita_a_preferida_quando_existe(self, publicado):
+        assert cofen.coleta_mais_recente_com_ufs(
+            "2026-10-01", publicado) == "2026-10-01"
+
+    def test_ignora_preferida_inexistente(self, publicado):
+        assert cofen.coleta_mais_recente_com_ufs(
+            "1999-01-01", publicado) == "2026-12-08"
+
+    def test_sem_nada_publicado(self, tmp_path):
+        assert cofen.datas_com_ufs(tmp_path / "nao_existe") == []
+        assert cofen.coleta_mais_recente_com_ufs(
+            raiz=tmp_path / "nao_existe") is None
+
+    def test_coleta_sem_municipios_ainda_serve(self, publicado):
+        """O caso que o teste de independência usa.
+
+        `datas_disponiveis` exige a publicação completa; `datas_com_ufs` não,
+        porque a aba do CNES só lê o total por UF.
+        """
+        cofen.caminho_municipios("2026-12-08", publicado).unlink()
+        assert "2026-12-08" not in cofen.datas_disponiveis(publicado)
+        assert "2026-12-08" in cofen.datas_com_ufs(publicado)
+        assert cofen.coleta_mais_recente_com_ufs(raiz=publicado) == "2026-12-08"
+
+    def test_coleta_sem_o_arquivo_de_uf_nao_serve(self, publicado):
+        cofen.caminho_ufs("2026-12-08", publicado).unlink()
+        assert cofen.datas_com_ufs(publicado) == ["2026-10-01"]
+
+    def test_le_ufs_traz_o_total(self, publicado):
+        ufs = cofen.le_ufs("2026-12-08", publicado)
+        assert int(ufs["total_profissionais"].sum()) == 170_000
+        assert "municipio_cofen" not in ufs.columns

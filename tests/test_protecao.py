@@ -15,9 +15,11 @@ import pytest
 from protecao import (
     PASTAS_PROTEGIDAS,
     RAIZ_PROJETO,
+    ZONA_DE_RISCO,
     compara_retratos,
     mensagem_de_falha,
     tira_retrato,
+    tira_retrato_da_zona,
 )
 
 
@@ -129,7 +131,75 @@ class TestFixtureAutouse:
         assert destino.resolve() != (
             RAIZ_PROJETO / "publicado/2026-08/estabelecimentos_2026-08.parquet")
 
-    def test_o_projeto_real_segue_intacto(self, retrato_inicial):
-        """Nada do que rodou até aqui mexeu nas pastas protegidas."""
-        assert compara_retratos(retrato_inicial["retrato"],
+    def test_a_zona_de_risco_segue_intacta(self, retrato_inicial):
+        """Nada do que rodou até aqui mexeu onde o projeto grava."""
+        assert compara_retratos(retrato_inicial["zona"],
+                                tira_retrato_da_zona(RAIZ_PROJETO)) == []
+
+    def test_as_pastas_protegidas_seguem_intactas(self, retrato_inicial):
+        """A conferência completa também roda no fim da sessão."""
+        assert compara_retratos(retrato_inicial["completo"],
                                 tira_retrato(RAIZ_PROJETO)) == []
+
+
+class TestZonaDeRisco:
+    """A divisão entre zona de risco e varredura completa.
+
+    Motivo: a varredura completa passou a custar ~150 ms por teste quando o
+    TAB_CNES pôs 1.009 arquivos em dados/, levando a suíte de ~24 s a ~110 s.
+    """
+
+    def test_a_zona_esta_dentro_das_pastas_protegidas(self):
+        for alvo in ZONA_DE_RISCO:
+            assert alvo.split("/")[0] in PASTAS_PROTEGIDAS, alvo
+
+    def test_a_zona_cobre_onde_o_codigo_grava(self):
+        """Todo destino de escrita do projeto tem de estar na zona."""
+        assert "publicado" in ZONA_DE_RISCO
+        for alvo in ("dados/processados", "dados/cofen",
+                     "dados/cnes/processados"):
+            assert alvo in ZONA_DE_RISCO, alvo
+
+    def test_a_zona_exclui_as_pastas_grandes(self):
+        """As pastas de volume ficam para a conferência do fim da sessão."""
+        for grande in ("dados/brutos", "dados/cnes/tabelas", "dados/cnes/brutos"):
+            assert grande not in ZONA_DE_RISCO, grande
+
+    def test_retrato_da_zona_e_subconjunto_do_completo(self, arvore):
+        completo = tira_retrato(arvore)
+        zona = tira_retrato_da_zona(arvore)
+        assert set(zona) <= set(completo)
+
+    def test_zona_pega_a_sobrescrita_do_incidente(self, arvore):
+        """O caso real: publicado/2026-08/estabelecimentos_*.parquet."""
+        antes = tira_retrato_da_zona(arvore)
+        (arvore / "publicado" / "2026-08" / "estabelecimentos_2026-08.parquet"
+         ).write_bytes(b"x" * 24_877)
+        mudancas = compara_retratos(antes, tira_retrato_da_zona(arvore))
+        assert len(mudancas) == 1 and "3,846,396 -> 24,877" in mudancas[0]
+
+    def test_zona_pega_escrita_em_dados_processados(self, arvore):
+        antes = tira_retrato_da_zona(arvore)
+        (arvore / "dados" / "processados" / "completo.parquet").write_bytes(b"z")
+        assert compara_retratos(antes, tira_retrato_da_zona(arvore))
+
+    def test_zona_ignora_pasta_grande_mas_o_completo_pega(self, arvore):
+        """Escrita em dados/cnes/tabelas só aparece na conferência final."""
+        tabelas = arvore / "dados" / "cnes" / "tabelas"
+        tabelas.mkdir(parents=True)
+        (tabelas / "CBO.dbf").write_bytes(b"x")
+        antes_zona = tira_retrato_da_zona(arvore)
+        antes_completo = tira_retrato(arvore)
+        (tabelas / "CBO.dbf").write_bytes(b"yy")
+        assert compara_retratos(antes_zona, tira_retrato_da_zona(arvore)) == []
+        assert compara_retratos(antes_completo, tira_retrato(arvore))
+
+    def test_mensagem_do_fim_da_sessao_explica_a_limitacao(self):
+        texto = mensagem_de_falha(["alterado: dados/x (1 -> 2 bytes)"],
+                                  no_fim_da_sessao=True)
+        assert "FIM DA SESSÃO" in texto
+        assert "ZONA_DE_RISCO" in texto
+
+    def test_mensagem_por_teste_nao_tem_esse_aviso(self):
+        texto = mensagem_de_falha(["alterado: publicado/x (1 -> 2 bytes)"])
+        assert "FIM DA SESSÃO" not in texto

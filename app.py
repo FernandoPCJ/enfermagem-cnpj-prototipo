@@ -25,6 +25,9 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
+import cnes
+import cnes_agregados
+import cnes_publicacao
 import cnpj_agregados as agregados
 import cofen
 import cruzamento
@@ -52,6 +55,34 @@ ARQUIVO_GEOJSON = PASTA_GEO / "br_uf.geojson"
 
 # Paleta sóbria, legível em claro e escuro
 CORES = ["#3E6E8E", "#8E9F3E", "#B4713D", "#6E5A8E", "#3E8E7E", "#8E3E52"]
+
+# Cor fixa por família de vínculo, pelos dois primeiros dígitos do código.
+# A paleta rotativa repetia: 01 e 06 saíam no mesmo azul, 08 e 07 no mesmo
+# verde. As três famílias que a análise compara — 01 direto, 08 intermediado
+# e 02 autônomo — ganham cores fortes e separadas; as pequenas ficam em tons
+# de cinza distintos, para não disputarem a atenção.
+CORES_FAMILIA_VINCULO = {
+    "01": "#1B5E9C",   # direto: azul forte
+    "08": "#C4421F",   # intermediado: laranja-tijolo, o que se quer ver
+    "02": "#7B3294",   # autônomo: roxo
+    "05": "#D9D9D9",
+    "06": "#BDBDBD",
+    "07": "#9E9E9E",
+    "09": "#7F7F7F",
+    "10": "#616161",
+}
+COR_FAMILIA_DESCONHECIDA = "#404040"
+
+
+def cor_da_familia(categoria: str) -> str:
+    """Cor pelos dois primeiros dígitos do rótulo da família."""
+    prefixo = str(categoria).strip()[:2]
+    return CORES_FAMILIA_VINCULO.get(prefixo, COR_FAMILIA_DESCONHECIDA)
+
+
+def mapa_de_cores_de_familia(categorias) -> dict[str, str]:
+    """color_discrete_map para o plotly, a partir dos rótulos presentes."""
+    return {str(c): cor_da_familia(c) for c in categorias}
 ALTURA_GRAFICO = 380
 
 st.set_page_config(
@@ -97,6 +128,28 @@ def carrega_cofen(data: str):
 
 
 @st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner="Lendo o total por UF do COFEN...")
+def carrega_cofen_ufs(data: str) -> pd.DataFrame:
+    """Só o total por UF. A aba do CNES não lê o arquivo de municípios."""
+    return cofen.le_ufs(data)
+
+
+@st.cache_data(show_spinner="Lendo os agregados do CNES...")
+def carrega_cnes(competencia: str) -> dict:
+    return cnes_publicacao.le_publicacao(competencia)
+
+
+@st.cache_data(show_spinner="Lendo o total por UF do COFEN...")
+def carrega_cofen_ufs(data: str) -> pd.DataFrame:
+    """Só o total por UF. A aba do CNES não lê o arquivo de municípios."""
+    return cofen.le_ufs(data)
+
+
+@st.cache_data(show_spinner="Lendo os agregados do CNES...")
+def carrega_cnes(competencia: str) -> dict:
+    return cnes_publicacao.le_publicacao(competencia)
+
+
 def carrega_geojson() -> dict | None:
     if not ARQUIVO_GEOJSON.exists():
         return None
@@ -117,22 +170,28 @@ def mostra_grafico(fig, key: str, altura: int = ALTURA_GRAFICO) -> None:
 
 def grafico_barras(contagem: pd.Series, titulo: str, rotulo: str, *, key: str,
                    horizontal: bool = False, altura: int = ALTURA_GRAFICO,
-                   ordem_categorias: list[str] | None = None) -> None:
+                   ordem_categorias: list[str] | None = None,
+                   unidade: str = "estabelecimentos") -> None:
     """Barra simples a partir de uma série de contagens.
 
     `key` é obrigatória e precisa ser única no app inteiro (o mesmo gráfico
     aparece em abas diferentes).
+
+    `unidade` nomeia o eixo dos valores e é o que o leitor usa para saber o
+    que está contado. O padrão serve às abas do CNPJ, que contam
+    estabelecimentos; quem conta outra coisa tem de dizer qual — a aba do
+    CNES conta profissionais e saía rotulada como "estabelecimentos".
     """
     if contagem.empty:
         st.info("Sem dados para os filtros escolhidos.")
         return
-    dados = contagem.rename_axis(rotulo).reset_index(name="estabelecimentos")
+    dados = contagem.rename_axis(rotulo).reset_index(name=unidade)
     if horizontal:
         dados = dados.iloc[::-1]
-        fig = px.bar(dados, x="estabelecimentos", y=rotulo, orientation="h",
+        fig = px.bar(dados, x=unidade, y=rotulo, orientation="h",
                      title=titulo, color_discrete_sequence=CORES)
     else:
-        fig = px.bar(dados, x=rotulo, y="estabelecimentos", title=titulo,
+        fig = px.bar(dados, x=rotulo, y=unidade, title=titulo,
                      color_discrete_sequence=CORES)
     if ordem_categorias:
         # não deixa a ordem das categorias por conta do padrão do plotly
@@ -744,6 +803,390 @@ def aba_cruzamento(df: pd.DataFrame, competencia: str, data_cofen: str) -> None:
 
 
 # --------------------------------------------------------------------------
+# Aba Vínculos (CNES)
+# --------------------------------------------------------------------------
+
+
+def _valor_de(recortes: pd.DataFrame, recorte: str, uf: str = "BR") -> pd.Series:
+    """Série categoria -> valor de um recorte, para uma UF ou o Brasil."""
+    linhas = recortes[(recortes["recorte"] == recorte)
+                      & (recortes["uf"] == uf)]
+    if linhas.empty:
+        return pd.Series(dtype="int64")
+    return linhas.set_index("categoria")["valor"].astype("int64")
+
+
+def _pct_intermediado_por_uf(recortes: pd.DataFrame) -> pd.DataFrame:
+    """UF -> vínculos, intermediados e %, pela família de vínculo."""
+    familia = recortes[(recortes["recorte"] == cnes_agregados.RECORTE_FAMILIA)
+                       & (recortes["uf"] != "BR")]
+    if familia.empty:
+        return pd.DataFrame(columns=["uf", "vinculos", "intermediados", "pct"])
+    total = familia.groupby("uf")["valor"].sum()
+    inter = (familia[familia["categoria"].str.startswith("08")]
+             .groupby("uf")["valor"].sum())
+    quadro = pd.DataFrame({"vinculos": total, "intermediados": inter})
+    quadro["intermediados"] = quadro["intermediados"].fillna(0).astype("int64")
+    quadro["pct"] = (quadro["intermediados"] / quadro["vinculos"] * 100).round(2)
+    return quadro.reset_index().sort_values("pct", ascending=False)
+
+
+def _cartoes_cnes(dados: dict, inscritos_cofen: int | None) -> None:
+    nacional = dados["nacional"]
+    recortes = dados["ufs_recortes"]
+    profissionais = int(nacional.get("profissionais_deduplicados", 0))
+
+    colunas = st.columns(5)
+    with colunas[0]:
+        st.metric("Profissionais com vínculo", numero(profissionais))
+    with colunas[1]:
+        st.metric("% dos inscritos no COFEN",
+                  percentual(profissionais, inscritos_cofen)
+                  if inscritos_cofen else "—")
+    with colunas[2]:
+        quadro = _pct_intermediado_por_uf(recortes)
+        total = int(quadro["vinculos"].sum()) if not quadro.empty else 0
+        inter = int(quadro["intermediados"].sum()) if not quadro.empty else 0
+        st.metric("% de vínculos intermediados", percentual(inter, total))
+    with colunas[3]:
+        quantos = _valor_de(recortes, cnes_agregados.RECORTE_VINCULOS)
+        dois_ou_mais = int(quantos.drop(labels=["1"], errors="ignore").sum())
+        st.metric("% com 2+ vínculos",
+                  percentual(dois_ou_mais, int(quantos.sum())))
+    with colunas[4]:
+        jornada = _valor_de(recortes, cnes_agregados.RECORTE_JORNADA)
+        acima = int(jornada.reindex(
+            ["61 a 80h", "acima de 80h"]).fillna(0).sum())
+        st.metric("% com jornada somada > 60h",
+                  percentual(acima, int(jornada.sum())))
+
+
+def _familia_por_uf(dados: dict) -> None:
+    st.markdown("#### Família de vínculo por UF")
+    familia = dados["ufs_recortes"]
+    familia = familia[(familia["recorte"] == cnes_agregados.RECORTE_FAMILIA)
+                      & (familia["uf"] != "BR")]
+    if familia.empty:
+        st.info("Sem dados de família de vínculo.")
+        return
+    ordem_uf = list(_pct_intermediado_por_uf(dados["ufs_recortes"])["uf"])
+    total = familia.groupby("uf")["valor"].transform("sum")
+    tabela = familia.assign(pct=(familia["valor"] / total * 100).round(2))
+    # as famílias saem na ordem do código, não na de aparição, senão a
+    # legenda muda de ordem a cada competência
+    ordem_familia = sorted(tabela["categoria"].unique())
+    fig = px.bar(tabela, x="pct", y="uf", color="categoria", orientation="h",
+                 title="Composição do vínculo, % dos vínculos de enfermagem",
+                 labels={"pct": "% dos vínculos", "uf": "",
+                         "categoria": "Família"},
+                 category_orders={"categoria": ordem_familia},
+                 color_discrete_map=mapa_de_cores_de_familia(ordem_familia),
+                 custom_data=["valor"])
+    fig.update_traces(
+        hovertemplate="%{y} · %{fullData.name}<br>"
+                      "%{x:.1f}% dos vínculos<br>"
+                      "%{customdata[0]:,} vínculos<extra></extra>")
+    fig.update_yaxes(categoryorder="array", categoryarray=ordem_uf[::-1])
+    fig.update_layout(barmode="stack", legend=dict(orientation="h", y=-0.15))
+    mostra_grafico(fig, key="cnes_familia_uf", altura=720)
+    st.caption(
+        "Ordenado por % de intermediado (família 08), do maior para o menor. "
+        "Cores fortes nas três famílias que a análise compara — 01 direto, "
+        "08 intermediado, 02 autônomo; as pequenas ficam em cinza.")
+
+
+def _natureza_por_familia(dados: dict) -> None:
+    st.markdown("#### Natureza jurídica × família de vínculo")
+    natureza = dados["natureza"]
+    if natureza.empty:
+        st.info("Sem dados de natureza jurídica.")
+        return
+
+    colunas = st.columns([2, 3])
+    with colunas[0]:
+        ufs = ["Brasil"] + sorted(natureza["uf"].unique())
+        escolhida = st.selectbox("UF", ufs, key="cnes_natureza_uf")
+    with colunas[1]:
+        modo = st.radio(
+            "Mostrar", ["% da natureza", "número absoluto"],
+            horizontal=True, key="cnes_natureza_modo",
+            help="Em número absoluto a escala fica dominada por 124-4 "
+                 "Municipio, que tem quase meio milhão de vínculos e apaga "
+                 "o resto do mapa.")
+
+    recorte = (natureza if escolhida == "Brasil"
+               else natureza[natureza["uf"] == escolhida])
+    agrupado = (recorte.groupby(["natureza_rotulo", "familia"], as_index=False)
+                ["vinculos"].sum())
+    maiores = (agrupado.groupby("natureza_rotulo")["vinculos"].sum()
+               .nlargest(12).index)
+    agrupado = agrupado[agrupado["natureza_rotulo"].isin(maiores)]
+    if agrupado.empty:
+        st.info("Sem dados para esta UF.")
+        return
+
+    absoluto = (agrupado.pivot(index="natureza_rotulo", columns="familia",
+                               values="vinculos").fillna(0))
+    absoluto = absoluto.reindex(sorted(absoluto.columns), axis=1)
+    por_linha = absoluto.div(absoluto.sum(axis=1), axis=0) * 100
+
+    # linhas ordenadas por % de intermediado: a pergunta da aba é onde a
+    # intermediação se concentra, não qual natureza é maior
+    intermediado = [c for c in absoluto.columns if str(c).startswith("08")]
+    chave = (por_linha[intermediado].sum(axis=1) if intermediado
+             else absoluto.sum(axis=1))
+    ordem = chave.sort_values().index
+
+    if modo == "% da natureza":
+        matriz, formato, titulo_cor = por_linha.loc[ordem], ".0f", "% da linha"
+        sufixo = "% dos vínculos da natureza"
+    else:
+        matriz, formato, titulo_cor = absoluto.loc[ordem], ".0f", "Vínculos"
+        sufixo = "vínculos"
+    fig = px.imshow(matriz, text_auto=formato, aspect="auto",
+                    color_continuous_scale="Blues",
+                    labels=dict(x="Família de vínculo", y="",
+                                color=titulo_cor),
+                    title=f"Vínculos de enfermagem — {escolhida}")
+    fig.update_traces(
+        hovertemplate="%{y}<br>%{x}<br>%{z:,.1f} " + sufixo + "<extra></extra>")
+    fig.update_xaxes(side="top")
+    mostra_grafico(fig, key="cnes_natureza_heatmap", altura=520)
+    st.caption(
+        "As 12 naturezas jurídicas com mais vínculos, ordenadas por % de "
+        "intermediado (de baixo para cima). Cada linha do modo '% da "
+        "natureza' soma 100%.")
+
+
+def _jornada_cnes(dados: dict) -> None:
+    st.markdown("#### Jornada semanal somada por profissional")
+    jornada = _valor_de(dados["ufs_recortes"], cnes_agregados.RECORTE_JORNADA)
+    if jornada.empty:
+        st.info("Sem dados de jornada.")
+        return
+    ordem = list(cnes.ROTULOS_JORNADA_PESSOA) + ["sem informação"]
+    presentes = [c for c in ordem if c in jornada.index]
+    grafico_barras(jornada.reindex(presentes).astype("int64"),
+                   "Profissionais por faixa de jornada somada", "faixa",
+                   key="cnes_jornada", ordem_categorias=ordem,
+                   unidade="profissionais")
+    st.caption(
+        "Soma das horas de todos os vínculos da pessoa, inclusive em UFs "
+        "diferentes. Acima de 80h é mais provável erro de cadastro que "
+        "jornada real.")
+
+
+def _barras_de_municipio(recorte: pd.DataFrame, coluna: str, titulo: str,
+                         rotulo_x: str, *, key: str) -> None:
+    fig = px.bar(recorte.iloc[::-1], x=coluna, y="rotulo", orientation="h",
+                 title=titulo, labels={coluna: rotulo_x, "rotulo": ""},
+                 color_discrete_sequence=[CORES_FAMILIA_VINCULO["08"]],
+                 custom_data=["profissionais", "intermediados", "vinculos"])
+    fig.update_traces(
+        hovertemplate="%{y}<br>"
+                      "%{customdata[0]:,} profissionais<br>"
+                      "%{customdata[1]:,} vínculos intermediados<br>"
+                      "de %{customdata[2]:,} vínculos<extra></extra>")
+    mostra_grafico(fig, key=key, altura=640)
+
+
+def _ranking_municipios_cnes(dados: dict) -> None:
+    st.markdown("#### Municípios")
+    tabela, fora = cnes_agregados.base_do_ranking(
+        dados["municipios_recortes"], dados["municipios"])
+    if tabela.empty:
+        st.info("Sem município com o recorte de vínculo inteiro publicado.")
+        if fora:
+            st.caption(f"{fora} município(s) ficaram fora por supressão.")
+        return
+
+    teto = int(tabela["profissionais"].max())
+    minimo = st.slider("Mínimo de profissionais no município", 0,
+                       max(teto, 1), min(500, teto), step=10,
+                       key="cnes_minimo_profissionais")
+    recorte = tabela[tabela["profissionais"] >= minimo]
+    if recorte.empty:
+        st.info("Nenhum município com esse mínimo de profissionais.")
+        return
+
+    st.caption(
+        f"{len(recorte):,} município(s) no recorte. {fora:,} ficaram fora "
+        "porque alguma categoria do vínculo está suprimida — tratar "
+        f"'{cnes_agregados.MARCA_SUPRIMIDO}' como zero empurrava município "
+        "pequeno para 100% de intermediado.".replace(",", "."))
+
+    por_pct = cnes_agregados.ranking_por_percentual(recorte)
+    _barras_de_municipio(
+        por_pct, "pct", "20 municípios com maior % de vínculo intermediado",
+        "% intermediado", key="cnes_ranking_municipios")
+    st.caption(
+        "Empate em % desempatado por nº de profissionais, do maior para o "
+        "menor.")
+
+    st.markdown("##### Onde está o volume")
+    por_volume = cnes_agregados.ranking_por_volume(recorte)
+    _barras_de_municipio(
+        por_volume, "intermediados",
+        "20 municípios com mais vínculos intermediados",
+        "vínculos intermediados", key="cnes_volume_municipios")
+    st.caption(
+        "O ranking por percentual encontra municípios pequenos com tudo "
+        "intermediado; este encontra onde está a maior parte das pessoas.")
+
+
+def _scp_x_cnes(dados: dict) -> None:
+    st.markdown("#### SCP × CNES")
+    receita = dados["receita"]
+    if receita.empty:
+        st.info("Sem o cruzamento com a Receita nesta publicação.")
+        return
+    ativas = int(receita["scp_ativas_receita"].sum())
+    com_vinculo = int(receita["scp_com_vinculo_cnes"].sum())
+    cooperativa = int(receita["vinculos_em_cooperativa"].sum())
+
+    colunas = st.columns(3)
+    with colunas[0]:
+        st.metric("SCP ativas de enfermagem na Receita", numero(ativas))
+    with colunas[1]:
+        st.metric("Com vínculo de enfermagem no CNES", numero(com_vinculo))
+    with colunas[2]:
+        st.metric("Vínculos declarados em cooperativa", numero(cooperativa))
+
+    if ativas and not com_vinculo:
+        st.warning(
+            f"**Nenhuma** das {numero(ativas)} Sociedades em Conta de "
+            "Participação com CNAE de enfermagem ativas na Receita tem um "
+            "único vínculo de enfermagem no CNES.\n\n"
+            "As duas bases descrevem mundos que não se encontram: a SCP "
+            "existe no cadastro fiscal e não aparece como empregadora no "
+            "cadastro de saúde. Isso **não** prova contratação irregular — a "
+            "SCP pode não ser estabelecimento de saúde, e o CNES registra o "
+            "vínculo no estabelecimento onde a pessoa atende. O que o dado "
+            "mostra é que o CNES não serve para enxergar essa forma de "
+            "contratação.",
+            icon="⚠️")
+    elif ativas:
+        st.info(
+            f"{percentual(com_vinculo, ativas)} das SCP ativas de enfermagem "
+            "têm vínculo no CNES.")
+
+    with st.expander("Por UF"):
+        st.dataframe(
+            receita[["uf", "scp_ativas_receita", "scp_com_vinculo_cnes",
+                     "scp_ativas_sem_vinculo", "vinculos_em_cooperativa",
+                     "casados", "so_na_receita"]]
+            .sort_values("scp_ativas_receita", ascending=False),
+            width="stretch", hide_index=True, key="cnes_scp_tabela")
+
+
+def _cobertura_cofen(dados: dict, cofen_uf: pd.DataFrame | None) -> None:
+    st.markdown("#### Profissionais com vínculo × inscritos no COFEN")
+    if cofen_uf is None or cofen_uf.empty:
+        st.info("Sem a publicação do COFEN para comparar.")
+        return
+    ufs = dados["ufs"].merge(cofen_uf[["uf", "total_profissionais"]],
+                             on="uf", how="inner")
+    if ufs.empty:
+        st.info("Nenhuma UF em comum entre as duas publicações.")
+        return
+    ufs["pct"] = (ufs["profissionais"] / ufs["total_profissionais"]
+                  * 100).round(1)
+    ufs = ufs.sort_values("pct", ascending=False)
+    fig = px.bar(ufs.iloc[::-1], x="pct", y="uf", orientation="h",
+                 title="% dos inscritos no COFEN com vínculo no CNES",
+                 labels={"pct": "% dos inscritos", "uf": ""},
+                 color_discrete_sequence=CORES,
+                 custom_data=["profissionais", "total_profissionais"])
+    fig.update_traces(
+        hovertemplate="%{y}<br>"
+                      "%{x:.1f}% dos inscritos<br>"
+                      "%{customdata[0]:,} com vínculo no CNES<br>"
+                      "%{customdata[1]:,} inscritos no COFEN<br>"
+                      "<i>acima de 100%: o CNES conta por UF de trabalho e "
+                      "o COFEN por UF de inscrição</i><extra></extra>")
+    fig.add_vline(x=100, line_dash="dash", line_color="#8E3E52",
+                  annotation_text="100% dos inscritos",
+                  annotation_position="top")
+    mostra_grafico(fig, key="cnes_cobertura_cofen", altura=720)
+    acima = ufs[ufs["pct"] > 100]
+    detalhe = (f" {len(acima)} UF(s) passam de 100%: "
+               f"{', '.join(acima['uf'])}." if not acima.empty else "")
+    st.caption(
+        "Os profissionais do CNES são contados por UF de **vínculo**; os "
+        "inscritos do COFEN, por UF de **inscrição**. Quem se inscreveu num "
+        "estado e trabalha em outro infla um e esvazia o outro, então passar "
+        "de 100% é esperado." + detalhe)
+
+
+def _ressalvas_cnes() -> None:
+    with st.expander("Ressalvas — leia antes de usar estes números",
+                     expanded=True):
+        st.markdown(
+            "- **VINCULAC é declaração do estabelecimento** ao CNES, não o "
+            "contrato de fato. \"Intermediado\" e \"cooperado\" são como o "
+            "estabelecimento classificou o vínculo.\n"
+            "- **Jornada somada acima de 80h** semanais é mais provável erro "
+            "de cadastro que jornada real.\n"
+            "- **O CNES só tem quem está vinculado a estabelecimento de "
+            "saúde.** Quem não tem vínculo nenhum, ou trabalha fora do "
+            "setor, não aparece.\n"
+            "- **No município, contagens de 1 a 4 saem como "
+            f"`{cnes_agregados.MARCA_SUPRIMIDO}`**, para não identificar "
+            "ninguém. UF e Brasil não têm supressão.\n"
+            "- **Profissionais somados entre municípios dão mais que o total "
+            "da UF**, porque quem trabalha em dois municípios conta nos "
+            "dois. UF e Brasil são os números que fecham.\n"
+            "- **Competência única (2026-08).** Não há série temporal aqui: "
+            "nada nesta aba mostra tendência.")
+
+
+def aba_vinculos_cnes(competencia_cnes: str) -> None:
+    """A aba, sem nenhum acoplamento com as outras.
+
+    Não recebe a coleta do COFEN de ninguém. Antes a comparação dependia de
+    uma variável preenchida dentro da aba CNPJ × COFEN: funcionava porque o
+    Streamlit executa todas as abas, mas sumiria se aquela aba mudasse ou
+    deixasse de aparecer. E ela usa `datas_com_ufs`, não `datas_disponiveis`,
+    porque aqui só o total por UF é lido — faltar o arquivo de municípios
+    não é motivo para perder a comparação.
+    """
+    st.subheader("Vínculos (CNES)")
+    dados = carrega_cnes(competencia_cnes)
+    dicionario = dados["dicionario"]
+
+    cofen_uf = None
+    escolhida = cofen.coleta_mais_recente_com_ufs()
+    if escolhida:
+        cofen_uf = carrega_cofen_ufs(escolhida)
+
+    st.caption(
+        "**CNES/DATASUS**, arquivo de Profissionais (PF), competência "
+        f"{dicionario.get('competencia', competencia_cnes)}. "
+        "Uma linha do PF é um **vínculo** (profissional × estabelecimento × "
+        "CBO), não uma pessoa. Os filtros da barra lateral valem para o lado "
+        "do CNPJ e **não** afetam esta aba.")
+
+    inscritos = (int(cofen_uf["total_profissionais"].sum())
+                 if cofen_uf is not None and not cofen_uf.empty else None)
+    if escolhida:
+        st.caption(f"Comparação com a coleta do COFEN de {escolhida}.")
+    _cartoes_cnes(dados, inscritos)
+    _ressalvas_cnes()
+    st.divider()
+    _scp_x_cnes(dados)
+    st.divider()
+    _familia_por_uf(dados)
+    st.divider()
+    _natureza_por_familia(dados)
+    st.divider()
+    _jornada_cnes(dados)
+    st.divider()
+    _ranking_municipios_cnes(dados)
+    st.divider()
+    _cobertura_cofen(dados, cofen_uf)
+
+
+# --------------------------------------------------------------------------
 # Principal
 # --------------------------------------------------------------------------
 
@@ -795,6 +1238,9 @@ def main() -> None:
     datas_cofen = cofen.datas_disponiveis()
     if datas_cofen:
         rotulos.append("🩺 CNPJ × COFEN")
+    competencias_cnes = cnes_publicacao.competencias_publicadas()
+    if competencias_cnes:
+        rotulos.append("🔗 Vínculos (CNES)")
     abas = st.tabs(rotulos)
     with abas[0]:
         aba_dicionario(dicionario)
@@ -814,6 +1260,14 @@ def main() -> None:
                 if len(datas_cofen) > 1 else datas_cofen[0]
             )
             aba_cruzamento(filtrado, competencia, data_cofen)
+    if competencias_cnes:
+        with abas[-1]:
+            competencia_cnes = (
+                st.selectbox("Competência do CNES", competencias_cnes,
+                             key="cnes_competencia")
+                if len(competencias_cnes) > 1 else competencias_cnes[0]
+            )
+            aba_vinculos_cnes(competencia_cnes)
 
 
 main()

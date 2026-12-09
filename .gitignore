@@ -1,6 +1,9 @@
-# Dados brutos da Receita (vários GB) e o parquet COMPLETO, que contém razão
-# social, nome fantasia, CNPJ, endereço, telefones e e-mail.
-# Nada em dados/ vai para o repositório.
+# Nada em dados/ vai para o repositório. A pasta guarda:
+#  - os zips brutos da Receita (vários GB);
+#  - o parquet COMPLETO do CNPJ, com razão social, nome fantasia, CNPJ,
+#    endereço, telefones e e-mail;
+#  - os JSON do COFEN;
+#  - os arquivos do CNES/PF, que trazem NOME e CPF/CNS de profissionais reais.
 dados/
 
 # publicado/ é justamente o que VAI para o repositório (parquet sem campo
@@ -20,6 +23,10 @@ env/
 # Streamlit
 .streamlit/secrets.toml
 
+# Saídas de exploração: relatórios longos, gerados a cada rodada, e que
+# podem conter recortes dos dados. Regerar é barato; versionar não vale.
+exploracao_*.txt
+
 # Editores / SO
 .vscode/
 .idea/
@@ -28,3 +35,4 @@ Thumbs.db
 desktop.ini
 
 referencia_bi/
+validacao_*.txt

@@ -18,6 +18,7 @@ from protecao import (  # noqa: E402
     compara_retratos,
     mensagem_de_falha,
     tira_retrato,
+    tira_retrato_da_zona,
 )
 
 
@@ -28,27 +29,43 @@ from protecao import (  # noqa: E402
 
 @pytest.fixture(scope="session")
 def retrato_inicial() -> dict:
-    """Retrato de publicado/ e dados/ tirado antes do primeiro teste.
+    """Retratos de referência, tirados antes do primeiro teste.
 
-    Guardado dentro de um dicionário para poder ser atualizado: depois de
+    Dois: um da ZONA_DE_RISCO, conferido depois de cada teste, e um das
+    pastas protegidas inteiras, conferido uma única vez no fim da sessão.
+    Ver tests/protecao.py para o motivo da divisão (a varredura completa
+    custava ~150 ms por teste depois do TAB_CNES).
+
+    Guardados dentro de um dicionário para poder ser atualizados: depois de
     acusar uma violação, a referência passa a ser o estado novo, senão todos
     os testes seguintes acusariam a mesma mudança e o culpado se perderia
     numa cascata de centenas de erros iguais.
     """
-    return {"retrato": tira_retrato(RAIZ_PROJETO)}
+    estado = {
+        "zona": tira_retrato_da_zona(RAIZ_PROJETO),
+        "completo": tira_retrato(RAIZ_PROJETO),
+    }
+
+    yield estado
+
+    # conferência final: cobre o que ficou fora da zona de risco
+    mudancas = compara_retratos(estado["completo"], tira_retrato(RAIZ_PROJETO))
+    if mudancas:
+        raise AssertionError(mensagem_de_falha(mudancas, no_fim_da_sessao=True))
 
 
 @pytest.fixture(autouse=True)
 def arvore_do_projeto_intacta(retrato_inicial, tmp_path, monkeypatch):
-    """Roda todo teste fora do projeto e falha se algo lá mudar.
+    """Roda todo teste fora do projeto e falha se a zona de risco mudar.
 
     Camada 1 (prevenção): o diretório de trabalho de cada teste é um tmp_path
     próprio, então qualquer caminho relativo que escape de um default — e há
     vários: `publicado`, `dados/processados`, `dados/geo` — cai no
     descartável em vez de na árvore do projeto.
 
-    Camada 2 (detecção): se mesmo assim algo mudar, o teste que mudou falha,
-    com o arquivo e os tamanhos na mensagem.
+    Camada 2 (detecção): se mesmo assim algo mudar na zona de risco, o teste
+    que mudou falha, com o arquivo e os tamanhos na mensagem. O resto das
+    pastas protegidas é conferido no fim da sessão.
     """
     trabalho = tmp_path / "cwd"
     trabalho.mkdir(exist_ok=True)
@@ -56,10 +73,12 @@ def arvore_do_projeto_intacta(retrato_inicial, tmp_path, monkeypatch):
 
     yield
 
-    agora = tira_retrato(RAIZ_PROJETO)
-    mudancas = compara_retratos(retrato_inicial["retrato"], agora)
+    agora = tira_retrato_da_zona(RAIZ_PROJETO)
+    mudancas = compara_retratos(retrato_inicial["zona"], agora)
     if mudancas:
-        retrato_inicial["retrato"] = agora  # só o culpado é acusado
+        # rebaselina os dois, para o culpado ser acusado uma vez só
+        retrato_inicial["zona"] = agora
+        retrato_inicial["completo"] = tira_retrato(RAIZ_PROJETO)
         pytest.fail(mensagem_de_falha(mudancas), pytrace=False)
 
 
