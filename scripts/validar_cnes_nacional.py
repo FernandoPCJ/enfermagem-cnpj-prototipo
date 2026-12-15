@@ -47,6 +47,11 @@ def imprime(df: pd.DataFrame, limite: int | None = None) -> None:
         print(f"  ... {len(df) - limite} linha(s) a mais")
 
 
+def _na_tela(mensagem: str) -> None:
+    """Progresso vai para stderr: com "> arquivo.txt" continua na tela."""
+    print(mensagem, file=sys.stderr)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Imprime os agregados nacionais do CNES, sem publicar.")
@@ -98,6 +103,7 @@ def main(argv: list[str] | None = None) -> int:
 
     acumulador = agg.carrega_e_acumula(
         ufs, competencia, args.processados, tabelas, receita_toda, NATUREZA_SCP,
+        aviso=_na_tela,
         acumulador=agg.Acumulador(
             complementar=not args.sem_supressao_complementar))
 

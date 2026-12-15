@@ -1375,3 +1375,255 @@ class TestCoberturaDaTabela:
         melhores = cnes.melhor_tabela_para_coluna(
             df, "X", {"gestao": tabela_de_letras, "cbo": None})
         assert melhores == [("gestao", 100.0)]
+
+
+class TestChavesDeCnpj:
+    """CPF_CNPJ e CNPJ_MAN respondem perguntas diferentes.
+
+    O cruzamento usava só o CPF_CNPJ, que é o CNPJ do estabelecimento de
+    saúde. Procurar uma empresa interposta por ali pergunta "ela é um
+    estabelecimento de saúde?", não "ela emprega enfermeiros?".
+    """
+
+    @pytest.fixture
+    def pf(self):
+        return pd.DataFrame({
+            "CNES": ["1", "1", "2", "2"],
+            "CBO": ["223505", "322205", "223505", "322205"],
+            "CNS_PROF": ["a", "b", "c", "d"],
+            "CPF_CNPJ": ["11111111000101"] * 2 + ["22222222000102"] * 2,
+            "CNPJ_MAN": ["99999999000199"] * 4,
+            "PF_PJ": ["3"] * 4,
+            "VINCULAC": ["080600", "010101", "080400", "010101"],
+            "TERCEIRO": ["1", "0", "1", "0"],
+            "NAT_JUR": ["2127", "1244", "2127", "1244"],
+            "HORA_AMB": [40] * 4})
+
+    def test_estabelecimento_e_mantenedora_sao_chaves_diferentes(self, pf):
+        mapa = cnes.mapa_de_colunas(pf)
+        estab = set(cnes.estabelecimentos_pj(pf, mapa)["cnpj"])
+        mant = set(cnes.por_mantenedora(pf, mapa)["cnpj"])
+        assert estab == {"11111111000101", "22222222000102"}
+        assert mant == {"99999999000199"}
+        assert not (estab & mant)
+
+    def test_mantenedora_agrega_os_estabelecimentos(self, pf):
+        mant = cnes.por_mantenedora(pf, cnes.mapa_de_colunas(pf))
+        assert int(mant.iloc[0]["vinculos"]) == 4
+        assert int(mant.iloc[0]["profissionais"]) == 4
+
+    def test_sem_coluna_de_mantenedora(self, pf):
+        sem = pf.drop(columns=["CNPJ_MAN"])
+        assert cnes.por_mantenedora(sem, cnes.mapa_de_colunas(sem)).empty
+
+    def test_mantenedora_nao_filtra_por_pf_pj(self, pf):
+        """PF_PJ é marca do estabelecimento, não da mantenedora."""
+        pessoa_fisica = pf.copy()
+        pessoa_fisica["PF_PJ"] = "1"
+        mapa = cnes.mapa_de_colunas(pessoa_fisica)
+        assert cnes.estabelecimentos_pj(pessoa_fisica, mapa).empty
+        assert not cnes.por_mantenedora(pessoa_fisica, mapa).empty
+
+
+class TestTerceiroEVinculo:
+    @pytest.fixture
+    def pf(self):
+        return pd.DataFrame({
+            "CBO": ["223505"] * 6,
+            "TERCEIRO": ["1", "1", "0", "0", "1", ""],
+            "VINCULAC": ["080600", "010101", "010101", "080400",
+                         "080600", "010101"],
+            "HORA_AMB": [40] * 6})
+
+    def test_cruza_as_duas_marcas(self, pf):
+        tabela = cnes.cruza_terceiro_e_vinculo(pf, cnes.mapa_de_colunas(pf))
+        assert int(tabela["vinculos"].sum()) == 6
+        assert "(em branco)" in set(tabela["terceiro"])
+
+    def test_terceiro_fora_da_familia_08_aparece(self, pf):
+        """O caso que interessa: terceiro que a família 08 não pega."""
+        tabela = cnes.cruza_terceiro_e_vinculo(
+            pf, cnes.mapa_de_colunas(pf)).set_index(["terceiro", "familia"])
+        assert int(tabela.loc[("1", "01"), "vinculos"]) == 1
+
+    def test_sem_a_coluna(self, pf):
+        sem = pf.drop(columns=["TERCEIRO"])
+        assert cnes.cruza_terceiro_e_vinculo(
+            sem, cnes.mapa_de_colunas(sem)).empty
+
+
+class TestNaturezaDeQuemRecebeIntermediado:
+    @pytest.fixture
+    def pf(self):
+        return pd.DataFrame({
+            "CBO": ["223505"] * 6,
+            "VINCULAC": ["080600", "080400", "080600", "010101",
+                         "010101", "080600"],
+            "NAT_JUR": ["1244", "1244", "2062", "2127", "1244", "1244"],
+            "HORA_AMB": [40] * 6})
+
+    def test_so_conta_a_familia_08(self, pf):
+        tabela = cnes.natureza_de_quem_recebe_intermediado(
+            pf, cnes.mapa_de_colunas(pf))
+        assert int(tabela["intermediados"].sum()) == 4
+
+    def test_percentual_sobre_o_intermediado(self, pf):
+        tabela = cnes.natureza_de_quem_recebe_intermediado(
+            pf, cnes.mapa_de_colunas(pf)).set_index("natureza")
+        assert int(tabela.loc["1244", "intermediados"]) == 3
+        assert tabela.loc["1244", "pct_do_intermediado"] == 75.0
+
+    def test_natureza_sem_intermediado_fica_fora(self, pf):
+        tabela = cnes.natureza_de_quem_recebe_intermediado(
+            pf, cnes.mapa_de_colunas(pf))
+        assert "2127" not in set(tabela["natureza"])
+
+    def test_sem_intermediado_nenhum(self, pf):
+        direto = pf.copy()
+        direto["VINCULAC"] = "010101"
+        assert cnes.natureza_de_quem_recebe_intermediado(
+            direto, cnes.mapa_de_colunas(direto)).empty
+
+
+class TestFormaDeInsercao:
+    """A pergunta do coordenador: PJ ou não, que não é direto ou intermediado."""
+
+    @pytest.mark.parametrize("codigo,esperado", [
+        ("020900", cnes.FORMA_PJ),              # autônomo / pessoa jurídica
+        ("080501", cnes.FORMA_PJ),              # intermediado / autônomo / PJ
+        ("021100", cnes.FORMA_COOPERADO),
+        ("020800", cnes.FORMA_COOPERADO),
+        ("030000", cnes.FORMA_COOPERADO),
+        ("080600", cnes.FORMA_COOPERADO),
+        ("021000", cnes.FORMA_AUTONOMO_PF),     # autônomo / pessoa física
+        ("020700", cnes.FORMA_AUTONOMO_PF),     # RPA
+        ("080502", cnes.FORMA_AUTONOMO_PF),
+        ("040300", cnes.FORMA_PROPRIETARIO),
+        ("010101", cnes.FORMA_EMPREGATICIO),
+        ("010500", cnes.FORMA_EMPREGATICIO),
+        ("100100", cnes.FORMA_EMPREGATICIO),
+        ("080100", cnes.FORMA_EMPREGATICIO_TERCEIRA),
+        ("080200", cnes.FORMA_EMPREGATICIO_TERCEIRA),
+        ("080400", cnes.FORMA_EMPREGATICIO_TERCEIRA),
+        ("050101", cnes.FORMA_FORMACAO),
+        ("060101", cnes.FORMA_FORMACAO),
+        ("070101", cnes.FORMA_FORMACAO),
+        ("090100", cnes.FORMA_INFORMAL),
+    ])
+    def test_classifica(self, codigo, esperado):
+        assert cnes.classifica_forma_de_insercao(codigo) == esperado
+
+    def test_celetista_via_terceira_nao_e_pejotizacao(self):
+        """080400 é CLT contratada por empresa terceira: tem carteira."""
+        assert cnes.classifica_forma_de_insercao("080400") == \
+            cnes.FORMA_EMPREGATICIO_TERCEIRA
+        assert cnes.FORMA_EMPREGATICIO_TERCEIRA not in \
+            cnes.FORMAS_SEM_VINCULO_DE_EMPREGO
+
+    def test_pejotizacao_e_o_conjunto_sem_emprego(self):
+        assert cnes.FORMA_PJ in cnes.FORMAS_SEM_VINCULO_DE_EMPREGO
+        assert cnes.FORMA_EMPREGATICIO not in cnes.FORMAS_SEM_VINCULO_DE_EMPREGO
+
+    def test_nenhum_codigo_cai_em_outra_por_engano(self):
+        """Todo código real do VINCULAC tem de ter classificação."""
+        reais = ["010000", "010100", "010101", "010500", "020000", "020100",
+                 "020500", "020700", "020800", "020900", "021000", "021100",
+                 "030000", "040100", "040300", "050101", "060101", "070101",
+                 "080100", "080400", "080501", "080502", "080600", "090100",
+                 "100100"]
+        sem_classe = [c for c in reais
+                      if cnes.classifica_forma_de_insercao(c) == cnes.FORMA_OUTRA]
+        assert sem_classe == [], f"sem classificação: {sem_classe}"
+
+    @pytest.mark.parametrize("codigo", [
+        "020000", "020100", "020200", "020300", "020400", "020500", "020600"])
+    def test_autonomo_sem_forma_declarada(self, codigo):
+        """Zona cinzenta: autônomo, mas o CNES não diz se PJ ou PF."""
+        assert cnes.classifica_forma_de_insercao(codigo) == \
+            cnes.FORMA_AUTONOMO_SEM_FORMA
+
+    def test_a_zona_cinzenta_conta_como_sem_emprego(self):
+        """São autônomos: não têm vínculo de emprego, qualquer que seja a forma."""
+        assert cnes.FORMA_AUTONOMO_SEM_FORMA in \
+            cnes.FORMAS_SEM_VINCULO_DE_EMPREGO
+
+    def test_empregado_publico_intermediado_nao_e_pejotizacao(self):
+        assert cnes.classifica_forma_de_insercao("080100") != cnes.FORMA_PJ
+
+    def test_familia_08_inteira_superestimaria(self):
+        """É por isso que o recorte é por código, não por família."""
+        da_familia_08 = ["080100", "080200", "080300", "080400",
+                         "080501", "080502", "080600"]
+        pejotizados = [c for c in da_familia_08
+                       if cnes.classifica_forma_de_insercao(c) == cnes.FORMA_PJ]
+        assert pejotizados == ["080501"]
+
+    def test_pj_e_pf_do_mesmo_subtipo_se_separam(self):
+        """080501 e 080502 só diferem no último par de dígitos."""
+        assert cnes.classifica_forma_de_insercao("080501") == cnes.FORMA_PJ
+        assert cnes.classifica_forma_de_insercao("080502") == \
+            cnes.FORMA_AUTONOMO_PF
+
+    def test_codigo_desconhecido_vai_para_outra(self):
+        assert cnes.classifica_forma_de_insercao("990000") == cnes.FORMA_OUTRA
+
+    def test_vazio(self):
+        assert cnes.classifica_forma_de_insercao("") == cnes.FORMA_OUTRA
+
+
+class TestTabelaDePejotizacao:
+    @pytest.fixture
+    def pf(self):
+        return pd.DataFrame({
+            "CBO": ["223505"] * 10,
+            "CNS_PROF": ["a", "a", "b", "c", "d", "e", "f", "g", "h", "i"],
+            "VINCULAC": ["020900", "080501", "020900", "080600", "021000",
+                         "010101", "010101", "010500", "080400", "040300"],
+            "UF_ARQUIVO": ["PE"] * 10,
+            "HORA_AMB": [40] * 10})
+
+    def test_conta_as_formas(self, pf):
+        tabela = cnes.tabela_de_pejotizacao(
+            pf, cnes.mapa_de_colunas(pf)).set_index("forma")
+        assert int(tabela.loc[cnes.FORMA_PJ, "vinculos"]) == 3
+        assert int(tabela.loc[cnes.FORMA_COOPERADO, "vinculos"]) == 1
+        assert int(tabela.loc[cnes.FORMA_AUTONOMO_PF, "vinculos"]) == 1
+        assert int(tabela.loc[cnes.FORMA_EMPREGATICIO, "vinculos"]) == 3
+        # 080400 tem carteira, só que por empresa terceira
+        assert int(
+            tabela.loc[cnes.FORMA_EMPREGATICIO_TERCEIRA, "vinculos"]) == 1
+
+    def test_percentuais_somam_cem(self, pf):
+        tabela = cnes.tabela_de_pejotizacao(pf, cnes.mapa_de_colunas(pf))
+        assert round(tabela["pct"].sum()) == 100
+        assert int(tabela["vinculos"].sum()) == len(pf)
+
+    def test_ordem_estavel(self, pf):
+        tabela = cnes.tabela_de_pejotizacao(pf, cnes.mapa_de_colunas(pf))
+        posicoes = [cnes.ORDEM_DAS_FORMAS.index(f) for f in tabela["forma"]]
+        assert posicoes == sorted(posicoes)
+
+    def test_por_grupo(self, pf):
+        tabela = cnes.tabela_de_pejotizacao(
+            pf, cnes.mapa_de_colunas(pf), coluna_grupo="UF_ARQUIVO")
+        assert set(tabela["grupo"]) == {"PE"}
+        assert round(tabela["pct"].sum()) == 100
+
+    def test_profissionais_distintos_por_forma(self, pf):
+        """O profissional 'a' tem 020900 e 080501: duas vezes PJ, uma pessoa."""
+        tabela = cnes.profissionais_por_forma(
+            pf, cnes.mapa_de_colunas(pf)).set_index("forma")
+        assert int(tabela.loc[cnes.FORMA_PJ, "profissionais"]) == 2
+
+    def test_pessoa_com_dois_tipos_conta_nos_dois(self):
+        misto = pd.DataFrame({
+            "CBO": ["223505"] * 2, "CNS_PROF": ["x", "x"],
+            "VINCULAC": ["010101", "020900"], "HORA_AMB": [40, 40]})
+        tabela = cnes.profissionais_por_forma(
+            misto, cnes.mapa_de_colunas(misto)).set_index("forma")
+        assert int(tabela.loc[cnes.FORMA_PJ, "profissionais"]) == 1
+        assert int(tabela.loc[cnes.FORMA_EMPREGATICIO, "profissionais"]) == 1
+
+    def test_sem_coluna_de_vinculo(self, pf):
+        sem = pf.drop(columns=["VINCULAC"])
+        assert cnes.tabela_de_pejotizacao(sem, cnes.mapa_de_colunas(sem)).empty

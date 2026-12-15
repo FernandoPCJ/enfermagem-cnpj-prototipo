@@ -56,33 +56,38 @@ ARQUIVO_GEOJSON = PASTA_GEO / "br_uf.geojson"
 # Paleta sóbria, legível em claro e escuro
 CORES = ["#3E6E8E", "#8E9F3E", "#B4713D", "#6E5A8E", "#3E8E7E", "#8E3E52"]
 
-# Cor fixa por família de vínculo, pelos dois primeiros dígitos do código.
-# A paleta rotativa repetia: 01 e 06 saíam no mesmo azul, 08 e 07 no mesmo
-# verde. As três famílias que a análise compara — 01 direto, 08 intermediado
-# e 02 autônomo — ganham cores fortes e separadas; as pequenas ficam em tons
-# de cinza distintos, para não disputarem a atenção.
-CORES_FAMILIA_VINCULO = {
-    "01": "#1B5E9C",   # direto: azul forte
-    "08": "#C4421F",   # intermediado: laranja-tijolo, o que se quer ver
-    "02": "#7B3294",   # autônomo: roxo
-    "05": "#D9D9D9",
-    "06": "#BDBDBD",
-    "07": "#9E9E9E",
-    "09": "#7F7F7F",
-    "10": "#616161",
+# Cor fixa por forma de inserção. A paleta rotativa repetia cores entre
+# categorias vizinhas; aqui cada forma tem a sua, estável entre competências.
+CORES_FORMA = {
+    cnes.FORMA_EMPREGATICIO: "#1B5E9C",            # azul forte
+    cnes.FORMA_EMPREGATICIO_TERCEIRA: "#7B3294",   # roxo
+    cnes.FORMA_PJ: "#C4421F",                      # laranja-tijolo
+    cnes.FORMA_COOPERADO: "#B07A1E",
+    cnes.FORMA_AUTONOMO_PF: "#1D7A6C",
+    cnes.FORMA_AUTONOMO_SEM_FORMA: "#9E9E9E",
+    cnes.FORMA_PROPRIETARIO: "#8C8C8C",
+    cnes.FORMA_FORMACAO: "#BDBDBD",
+    cnes.FORMA_INFORMAL: "#7F7F7F",
+    cnes.FORMA_OUTRA: "#616161",
 }
-COR_FAMILIA_DESCONHECIDA = "#404040"
+COR_FORMA_DESCONHECIDA = "#404040"
 
 
-def cor_da_familia(categoria: str) -> str:
-    """Cor pelos dois primeiros dígitos do rótulo da família."""
-    prefixo = str(categoria).strip()[:2]
-    return CORES_FAMILIA_VINCULO.get(prefixo, COR_FAMILIA_DESCONHECIDA)
+def cor_da_forma(forma: str) -> str:
+    """Cor fixa por forma de inserção.
+
+    As três que a análise compara — emprego direto, emprego via terceira e
+    pessoa jurídica — têm cores fortes e separadas; as pequenas ficam em
+    cinza. Cor fixa por nome, para a legenda não mudar entre competências.
+    """
+    return CORES_FORMA.get(str(forma), COR_FORMA_DESCONHECIDA)
 
 
-def mapa_de_cores_de_familia(categorias) -> dict[str, str]:
-    """color_discrete_map para o plotly, a partir dos rótulos presentes."""
-    return {str(c): cor_da_familia(c) for c in categorias}
+def mapa_de_cores_de_forma(formas) -> dict[str, str]:
+    return {str(f): cor_da_forma(f) for f in formas}
+
+
+
 ALTURA_GRAFICO = 380
 
 st.set_page_config(
@@ -128,20 +133,47 @@ def carrega_cofen(data: str):
 
 
 @st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner="Lendo o total nacional do COFEN...")
+def carrega_cofen_nacional(data: str) -> dict:
+    """Totalizadores nacionais do COFEN, do nacional.json da publicação."""
+    import json
+
+    caminho = cofen.caminho_nacional(data)
+    if not caminho.is_file():
+        return {}
+    with caminho.open(encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def _inscritos_no_cofen(data: str | None) -> int | None:
+    """Total nacional de inscritos, INCLUINDO os sem UF identificada.
+
+    A soma do parquet por UF deixa de fora os 72.698 inscritos que o COFEN
+    não localiza em município nenhum, e dava 56,24% em vez de 54,71%. O
+    denominador certo para "% dos inscritos" é o total nacional.
+    """
+    if not data:
+        return None
+    totais = carrega_cofen_nacional(data).get("totalizadores", {})
+    total = totais.get("total_profissionais")
+    return int(total) if total else None
+
+
+def inscritos_sem_uf(data: str | None) -> int:
+    if not data:
+        return 0
+    totais = carrega_cofen_nacional(data).get("totalizadores", {})
+    return int(totais.get("nao_localizados", 0) or 0)
+
+
 @st.cache_data(show_spinner="Lendo o total por UF do COFEN...")
 def carrega_cofen_ufs(data: str) -> pd.DataFrame:
-    """Só o total por UF. A aba do CNES não lê o arquivo de municípios."""
-    return cofen.le_ufs(data)
+    """Só o total por UF. A aba do CNES não lê o arquivo de municípios.
 
-
-@st.cache_data(show_spinner="Lendo os agregados do CNES...")
-def carrega_cnes(competencia: str) -> dict:
-    return cnes_publicacao.le_publicacao(competencia)
-
-
-@st.cache_data(show_spinner="Lendo o total por UF do COFEN...")
-def carrega_cofen_ufs(data: str) -> pd.DataFrame:
-    """Só o total por UF. A aba do CNES não lê o arquivo de municípios."""
+    Sem uso na tela desde que o gráfico por UF saiu (geografias diferentes),
+    mas o substituto — profissionais por 1.000 habitantes — vai precisar
+    destes mesmos dados.
+    """
     return cofen.le_ufs(data)
 
 
@@ -816,43 +848,53 @@ def _valor_de(recortes: pd.DataFrame, recorte: str, uf: str = "BR") -> pd.Series
     return linhas.set_index("categoria")["valor"].astype("int64")
 
 
-def _pct_intermediado_por_uf(recortes: pd.DataFrame) -> pd.DataFrame:
-    """UF -> vínculos, intermediados e %, pela família de vínculo."""
-    familia = recortes[(recortes["recorte"] == cnes_agregados.RECORTE_FAMILIA)
-                       & (recortes["uf"] != "BR")]
-    if familia.empty:
-        return pd.DataFrame(columns=["uf", "vinculos", "intermediados", "pct"])
-    total = familia.groupby("uf")["valor"].sum()
-    inter = (familia[familia["categoria"].str.startswith("08")]
-             .groupby("uf")["valor"].sum())
-    quadro = pd.DataFrame({"vinculos": total, "intermediados": inter})
-    quadro["intermediados"] = quadro["intermediados"].fillna(0).astype("int64")
-    quadro["pct"] = (quadro["intermediados"] / quadro["vinculos"] * 100).round(2)
+def _pct_por_forma_uf(recortes: pd.DataFrame, forma: str) -> pd.DataFrame:
+    """UF -> vínculos, quantos daquela forma e o %, do maior para o menor."""
+    todas = recortes[(recortes["recorte"] == cnes_agregados.RECORTE_FORMA)
+                     & (recortes["uf"] != "BR")]
+    if todas.empty:
+        return pd.DataFrame(columns=["uf", "vinculos", "quantos", "pct"])
+    total = todas.groupby("uf")["valor"].sum()
+    daquela = (todas[todas["categoria"] == forma]
+               .groupby("uf")["valor"].sum())
+    quadro = pd.DataFrame({"vinculos": total, "quantos": daquela})
+    quadro["quantos"] = quadro["quantos"].fillna(0).astype("int64")
+    quadro["pct"] = (quadro["quantos"] / quadro["vinculos"] * 100).round(2)
     return quadro.reset_index().sort_values("pct", ascending=False)
+
+
+def _responde(pergunta: str, assunto: str) -> None:
+    """A linha que amarra o gráfico ao Canvas de Dados.
+
+    Regra do projeto desde 14/12/2026: gráfico que não responde pergunta do
+    Canvas não entra na tela.
+    """
+    st.caption(f"Responde: Eixo 1 · {pergunta} — {assunto}")
 
 
 def _cartoes_cnes(dados: dict, inscritos_cofen: int | None) -> None:
     nacional = dados["nacional"]
     recortes = dados["ufs_recortes"]
     profissionais = int(nacional.get("profissionais_deduplicados", 0))
+    formas = _formas_do_brasil(dados)
+    total = int(formas.sum()) if not formas.empty else 0
 
     colunas = st.columns(5)
     with colunas[0]:
-        st.metric("Profissionais com vínculo", numero(profissionais))
+        st.metric("Profissionais declarados por estabelecimentos de saúde",
+                  numero(profissionais))
     with colunas[1]:
         st.metric("% dos inscritos no COFEN",
                   percentual(profissionais, inscritos_cofen)
                   if inscritos_cofen else "—")
+        st.caption("Nem todo inscrito trabalha em estabelecimento de saúde.")
     with colunas[2]:
-        quadro = _pct_intermediado_por_uf(recortes)
-        total = int(quadro["vinculos"].sum()) if not quadro.empty else 0
-        inter = int(quadro["intermediados"].sum()) if not quadro.empty else 0
-        st.metric("% de vínculos intermediados", percentual(inter, total))
+        st.metric("% via empresa terceira",
+                  percentual(int(formas.get(
+                      cnes.FORMA_EMPREGATICIO_TERCEIRA, 0)), total))
     with colunas[3]:
-        quantos = _valor_de(recortes, cnes_agregados.RECORTE_VINCULOS)
-        dois_ou_mais = int(quantos.drop(labels=["1"], errors="ignore").sum())
-        st.metric("% com 2+ vínculos",
-                  percentual(dois_ou_mais, int(quantos.sum())))
+        st.metric("% como pessoa jurídica",
+                  percentual(int(formas.get(cnes.FORMA_PJ, 0)), total))
     with colunas[4]:
         jornada = _valor_de(recortes, cnes_agregados.RECORTE_JORNADA)
         acima = int(jornada.reindex(
@@ -860,43 +902,52 @@ def _cartoes_cnes(dados: dict, inscritos_cofen: int | None) -> None:
         st.metric("% com jornada somada > 60h",
                   percentual(acima, int(jornada.sum())))
 
+    quantos = _valor_de(recortes, cnes_agregados.RECORTE_VINCULOS)
+    if not quantos.empty:
+        dois_ou_mais = int(quantos.drop(labels=["1"], errors="ignore").sum())
+        st.caption(
+            f"{percentual(dois_ou_mais, int(quantos.sum()))} dos "
+            "profissionais têm 2 ou mais vínculos.")
 
-def _familia_por_uf(dados: dict) -> None:
-    st.markdown("#### Família de vínculo por UF")
-    familia = dados["ufs_recortes"]
-    familia = familia[(familia["recorte"] == cnes_agregados.RECORTE_FAMILIA)
-                      & (familia["uf"] != "BR")]
-    if familia.empty:
-        st.info("Sem dados de família de vínculo.")
+
+def _forma_por_uf(dados: dict) -> None:
+    st.markdown("#### Forma de inserção por UF")
+    _responde("P3.1", "disparidades regionais no tipo de vínculo")
+    recortes = dados["ufs_recortes"]
+    forma = recortes[(recortes["recorte"] == cnes_agregados.RECORTE_FORMA)
+                     & (recortes["uf"] != "BR")]
+    if forma.empty:
+        st.info("Sem o recorte de forma de inserção. Republique com "
+                "scripts/publicar_cnes.py.")
         return
-    ordem_uf = list(_pct_intermediado_por_uf(dados["ufs_recortes"])["uf"])
-    total = familia.groupby("uf")["valor"].transform("sum")
-    tabela = familia.assign(pct=(familia["valor"] / total * 100).round(2))
-    # as famílias saem na ordem do código, não na de aparição, senão a
-    # legenda muda de ordem a cada competência
-    ordem_familia = sorted(tabela["categoria"].unique())
+    ordem_uf = list(_pct_por_forma_uf(recortes, cnes.FORMA_PJ)["uf"])
+    total = forma.groupby("uf")["valor"].transform("sum")
+    tabela = forma.assign(pct=(forma["valor"] / total * 100).round(2))
+    ordem_forma = [f for f in cnes.ORDEM_DAS_FORMAS
+                   if f in set(tabela["categoria"])]
     fig = px.bar(tabela, x="pct", y="uf", color="categoria", orientation="h",
                  title="Composição do vínculo, % dos vínculos de enfermagem",
                  labels={"pct": "% dos vínculos", "uf": "",
-                         "categoria": "Família"},
-                 category_orders={"categoria": ordem_familia},
-                 color_discrete_map=mapa_de_cores_de_familia(ordem_familia),
+                         "categoria": "Forma"},
+                 category_orders={"categoria": ordem_forma},
+                 color_discrete_map=mapa_de_cores_de_forma(ordem_forma),
                  custom_data=["valor"])
     fig.update_traces(
         hovertemplate="%{y} · %{fullData.name}<br>"
-                      "%{x:.1f}% dos vínculos<br>"
+                      "%{x:.2f}% dos vínculos<br>"
                       "%{customdata[0]:,} vínculos<extra></extra>")
     fig.update_yaxes(categoryorder="array", categoryarray=ordem_uf[::-1])
     fig.update_layout(barmode="stack", legend=dict(orientation="h", y=-0.15))
-    mostra_grafico(fig, key="cnes_familia_uf", altura=720)
+    mostra_grafico(fig, key="cnes_forma_uf", altura=720)
     st.caption(
-        "Ordenado por % de intermediado (família 08), do maior para o menor. "
-        "Cores fortes nas três famílias que a análise compara — 01 direto, "
-        "08 intermediado, 02 autônomo; as pequenas ficam em cinza.")
+        "Ordenado por % de pessoa jurídica, do maior para o menor. A família "
+        "08 do CNES não aparece aqui porque juntava emprego com carteira via "
+        "empresa terceira com autônomo PJ — ver docs/notas_metodo.md.")
 
 
 def _natureza_por_familia(dados: dict) -> None:
-    st.markdown("#### Natureza jurídica × família de vínculo")
+    st.markdown("#### Natureza jurídica × forma de inserção")
+    _responde("P3.1", "precarização por tipo de empregador")
     natureza = dados["natureza"]
     if natureza.empty:
         st.info("Sem dados de natureza jurídica.")
@@ -930,10 +981,11 @@ def _natureza_por_familia(dados: dict) -> None:
     absoluto = absoluto.reindex(sorted(absoluto.columns), axis=1)
     por_linha = absoluto.div(absoluto.sum(axis=1), axis=0) * 100
 
-    # linhas ordenadas por % de intermediado: a pergunta da aba é onde a
-    # intermediação se concentra, não qual natureza é maior
-    intermediado = [c for c in absoluto.columns if str(c).startswith("08")]
-    chave = (por_linha[intermediado].sum(axis=1) if intermediado
+    # ordenadas por quanto da natureza NÃO tem vínculo de emprego: a
+    # pergunta é onde a precarização se concentra, não qual natureza é maior
+    sem_emprego = [c for c in absoluto.columns
+                   if c in cnes.FORMAS_SEM_VINCULO_DE_EMPREGO]
+    chave = (por_linha[sem_emprego].sum(axis=1) if sem_emprego
              else absoluto.sum(axis=1))
     ordem = chave.sort_values().index
 
@@ -945,7 +997,7 @@ def _natureza_por_familia(dados: dict) -> None:
         sufixo = "vínculos"
     fig = px.imshow(matriz, text_auto=formato, aspect="auto",
                     color_continuous_scale="Blues",
-                    labels=dict(x="Família de vínculo", y="",
+                    labels=dict(x="Forma de inserção", y="",
                                 color=titulo_cor),
                     title=f"Vínculos de enfermagem — {escolhida}")
     fig.update_traces(
@@ -953,13 +1005,14 @@ def _natureza_por_familia(dados: dict) -> None:
     fig.update_xaxes(side="top")
     mostra_grafico(fig, key="cnes_natureza_heatmap", altura=520)
     st.caption(
-        "As 12 naturezas jurídicas com mais vínculos, ordenadas por % de "
-        "intermediado (de baixo para cima). Cada linha do modo '% da "
+        "As 12 naturezas jurídicas com mais vínculos, ordenadas por % sem "
+        "vínculo de emprego (de baixo para cima). Cada linha do modo '% da "
         "natureza' soma 100%.")
 
 
 def _jornada_cnes(dados: dict) -> None:
     st.markdown("#### Jornada semanal somada por profissional")
+    _responde("P3.3", "jornada de trabalho — apoia a P4.9")
     jornada = _valor_de(dados["ufs_recortes"], cnes_agregados.RECORTE_JORNADA)
     if jornada.empty:
         st.info("Sem dados de jornada.")
@@ -980,18 +1033,19 @@ def _barras_de_municipio(recorte: pd.DataFrame, coluna: str, titulo: str,
                          rotulo_x: str, *, key: str) -> None:
     fig = px.bar(recorte.iloc[::-1], x=coluna, y="rotulo", orientation="h",
                  title=titulo, labels={coluna: rotulo_x, "rotulo": ""},
-                 color_discrete_sequence=[CORES_FAMILIA_VINCULO["08"]],
-                 custom_data=["profissionais", "intermediados", "vinculos"])
+                 color_discrete_sequence=[CORES_FORMA[cnes.FORMA_EMPREGATICIO_TERCEIRA]],
+                 custom_data=["profissionais", "via_terceira", "vinculos"])
     fig.update_traces(
         hovertemplate="%{y}<br>"
                       "%{customdata[0]:,} profissionais<br>"
-                      "%{customdata[1]:,} vínculos intermediados<br>"
+                      "%{customdata[1]:,} vínculos via empresa terceira<br>"
                       "de %{customdata[2]:,} vínculos<extra></extra>")
     mostra_grafico(fig, key=key, altura=640)
 
 
 def _ranking_municipios_cnes(dados: dict) -> None:
     st.markdown("#### Municípios")
+    _responde("P3.1 e P1.1", "onde o emprego via terceira se concentra")
     tabela, fora = cnes_agregados.base_do_ranking(
         dados["municipios_recortes"], dados["municipios"])
     if tabela.empty:
@@ -1013,12 +1067,12 @@ def _ranking_municipios_cnes(dados: dict) -> None:
         f"{len(recorte):,} município(s) no recorte. {fora:,} ficaram fora "
         "porque alguma categoria do vínculo está suprimida — tratar "
         f"'{cnes_agregados.MARCA_SUPRIMIDO}' como zero empurrava município "
-        "pequeno para 100% de intermediado.".replace(",", "."))
+        "pequeno para 100%.".replace(",", "."))
 
     por_pct = cnes_agregados.ranking_por_percentual(recorte)
     _barras_de_municipio(
-        por_pct, "pct", "20 municípios com maior % de vínculo intermediado",
-        "% intermediado", key="cnes_ranking_municipios")
+        por_pct, "pct", "20 municípios com maior % de emprego via terceira",
+        "% via empresa terceira", key="cnes_ranking_municipios")
     st.caption(
         "Empate em % desempatado por nº de profissionais, do maior para o "
         "menor.")
@@ -1026,96 +1080,181 @@ def _ranking_municipios_cnes(dados: dict) -> None:
     st.markdown("##### Onde está o volume")
     por_volume = cnes_agregados.ranking_por_volume(recorte)
     _barras_de_municipio(
-        por_volume, "intermediados",
-        "20 municípios com mais vínculos intermediados",
-        "vínculos intermediados", key="cnes_volume_municipios")
+        por_volume, "via_terceira",
+        "20 municípios com mais vínculos via empresa terceira",
+        "vínculos via empresa terceira", key="cnes_volume_municipios")
     st.caption(
         "O ranking por percentual encontra municípios pequenos com tudo "
-        "intermediado; este encontra onde está a maior parte das pessoas.")
+        "terceirizado; este encontra onde está a maior parte das pessoas.")
 
 
-def _scp_x_cnes(dados: dict) -> None:
-    st.markdown("#### SCP × CNES")
-    receita = dados["receita"]
-    if receita.empty:
-        st.info("Sem o cruzamento com a Receita nesta publicação.")
+def _formas_do_brasil(dados: dict) -> pd.Series:
+    """Formas de inserção no Brasil, somando as UFs.
+
+    A linha uf="BR" de ufs_recortes vem de `recortes_nacionais()`, que só
+    produz jornada e nº de vínculos — nunca a forma. Somar as UFs é correto
+    aqui porque forma de inserção conta VÍNCULOS, e vínculo não se duplica
+    entre UFs (ao contrário de profissionais, que precisam do CNS para
+    deduplicar).
+    """
+    recortes = dados["ufs_recortes"]
+    linhas = recortes[(recortes["recorte"] == cnes_agregados.RECORTE_FORMA)
+                      & (recortes["uf"] != "BR")]
+    if linhas.empty:
+        return pd.Series(dtype="int64")
+    return (linhas.groupby("categoria")["valor"].sum().astype("int64"))
+
+
+def _pejotizacao(dados: dict) -> None:
+    st.markdown("#### Pessoa jurídica: quantos atuam como PJ")
+    _responde("P3.1", "tipos de vínculo")
+    formas = _formas_do_brasil(dados)
+    if formas.empty:
+        st.info("Sem o recorte de forma de inserção nesta publicação. "
+                "Republique com scripts/publicar_cnes.py.")
         return
-    ativas = int(receita["scp_ativas_receita"].sum())
-    com_vinculo = int(receita["scp_com_vinculo_cnes"].sum())
-    cooperativa = int(receita["vinculos_em_cooperativa"].sum())
 
-    colunas = st.columns(3)
-    with colunas[0]:
-        st.metric("SCP ativas de enfermagem na Receita", numero(ativas))
-    with colunas[1]:
-        st.metric("Com vínculo de enfermagem no CNES", numero(com_vinculo))
-    with colunas[2]:
-        st.metric("Vínculos declarados em cooperativa", numero(cooperativa))
+    total = int(formas.sum())
+    pj = int(formas.get(cnes.FORMA_PJ, 0))
+    coop = int(formas.get(cnes.FORMA_COOPERADO, 0))
+    terceira = int(formas.get(cnes.FORMA_EMPREGATICIO_TERCEIRA, 0))
+    com_emprego = int(formas.get(cnes.FORMA_EMPREGATICIO, 0)) + terceira
 
-    if ativas and not com_vinculo:
-        st.warning(
-            f"**Nenhuma** das {numero(ativas)} Sociedades em Conta de "
-            "Participação com CNAE de enfermagem ativas na Receita tem um "
-            "único vínculo de enfermagem no CNES.\n\n"
-            "As duas bases descrevem mundos que não se encontram: a SCP "
-            "existe no cadastro fiscal e não aparece como empregadora no "
-            "cadastro de saúde. Isso **não** prova contratação irregular — a "
-            "SCP pode não ser estabelecimento de saúde, e o CNES registra o "
-            "vínculo no estabelecimento onde a pessoa atende. O que o dado "
-            "mostra é que o CNES não serve para enxergar essa forma de "
-            "contratação.",
-            icon="⚠️")
-    elif ativas:
+    # Sem delta no st.metric: a porcentagem não é variação no tempo, e a
+    # seta verde fazia 1,4% parecer crescimento. Vai como legenda.
+    def cartao(coluna, rotulo: str, quantos: int) -> None:
+        with coluna:
+            st.metric(rotulo, numero(quantos))
+            st.caption(f"{percentual(quantos, total)} dos vínculos")
+
+    colunas = st.columns(4)
+    cartao(colunas[0], "Vínculos como pessoa jurídica", pj)
+    cartao(colunas[1], "Cooperados", coop)
+    cartao(colunas[2], "Com carteira via terceira", terceira)
+    with colunas[3]:
+        st.metric("Dos vínculos são de emprego",
+                  percentual(com_emprego, total))
+
+    if terceira and pj:
         st.info(
-            f"{percentual(com_vinculo, ativas)} das SCP ativas de enfermagem "
-            "têm vínculo no CNES.")
+            f"A terceirização na enfermagem é **{terceira / pj:.1f} vezes "
+            "maior** que a pejotização — e é contratação **com** vínculo de "
+            "emprego. A família 08 do CNES mistura as duas: usá-la inteira "
+            "como medida de pejotização superestima em mais de dez vezes.",
+            icon="📌")
 
-    with st.expander("Por UF"):
-        st.dataframe(
-            receita[["uf", "scp_ativas_receita", "scp_com_vinculo_cnes",
-                     "scp_ativas_sem_vinculo", "vinculos_em_cooperativa",
-                     "casados", "so_na_receita"]]
-            .sort_values("scp_ativas_receita", ascending=False),
-            width="stretch", hide_index=True, key="cnes_scp_tabela")
-
-
-def _cobertura_cofen(dados: dict, cofen_uf: pd.DataFrame | None) -> None:
-    st.markdown("#### Profissionais com vínculo × inscritos no COFEN")
-    if cofen_uf is None or cofen_uf.empty:
-        st.info("Sem a publicação do COFEN para comparar.")
-        return
-    ufs = dados["ufs"].merge(cofen_uf[["uf", "total_profissionais"]],
-                             on="uf", how="inner")
-    if ufs.empty:
-        st.info("Nenhuma UF em comum entre as duas publicações.")
-        return
-    ufs["pct"] = (ufs["profissionais"] / ufs["total_profissionais"]
-                  * 100).round(1)
-    ufs = ufs.sort_values("pct", ascending=False)
-    fig = px.bar(ufs.iloc[::-1], x="pct", y="uf", orientation="h",
-                 title="% dos inscritos no COFEN com vínculo no CNES",
-                 labels={"pct": "% dos inscritos", "uf": ""},
-                 color_discrete_sequence=CORES,
-                 custom_data=["profissionais", "total_profissionais"])
+    ordem = [f for f in cnes.ORDEM_DAS_FORMAS if f in formas.index]
+    tabela = pd.DataFrame({
+        "forma": ordem,
+        "vinculos": [int(formas[f]) for f in ordem]})
+    tabela["pct"] = (tabela["vinculos"] / total * 100).round(2)
+    fig = px.bar(tabela.iloc[::-1], x="pct", y="forma", orientation="h",
+                 title="Como o profissional de enfermagem está inserido",
+                 labels={"pct": "% dos vínculos", "forma": ""},
+                 color_discrete_sequence=[CORES[0]],
+                 custom_data=["vinculos"])
     fig.update_traces(
-        hovertemplate="%{y}<br>"
-                      "%{x:.1f}% dos inscritos<br>"
-                      "%{customdata[0]:,} com vínculo no CNES<br>"
-                      "%{customdata[1]:,} inscritos no COFEN<br>"
-                      "<i>acima de 100%: o CNES conta por UF de trabalho e "
-                      "o COFEN por UF de inscrição</i><extra></extra>")
-    fig.add_vline(x=100, line_dash="dash", line_color="#8E3E52",
-                  annotation_text="100% dos inscritos",
-                  annotation_position="top")
-    mostra_grafico(fig, key="cnes_cobertura_cofen", altura=720)
-    acima = ufs[ufs["pct"] > 100]
-    detalhe = (f" {len(acima)} UF(s) passam de 100%: "
-               f"{', '.join(acima['uf'])}." if not acima.empty else "")
+        hovertemplate="%{y}<br>%{x:.2f}% dos vínculos<br>"
+                      "%{customdata[0]:,} vínculos<extra></extra>")
+    mostra_grafico(fig, key="cnes_formas", altura=420)
     st.caption(
-        "Os profissionais do CNES são contados por UF de **vínculo**; os "
-        "inscritos do COFEN, por UF de **inscrição**. Quem se inscreveu num "
-        "estado e trabalha em outro infla um e esvazia o outro, então passar "
-        "de 100% é esperado." + detalhe)
+        "Escala em percentual: o vínculo direto é 77% e achataria o resto "
+        "num gráfico de contagem.")
+
+
+def _pj_por_uf(dados: dict) -> None:
+    st.markdown("##### Pessoa jurídica por UF")
+    _responde("P3.1", "tipos de vínculo")
+    recortes = dados["ufs_recortes"]
+    forma = recortes[(recortes["recorte"] == cnes_agregados.RECORTE_FORMA)
+                     & (recortes["uf"] != "BR")]
+    if forma.empty:
+        st.info("Sem dados por UF.")
+        return
+    total = forma.groupby("uf")["valor"].sum()
+    pj = (forma[forma["categoria"] == cnes.FORMA_PJ]
+          .groupby("uf")["valor"].sum())
+    quadro = pd.DataFrame({"vinculos": total, "pj": pj})
+    quadro["pj"] = quadro["pj"].fillna(0).astype("int64")
+    quadro["pct"] = (quadro["pj"] / quadro["vinculos"] * 100).round(2)
+    quadro = quadro.sort_values("pct", ascending=False).reset_index()
+    fig = px.bar(quadro.iloc[::-1], x="pct", y="uf", orientation="h",
+                 title="% dos vínculos declarados como pessoa jurídica",
+                 labels={"pct": "% dos vínculos", "uf": ""},
+                 color_discrete_sequence=[CORES[2]],
+                 custom_data=["pj", "vinculos"])
+    fig.update_traces(
+        hovertemplate="%{y}<br>%{x:.2f}%<br>"
+                      "%{customdata[0]:,} de %{customdata[1]:,} "
+                      "vínculos<extra></extra>")
+    media = quadro["pj"].sum() / quadro["vinculos"].sum() * 100
+    fig.add_vline(x=media, line_dash="dash", line_color="#8E3E52",
+                  annotation_text=f"Brasil {media:.2f}%",
+                  annotation_position="top")
+    mostra_grafico(fig, key="cnes_pj_uf", altura=720)
+
+
+def _pj_por_classe(dados: dict) -> None:
+    st.markdown("##### Enfermeiro, técnico ou auxiliar")
+    _responde("P3.1", "tipos de vínculo")
+    tabela = dados.get("forma_classe")
+    if tabela is None or tabela.empty:
+        st.info("Sem o cruzamento de forma por categoria nesta publicação.")
+        return
+    agrupado = (tabela.groupby(["classe", "forma"], as_index=False)
+                ["vinculos"].sum())
+    agrupado = agrupado[agrupado["classe"].isin(
+        [cnes.CLASSE_ENFERMEIRO, cnes.CLASSE_TECNICO, cnes.CLASSE_AUXILIAR])]
+    if agrupado.empty:
+        st.info("Sem dados por categoria.")
+        return
+    total = agrupado.groupby("classe")["vinculos"].transform("sum")
+    agrupado["pct"] = (agrupado["vinculos"] / total * 100).round(2)
+    so_pj = agrupado[agrupado["forma"] == cnes.FORMA_PJ]
+    if so_pj.empty:
+        st.info("Nenhum vínculo como pessoa jurídica nestas categorias.")
+        return
+    fig = px.bar(so_pj.sort_values("pct"), x="pct", y="classe",
+                 orientation="h",
+                 title="% dos vínculos como pessoa jurídica, por categoria",
+                 labels={"pct": "% dos vínculos da categoria", "classe": ""},
+                 color_discrete_sequence=[CORES[3]],
+                 custom_data=["vinculos"])
+    fig.update_traces(
+        hovertemplate="%{y}<br>%{x:.2f}% da categoria<br>"
+                      "%{customdata[0]:,} vínculos<extra></extra>")
+    mostra_grafico(fig, key="cnes_pj_classe", altura=320)
+    st.caption(
+        "Quem atua mais como PJ tem mais poder de negociar a forma de "
+        "contratação — ou menos proteção para recusá-la.")
+
+
+def _ressalva_pj() -> None:
+    st.warning(
+        "**Este número é piso, não medida completa da pejotização.** O CNES "
+        "só registra quem um estabelecimento de saúde declarou. O enfermeiro "
+        "que presta serviço como PJ sem ser declarado não aparece aqui — e "
+        "os inscritos no COFEN que não têm vínculo nenhum no CNES são quase "
+        "metade. Para fechar a conta faltaria RAIS, CAGED ou eSocial.",
+        icon="⚠️")
+
+
+# O bloco "SCP × CNES" foi retirado da tela em 14/12/2026. O teste procurava
+# a SCP pelo CNPJ do ESTABELECIMENTO DE SAÚDE, então respondia "a SCP é um
+# estabelecimento de saúde?" e não "a SCP emprega enfermagem?" — o zero de
+# 8.190 era esperado pela construção do CNES, não um achado. O cálculo
+# (cnes_agregados.ligacao_da_uf) e o receita.parquet continuam no projeto.
+# Ver docs/notas_metodo.md.
+
+
+# A seção "Profissionais com vínculo × inscritos no COFEN" (gráfico por UF)
+# saiu da tela em 14/12/2026. A razão por UF mistura duas geografias: o CNES
+# conta a pessoa na UF onde TRABALHA e o COFEN na UF onde ela se INSCREVEU.
+# DF e RR passavam de 100% por isso — o DF chegava a 121%, puxado pelo
+# Entorno de Goiás. O cartão "% dos inscritos no COFEN" continua, porque no
+# total nacional as duas geografias se fecham.
+# Substituto planejado: profissionais por 1.000 habitantes, com população do
+# IBGE. Ver docs/notas_metodo.md.
 
 
 def _ressalvas_cnes() -> None:
@@ -1137,7 +1276,10 @@ def _ressalvas_cnes() -> None:
             "da UF**, porque quem trabalha em dois municípios conta nos "
             "dois. UF e Brasil são os números que fecham.\n"
             "- **Competência única (2026-08).** Não há série temporal aqui: "
-            "nada nesta aba mostra tendência.")
+            "nada nesta aba mostra tendência.\n"
+            "- **Nem todo inscrito trabalha em estabelecimento de saúde:** "
+            "quem atua em home care, docência ou consultório, ou não "
+            "exerce, não aparece no CNES.")
 
 
 def aba_vinculos_cnes(competencia_cnes: str) -> None:
@@ -1154,10 +1296,7 @@ def aba_vinculos_cnes(competencia_cnes: str) -> None:
     dados = carrega_cnes(competencia_cnes)
     dicionario = dados["dicionario"]
 
-    cofen_uf = None
     escolhida = cofen.coleta_mais_recente_com_ufs()
-    if escolhida:
-        cofen_uf = carrega_cofen_ufs(escolhida)
 
     st.caption(
         "**CNES/DATASUS**, arquivo de Profissionais (PF), competência "
@@ -1166,24 +1305,24 @@ def aba_vinculos_cnes(competencia_cnes: str) -> None:
         "CBO), não uma pessoa. Os filtros da barra lateral valem para o lado "
         "do CNPJ e **não** afetam esta aba.")
 
-    inscritos = (int(cofen_uf["total_profissionais"].sum())
-                 if cofen_uf is not None and not cofen_uf.empty else None)
+    inscritos = _inscritos_no_cofen(escolhida)
     if escolhida:
         st.caption(f"Comparação com a coleta do COFEN de {escolhida}.")
     _cartoes_cnes(dados, inscritos)
     _ressalvas_cnes()
     st.divider()
-    _scp_x_cnes(dados)
+    _pejotizacao(dados)
+    _ressalva_pj()
+    _pj_por_classe(dados)
+    _pj_por_uf(dados)
     st.divider()
-    _familia_por_uf(dados)
+    _forma_por_uf(dados)
     st.divider()
     _natureza_por_familia(dados)
     st.divider()
     _jornada_cnes(dados)
     st.divider()
     _ranking_municipios_cnes(dados)
-    st.divider()
-    _cobertura_cofen(dados, cofen_uf)
 
 
 # --------------------------------------------------------------------------

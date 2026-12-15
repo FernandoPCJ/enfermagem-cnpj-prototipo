@@ -368,11 +368,29 @@ def mapa(pf):
 
 
 class TestRecortesDaUf:
-    def test_tem_os_cinco_recortes(self, pf, mapa):
+    def test_tem_os_seis_recortes(self, pf, mapa):
         recortes = agg.recortes_da_uf(pf, mapa)
         assert set(recortes["recorte"]) == {
             agg.RECORTE_CLASSE, agg.RECORTE_FAMILIA, agg.RECORTE_CODIGO,
-            agg.RECORTE_JORNADA, agg.RECORTE_VINCULOS}
+            agg.RECORTE_FORMA, agg.RECORTE_JORNADA, agg.RECORTE_VINCULOS}
+
+    def test_a_forma_soma_o_total_de_vinculos(self, pf, mapa):
+        recortes = agg.recortes_da_uf(pf, mapa)
+        forma = recortes[recortes["recorte"] == agg.RECORTE_FORMA]
+        assert int(forma["valor"].sum()) == len(pf)
+        assert set(forma["unidade"]) == {agg.UNIDADE_VINCULOS}
+
+    def test_a_forma_separa_pj_de_intermediado(self, pf, mapa):
+        """080400 é intermediado e NÃO é PJ; 080501 seria PJ."""
+        recortes = agg.recortes_da_uf(pf, mapa)
+        forma = dict(zip(
+            recortes[recortes["recorte"] == agg.RECORTE_FORMA]["categoria"],
+            recortes[recortes["recorte"] == agg.RECORTE_FORMA]["valor"]))
+        familia = dict(zip(
+            recortes[recortes["recorte"] == agg.RECORTE_FAMILIA]["categoria"],
+            recortes[recortes["recorte"] == agg.RECORTE_FAMILIA]["valor"]))
+        assert familia.get("08", 0) > 0
+        assert cnes.FORMA_PJ not in forma
 
     def test_classe_separa_enfermeiro_tecnico_auxiliar(self, pf, mapa):
         recortes = agg.recortes_da_uf(pf, mapa)
@@ -385,7 +403,7 @@ class TestRecortesDaUf:
     def test_vinculos_somam_o_total_em_cada_recorte_de_vinculo(self, pf, mapa):
         recortes = agg.recortes_da_uf(pf, mapa)
         for recorte in (agg.RECORTE_CLASSE, agg.RECORTE_FAMILIA,
-                        agg.RECORTE_CODIGO):
+                        agg.RECORTE_CODIGO, agg.RECORTE_FORMA):
             linhas = recortes[recortes["recorte"] == recorte]
             assert set(linhas["unidade"]) == {agg.UNIDADE_VINCULOS}, recorte
             assert int(linhas["valor"].sum()) == len(pf), recorte
@@ -529,9 +547,9 @@ class TestRecortesGrossosDoMunicipio:
         código tem 3 ou 4 vínculos (suprimido), mas cada grupo tem 7
         (publicado). No detalhe não sobraria nada; agrupado sobra tudo.
         """
-        codigos = (["010101"] * 4 + ["010500"] * 3      # direto: 7
-                   + ["080400"] * 4 + ["080600"] * 3    # intermediado: 7
-                   + ["021000"] * 4 + ["050000"] * 3)   # outros: 7
+        codigos = (["010101"] * 4 + ["010500"] * 3      # emprego direto: 7
+                   + ["080400"] * 4 + ["080200"] * 3    # via terceira: 7
+                   + ["021000"] * 4 + ["020900"] * 3)   # sem emprego: 7
         grande = pd.DataFrame({
             "CNES": [str(i) for i in range(21)],
             "CBO": ["223505"] * 21,
@@ -570,9 +588,12 @@ class TestRecortesGrossosDoMunicipio:
 class TestGrupoDoVinculo:
     @pytest.mark.parametrize("codigo,esperado", [
         ("010101", agg.GRUPO_DIRETO), ("100100", agg.GRUPO_DIRETO),
-        ("080400", agg.GRUPO_INTERMEDIADO), ("080600", agg.GRUPO_INTERMEDIADO),
-        ("021000", agg.GRUPO_OUTROS), ("050000", agg.GRUPO_OUTROS),
-        ("070000", agg.GRUPO_OUTROS), ("090000", agg.GRUPO_OUTROS),
+        ("080400", agg.GRUPO_TERCEIRA), ("080100", agg.GRUPO_TERCEIRA),
+        ("020900", agg.GRUPO_SEM_EMPREGO),   # pessoa jurídica
+        ("080501", agg.GRUPO_SEM_EMPREGO),   # pessoa jurídica
+        ("080600", agg.GRUPO_SEM_EMPREGO),   # cooperado
+        ("021000", agg.GRUPO_SEM_EMPREGO),   # autônomo PF
+        ("050101", agg.GRUPO_OUTROS), ("090100", agg.GRUPO_OUTROS),
     ])
     def test_grupos(self, codigo, esperado):
         assert agg.grupo_do_vinculo(codigo) == esperado
@@ -580,6 +601,11 @@ class TestGrupoDoVinculo:
     def test_familia_nova_cai_em_outros_e_nao_desaparece(self):
         """Código novo do DATASUS não pode sumir da contagem."""
         assert agg.grupo_do_vinculo("990000") == agg.GRUPO_OUTROS
+
+    def test_via_terceira_nao_se_mistura_com_sem_emprego(self):
+        """O erro que o recorte corrige: 080400 tem carteira, 080501 não."""
+        assert agg.grupo_do_vinculo("080400") == agg.GRUPO_TERCEIRA
+        assert agg.grupo_do_vinculo("080501") == agg.GRUPO_SEM_EMPREGO
 
     def test_vazio(self):
         assert agg.grupo_do_vinculo("") == agg.GRUPO_OUTROS
@@ -875,18 +901,18 @@ class TestBaseDoRanking:
         """CARUARU e FORTALEZA completos; LIMOEIRO e PEQUENO com supressão."""
         linhas = [
             # Caruaru: 300 direto, 600 intermediado -> 66,7%
-            ("PE", "260410", "CARUARU", "direto", "300"),
-            ("PE", "260410", "CARUARU", "intermediado", "600"),
+            ("PE", "260410", "CARUARU", "emprego direto", "300"),
+            ("PE", "260410", "CARUARU", "emprego via terceira", "600"),
             # Limoeiro: direto suprimido, 196 intermediado
             # tratado como zero daria 100%; na verdade não se sabe
-            ("PE", "260900", "LIMOEIRO", "direto", "<5"),
-            ("PE", "260900", "LIMOEIRO", "intermediado", "196"),
+            ("PE", "260900", "LIMOEIRO", "emprego direto", "<5"),
+            ("PE", "260900", "LIMOEIRO", "emprego via terceira", "196"),
             # Pequeno: tudo suprimido
-            ("PE", "260005", "PEQUENO", "direto", "<5"),
-            ("PE", "260005", "PEQUENO", "intermediado", "<5"),
+            ("PE", "260005", "PEQUENO", "emprego direto", "<5"),
+            ("PE", "260005", "PEQUENO", "emprego via terceira", "<5"),
             # Fortaleza: 4000 direto, 1000 intermediado -> 20%
-            ("CE", "230440", "FORTALEZA", "direto", "4000"),
-            ("CE", "230440", "FORTALEZA", "intermediado", "1000"),
+            ("CE", "230440", "FORTALEZA", "emprego direto", "4000"),
+            ("CE", "230440", "FORTALEZA", "emprego via terceira", "1000"),
         ]
         return pd.DataFrame(linhas, columns=[
             "uf", "codigo_ibge", "municipio", "categoria", "valor"]).assign(
@@ -909,7 +935,7 @@ class TestBaseDoRanking:
         por_municipio = tabela.set_index("municipio")
         assert por_municipio.loc["CARUARU", "pct"] == pytest.approx(66.7)
         assert por_municipio.loc["FORTALEZA", "pct"] == 20.0
-        assert int(por_municipio.loc["CARUARU", "intermediados"]) == 600
+        assert int(por_municipio.loc["CARUARU", "via_terceira"]) == 600
         assert int(por_municipio.loc["CARUARU", "vinculos"]) == 900
 
     def test_traz_profissionais_para_o_hover(self, recortes, municipios):
@@ -941,8 +967,8 @@ class TestBaseDoRanking:
 
     def test_tudo_suprimido(self, municipios):
         recortes = pd.DataFrame([
-            ("PE", "260410", "CARUARU", "direto", "<5"),
-            ("PE", "260410", "CARUARU", "intermediado", "<5")],
+            ("PE", "260410", "CARUARU", "emprego direto", "<5"),
+            ("PE", "260410", "CARUARU", "emprego via terceira", "<5")],
             columns=["uf", "codigo_ibge", "municipio", "categoria",
                      "valor"]).assign(recorte=agg.RECORTE_VINCULO_GRUPO)
         tabela, fora = agg.base_do_ranking(recortes, municipios)
@@ -965,7 +991,7 @@ class TestRankingsDeMunicipio:
             "municipio": ["A", "B", "C", "D"],
             "rotulo": ["A (PE)", "B (RN)", "C (CE)", "D (SP)"],
             "profissionais": [100, 900, 50, 20000],
-            "intermediados": [90, 90, 45, 2000],
+            "via_terceira": [90, 90, 45, 2000],
             "vinculos": [100, 100, 50, 20000],
             "pct": [90.0, 90.0, 90.0, 10.0]})
 
@@ -992,3 +1018,45 @@ class TestRankingsDeMunicipio:
         vazia = pd.DataFrame(columns=agg.COLUNAS_RANKING)
         assert agg.ranking_por_percentual(vazia).empty
         assert agg.ranking_por_volume(vazia).empty
+
+
+class TestFormaPorClasse:
+    @pytest.fixture
+    def pf(self):
+        return pd.DataFrame({
+            "CBO": ["223505", "223505", "322205", "322205", "322230"],
+            "CNS_PROF": ["a", "b", "c", "d", "e"],
+            "VINCULAC": ["020900", "010101", "010101", "080501", "010500"],
+            "HORA_AMB": [40] * 5})
+
+    def test_cruza_classe_e_forma(self, pf):
+        tabela = agg.forma_por_classe(pf, cnes.mapa_de_colunas(pf))
+        assert int(tabela["vinculos"].sum()) == len(pf)
+        por_chave = tabela.set_index(["classe", "forma"])
+        assert int(por_chave.loc[
+            (cnes.CLASSE_ENFERMEIRO, cnes.FORMA_PJ), "vinculos"]) == 1
+        assert int(por_chave.loc[
+            (cnes.CLASSE_TECNICO, cnes.FORMA_PJ), "vinculos"]) == 1
+
+    def test_conta_profissionais_distintos(self, pf):
+        tabela = agg.forma_por_classe(pf, cnes.mapa_de_colunas(pf))
+        assert int(tabela["profissionais"].sum()) == 5
+
+    def test_colunas(self, pf):
+        tabela = agg.forma_por_classe(
+            pf, cnes.mapa_de_colunas(pf)).assign(uf="PE")
+        assert set(agg.COLUNAS_FORMA_CLASSE) <= set(tabela.columns)
+
+    def test_sem_cbo(self, pf):
+        sem = pf.drop(columns=["CBO"])
+        assert agg.forma_por_classe(sem, cnes.mapa_de_colunas(sem)).empty
+
+    def test_no_acumulador(self, pf):
+        acumulador = agg.Acumulador()
+        acumulador.junta_uf("PE", pf, cnes.mapa_de_colunas(pf),
+                            pd.DataFrame(columns=["codigo_ibge", "uf",
+                                                  "municipio", "sintetico"]),
+                            {})
+        tabela = acumulador.tabela_forma_classe()
+        assert list(tabela.columns) == agg.COLUNAS_FORMA_CLASSE
+        assert set(tabela["uf"]) == {"PE"}

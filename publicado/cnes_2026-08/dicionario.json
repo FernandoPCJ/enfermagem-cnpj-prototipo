@@ -14,7 +14,7 @@
       ]
     },
     "ufs_recortes.parquet": {
-      "linhas": 1276,
+      "linhas": 1485,
       "colunas": [
         "uf",
         "recorte",
@@ -35,7 +35,7 @@
       ]
     },
     "municipios_recortes.parquet": {
-      "linhas": 51222,
+      "linhas": 51728,
       "colunas": [
         "uf",
         "codigo_ibge",
@@ -47,13 +47,23 @@
       ]
     },
     "natureza_familia.parquet": {
-      "linhas": 1743,
+      "linhas": 1892,
       "colunas": [
         "natureza",
         "natureza_rotulo",
         "familia",
         "vinculos",
         "uf"
+      ]
+    },
+    "forma_classe.parquet": {
+      "linhas": 681,
+      "colunas": [
+        "uf",
+        "classe",
+        "forma",
+        "vinculos",
+        "profissionais"
       ]
     },
     "receita.parquet": {
@@ -88,7 +98,8 @@
     "vinculos_por_profissional": "Nº de vínculos por profissional, 4 faixas.",
     "vinculo_grupo": "Vínculo em 3 grupos: direto (famílias 01 e 10), intermediado (08) e outros.",
     "jornada_2_faixas": "Jornada somada por profissional, 2 faixas.",
-    "vinculos_2_categorias": "Nº de vínculos por profissional, 2 categorias."
+    "vinculos_2_categorias": "Nº de vínculos por profissional, 2 categorias.",
+    "forma_de_insercao": "Como o profissional está inserido: vínculo empregatício direto, via empresa terceira, pessoa jurídica, cooperado, autônomo. Responde 'quantos atuam como PJ', que é pergunta diferente de 'quantos são intermediados' — a família 08 mistura CLT via terceira com autônomo PJ."
   },
   "supressao": {
     "marca": "<5",
@@ -101,7 +112,8 @@
     "Jornada somada acima de 80h semanais pode ser erro de cadastro.",
     "O CNES só tem quem está vinculado a estabelecimento de saúde: quem não tem vínculo nenhum não aparece.",
     "Profissionais somados entre municípios dão mais que o total da UF, porque quem trabalha em dois municípios conta nos dois. UF e Brasil são os números que fecham.",
-    "O total nacional de profissionais é deduplicado pelo CNS entre UFs; o CNS não é publicado."
+    "O total nacional de profissionais é deduplicado pelo CNS entre UFs; o CNS não é publicado.",
+    "Pessoa jurídica é a forma DECLARADA pelo estabelecimento. Quem presta serviço sem ser declarado não aparece no CNES, então este número é piso."
   ],
   "municipios_fundidos": [
     {

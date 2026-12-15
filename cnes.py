@@ -885,10 +885,38 @@ def estabelecimentos_pj(df: pd.DataFrame,
 
     O CNPJ fica numa coluna do resultado porque é a chave do cruzamento —
     quem imprime é que não pode mostrá-lo.
+
+    ATENÇÃO ao que esta chave significa: `CPF_CNPJ` é o CNPJ do
+    ESTABELECIMENTO DE SAÚDE onde a pessoa atende, não de quem a emprega. O
+    CNES é um cadastro de estabelecimentos e o arquivo de profissionais é um
+    anexo dele: ninguém entra no CNES por conta própria, só porque um
+    estabelecimento o declarou.
+
+    Logo, cruzar por aqui responde "esta empresa é um estabelecimento de
+    saúde cadastrado?" e NÃO "esta empresa emprega enfermeiros?". Para a
+    segunda pergunta veja `por_mantenedora`.
     """
+    return por_chave_de_cnpj(df, mapa, "cpf_cnpj_estabelecimento")
+
+
+def por_mantenedora(df: pd.DataFrame,
+                    mapa: dict[str, str | None]) -> pd.DataFrame:
+    """Um por CNPJ de MANTENEDORA do estabelecimento.
+
+    A mantenedora é quem mantém o estabelecimento — mais perto do
+    empregador que o `CPF_CNPJ`, ainda que não seja o vínculo trabalhista.
+    É por aqui que uma empresa interposta teria chance de aparecer, se
+    aparecer em algum lugar do CNES.
+    """
+    return por_chave_de_cnpj(df, mapa, "cnpj_mantenedora", filtrar_pj=False)
+
+
+def por_chave_de_cnpj(df: pd.DataFrame, mapa: dict[str, str | None],
+                      papel: str, filtrar_pj: bool = True) -> pd.DataFrame:
+    """Agrupa o PF por um CNPJ de 14 dígitos, qualquer que seja o papel dele."""
     colunas = ["cnpj", "vinculos", "profissionais"]
-    coluna_cnpj = mapa.get("cpf_cnpj_estabelecimento")
-    coluna_pfpj = mapa.get("pf_ou_pj")
+    coluna_cnpj = mapa.get(papel)
+    coluna_pfpj = mapa.get("pf_ou_pj") if filtrar_pj else None
     coluna_id = mapa.get("identificador_profissional")
     if not coluna_cnpj or coluna_cnpj not in df.columns:
         return pd.DataFrame(columns=colunas)
@@ -1390,3 +1418,265 @@ def resumo_de_municipios(df_enf: pd.DataFrame, mapa: dict[str, str | None],
                                  if len(recorte) else 0.0),
         })
     return pd.DataFrame(linhas, columns=colunas)
+
+
+def cruza_terceiro_e_vinculo(df: pd.DataFrame, mapa: dict[str, str | None],
+                             tabela_vinculo=None) -> pd.DataFrame:
+    """Marca de terceirizado (TERCEIRO) × família de vínculo.
+
+    Serve para conferir se a família 08 (intermediado) e a marca de
+    terceirizado contam a mesma coisa. Se contarem, uma confirma a outra; se
+    divergirem, há trabalho intermediado que a família 08 não pega — e aí o
+    número de intermediação está subestimado.
+    """
+    colunas = ["terceiro", "familia", "vinculos"]
+    coluna_terceiro = mapa.get("terceiro")
+    coluna_vinculo = mapa.get("vinculo")
+    if (not coluna_terceiro or not coluna_vinculo or df.empty
+            or coluna_terceiro not in df.columns
+            or coluna_vinculo not in df.columns):
+        return pd.DataFrame(columns=colunas)
+
+    def rotulo_familia(codigo):
+        familia = familia_vinculo(codigo)
+        if not familia:
+            return "(sem código)"
+        return rotulo_da_familia_de_vinculo(familia, tabela_vinculo) or familia
+
+    trabalho = pd.DataFrame({
+        "terceiro": (df[coluna_terceiro].astype("object").fillna("")
+                     .astype(str).str.strip().replace("", "(em branco)")),
+        "familia": df[coluna_vinculo].map(rotulo_familia),
+    })
+    return (trabalho.groupby(["terceiro", "familia"], as_index=False)
+            .size().rename(columns={"size": "vinculos"})
+            .sort_values("vinculos", ascending=False)
+            .reset_index(drop=True)[colunas])
+
+
+def natureza_de_quem_recebe_intermediado(df: pd.DataFrame,
+                                         mapa: dict[str, str | None],
+                                         tabela_natureza=None,
+                                         top: int = 12) -> pd.DataFrame:
+    """Em que tipo de estabelecimento o vínculo intermediado acontece.
+
+    Se a intermediação for contratação via empresa interposta, o vínculo
+    aparece no estabelecimento ONDE a pessoa atende — hospital, UBS,
+    clínica. Esta tabela mostra a natureza jurídica desses locais, que é
+    coisa diferente da natureza de quem contratou (o CNES não registra).
+    """
+    colunas = ["natureza", "rotulo", "intermediados", "pct_do_intermediado"]
+    coluna_natureza = mapa.get("natureza_juridica")
+    coluna_vinculo = mapa.get("vinculo")
+    if (not coluna_natureza or not coluna_vinculo or df.empty
+            or coluna_natureza not in df.columns
+            or coluna_vinculo not in df.columns):
+        return pd.DataFrame(columns=colunas)
+
+    so_inter = df[df[coluna_vinculo].map(familia_vinculo) == "08"]
+    if so_inter.empty:
+        return pd.DataFrame(columns=colunas)
+    contagem = (so_inter[coluna_natureza].astype("object").fillna("")
+                .astype(str).str.strip().replace("", "(em branco)")
+                .value_counts())
+    total = int(contagem.sum())
+    tabela = pd.DataFrame({
+        "natureza": contagem.index.astype(str),
+        "intermediados": contagem.to_numpy().astype("int64")})
+    tabela["pct_do_intermediado"] = (tabela["intermediados"] / total
+                                     * 100).round(1)
+    tabela["rotulo"] = [
+        (tabela_natureza.busca(c) or "(sem rótulo na tabela)")
+        if tabela_natureza is not None and c != "(em branco)" else "—"
+        for c in tabela["natureza"]]
+    return tabela.head(top)[colunas]
+
+
+# --------------------------------------------------------------------------
+# Pejotização: como o profissional está inserido no estabelecimento
+# --------------------------------------------------------------------------
+#
+# A pergunta do coordenador — "quantos profissionais de enfermagem nos
+# estabelecimentos são pessoa jurídica atuando como pessoa física" — tem
+# código próprio no VINCULAC. Não precisa de proxy.
+#
+# Atenção: a família 08 (INTERMEDIADO) NÃO é medida de pejotização. Ela
+# mistura 080100 empregado público celetista e 080400 celetista, que são
+# contratação com carteira via terceira, com 080501 autônomo pessoa
+# jurídica, que é pejotização. Usar a família inteira superestima.
+
+FORMA_PJ = "Pessoa jurídica"
+FORMA_COOPERADO = "Cooperado"
+FORMA_AUTONOMO_PF = "Autônomo pessoa física"
+FORMA_AUTONOMO_SEM_FORMA = "Autônomo, forma não declarada"
+FORMA_EMPREGATICIO = "Vínculo empregatício direto"
+FORMA_EMPREGATICIO_TERCEIRA = "Vínculo empregatício via terceira"
+FORMA_PROPRIETARIO = "Proprietário"
+FORMA_FORMACAO = "Residência, estágio ou bolsa"
+FORMA_INFORMAL = "Informal"
+FORMA_OUTRA = "Outra ou não especificada"
+
+# O profissional presta serviço através de uma PJ. É a pejotização estrita.
+CODIGOS_PESSOA_JURIDICA = {
+    "020900",   # autônomo / pessoa jurídica
+    "080501",   # intermediado / autônomo / pessoa jurídica
+}
+
+# Cooperativa é PJ coletiva: forma clássica de intermediação em saúde, e
+# tratada como pejotização em boa parte da literatura. Fica separada para
+# quem quiser somar ou não.
+CODIGOS_COOPERADO = {
+    "020800",   # autônomo / intermediado por cooperativa
+    "021100",   # autônomo / cooperado
+    "030000",   # cooperativa
+    "080600",   # intermediado / cooperado
+}
+
+# Autônomo sem PJ: RPA, recibo. Não é pejotização — é o contraste dela.
+CODIGOS_AUTONOMO_PF = {
+    "020700",   # autônomo / sem intermediação (RPA)
+    "021000",   # autônomo / pessoa física
+    "080502",   # intermediado / autônomo / pessoa física
+}
+
+# Contratação com carteira, mas por empresa interposta. NÃO é pejotização
+# — a pessoa é empregada de alguém. Fica separada do empregatício direto
+# porque a distinção importa para a discussão de terceirização.
+CODIGOS_EMPREGATICIO_TERCEIRA = {
+    "080100",   # intermediado / empregado público celetista
+    "080200",   # intermediado / contratado temporário
+    "080300",   # intermediado / cargo comissionado
+    "080400",   # intermediado / celetista
+}
+
+# Autônomo em que o CNES não declara se é PJ ou PF. É a zona cinzenta da
+# pergunta de pejotização: parte disto pode ser PJ e não aparecer como tal,
+# então o número de PJ é piso, não teto.
+CODIGOS_AUTONOMO_SEM_FORMA = {
+    "020000",   # autônomo / sem tipo
+    "020100",   # autônomo / intermediado por OS
+    "020200",   # autônomo / intermediado por OSCIP
+    "020300",   # autônomo / intermediado por ONG
+    "020400",   # autônomo / intermediado por entidade filantrópica
+    "020500",   # autônomo / intermediado por empresa privada
+    "020600",   # autônomo / consultoria
+}
+
+CODIGOS_PROPRIETARIO = {"040300"}
+CODIGOS_FORMACAO = {"040100"}          # outros / bolsa
+CODIGOS_INFORMAL = {"040200"}          # outros / contrato verbal
+
+ORDEM_DAS_FORMAS = (
+    FORMA_EMPREGATICIO, FORMA_EMPREGATICIO_TERCEIRA, FORMA_PJ,
+    FORMA_COOPERADO, FORMA_AUTONOMO_PF, FORMA_AUTONOMO_SEM_FORMA,
+    FORMA_PROPRIETARIO, FORMA_FORMACAO, FORMA_INFORMAL, FORMA_OUTRA,
+)
+
+# As formas em que o profissional NÃO é empregado de ninguém. É este o
+# conjunto que responde a pergunta de pejotização.
+FORMAS_SEM_VINCULO_DE_EMPREGO = (FORMA_PJ, FORMA_COOPERADO,
+                                 FORMA_AUTONOMO_PF, FORMA_AUTONOMO_SEM_FORMA,
+                                 FORMA_PROPRIETARIO)
+
+
+def classifica_forma_de_insercao(codigo) -> str:
+    """Como o profissional está inserido, pelo código de vínculo.
+
+    Responde "pessoa jurídica ou não", que é coisa diferente de "direto ou
+    intermediado". Um celetista contratado por empresa terceira é
+    intermediado e não é pejotizado; um autônomo PJ contratado direto pelo
+    hospital é pejotizado e não é intermediado.
+    """
+    limpo = so_digitos(codigo)
+    if limpo in CODIGOS_PESSOA_JURIDICA:
+        return FORMA_PJ
+    if limpo in CODIGOS_COOPERADO:
+        return FORMA_COOPERADO
+    if limpo in CODIGOS_AUTONOMO_PF:
+        return FORMA_AUTONOMO_PF
+    if limpo in CODIGOS_AUTONOMO_SEM_FORMA:
+        return FORMA_AUTONOMO_SEM_FORMA
+    if limpo in CODIGOS_EMPREGATICIO_TERCEIRA:
+        return FORMA_EMPREGATICIO_TERCEIRA
+    if limpo in CODIGOS_FORMACAO:
+        return FORMA_FORMACAO
+    if limpo in CODIGOS_INFORMAL:
+        return FORMA_INFORMAL
+    if limpo in CODIGOS_PROPRIETARIO:
+        return FORMA_PROPRIETARIO
+    familia = familia_vinculo(limpo)
+    if familia in ("01", "10"):
+        return FORMA_EMPREGATICIO
+    if familia in ("05", "06", "07"):
+        return FORMA_FORMACAO
+    if familia == "09":
+        return FORMA_INFORMAL
+    return FORMA_OUTRA
+
+
+def mapa_de_formas(serie) -> dict:
+    """Forma de inserção de cada código DISTINTO da série.
+
+    O VINCULAC tem 58 códigos; o arquivo tem milhões de linhas. Classificar
+    os distintos e aplicar o dicionário é a diferença entre 58 chamadas e
+    alguns milhões — o script de pejotização levava minutos por causa disso.
+    """
+    return {valor: classifica_forma_de_insercao(valor)
+            for valor in pd.unique(serie)}
+
+
+def tabela_de_pejotizacao(df: pd.DataFrame, mapa: dict[str, str | None],
+                          coluna_grupo: str | None = None) -> pd.DataFrame:
+    """Vínculos por forma de inserção, com o % de cada uma."""
+    colunas = ["forma", "vinculos", "pct"]
+    coluna_vinculo = mapa.get("vinculo")
+    if not coluna_vinculo or coluna_vinculo not in df.columns or df.empty:
+        return pd.DataFrame(columns=colunas)
+
+    formas = df[coluna_vinculo].map(mapa_de_formas(df[coluna_vinculo]))
+    if coluna_grupo and coluna_grupo in df.columns:
+        trabalho = pd.DataFrame({"grupo": df[coluna_grupo], "forma": formas})
+        tabela = (trabalho.groupby(["grupo", "forma"], as_index=False)
+                  .size().rename(columns={"size": "vinculos"}))
+        total = tabela.groupby("grupo")["vinculos"].transform("sum")
+        tabela["pct"] = (tabela["vinculos"] / total * 100).round(2)
+        return tabela[["grupo"] + colunas]
+
+    contagem = formas.value_counts()
+    presentes = [f for f in ORDEM_DAS_FORMAS if f in contagem.index]
+    tabela = pd.DataFrame({
+        "forma": presentes,
+        "vinculos": [int(contagem[f]) for f in presentes]})
+    total = int(tabela["vinculos"].sum())
+    tabela["pct"] = (tabela["vinculos"] / total * 100).round(2) if total else 0.0
+    return tabela[colunas]
+
+
+def profissionais_por_forma(df: pd.DataFrame,
+                            mapa: dict[str, str | None]) -> pd.DataFrame:
+    """Profissionais distintos por forma de inserção.
+
+    Soma mais que o total de pessoas: quem tem um vínculo CLT e outro como
+    PJ aparece nas duas linhas. É isso mesmo que se quer ver — a pergunta
+    "quantos enfermeiros têm algum vínculo como PJ" é diferente de "quantos
+    vínculos são PJ".
+    """
+    colunas = ["forma", "profissionais"]
+    coluna_vinculo = mapa.get("vinculo")
+    coluna_id = mapa.get("identificador_profissional")
+    if (not coluna_vinculo or not coluna_id or df.empty
+            or coluna_vinculo not in df.columns
+            or coluna_id not in df.columns):
+        return pd.DataFrame(columns=colunas)
+    trabalho = pd.DataFrame({
+        "forma": df[coluna_vinculo].map(mapa_de_formas(df[coluna_vinculo])),
+        "_id": (df[coluna_id].astype("object").fillna("")
+                .astype(str).str.strip())})
+    trabalho = trabalho[trabalho["_id"] != ""]
+    if trabalho.empty:
+        return pd.DataFrame(columns=colunas)
+    agrupado = (trabalho.groupby("forma", as_index=False)["_id"]
+                .nunique().rename(columns={"_id": "profissionais"}))
+    ordem = {f: i for i, f in enumerate(ORDEM_DAS_FORMAS)}
+    return (agrupado.sort_values("forma", key=lambda s: s.map(ordem))
+            .reset_index(drop=True)[colunas])

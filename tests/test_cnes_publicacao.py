@@ -262,7 +262,8 @@ class TestConfereEsquema:
     def test_todos_os_arquivos_de_parquet_tem_esquema(self):
         esperados = {pub.ARQUIVO_UFS, pub.ARQUIVO_UFS_RECORTES,
                      pub.ARQUIVO_MUNICIPIOS, pub.ARQUIVO_MUNICIPIOS_RECORTES,
-                     pub.ARQUIVO_NATUREZA, pub.ARQUIVO_RECEITA}
+                     pub.ARQUIVO_NATUREZA, pub.ARQUIVO_FORMA_CLASSE,
+                     pub.ARQUIVO_RECEITA}
         assert set(pub.COLUNAS_ESPERADAS) == esperados
 
 
@@ -287,7 +288,8 @@ class TestConteudo:
     def test_grava_todos_os_arquivos(self, publicado):
         esperados = {pub.ARQUIVO_UFS, pub.ARQUIVO_UFS_RECORTES,
                      pub.ARQUIVO_MUNICIPIOS, pub.ARQUIVO_MUNICIPIOS_RECORTES,
-                     pub.ARQUIVO_NATUREZA, pub.ARQUIVO_RECEITA,
+                     pub.ARQUIVO_NATUREZA, pub.ARQUIVO_FORMA_CLASSE,
+                     pub.ARQUIVO_RECEITA,
                      pub.ARQUIVO_NACIONAL, pub.ARQUIVO_DICIONARIO}
         assert {p.name for p in publicado.iterdir()} == esperados
 
@@ -305,7 +307,7 @@ class TestConteudo:
         recortes = dados["dicionario"]["recortes"]
         for nome in (agg.RECORTE_CLASSE, agg.RECORTE_FAMILIA,
                      agg.RECORTE_VINCULO_GRUPO, agg.RECORTE_JORNADA_CURTA,
-                     agg.RECORTE_VINCULOS_CURTO):
+                     agg.RECORTE_VINCULOS_CURTO, agg.RECORTE_FORMA):
             assert nome in recortes
 
     def test_dicionario_traz_as_ressalvas(self, publicado, tmp_path):
@@ -381,7 +383,7 @@ class TestFugaSemParquet:
                      | set(pf_com_dado_pessoal["CNPJ_MAN"])
                      | set(pf_com_dado_pessoal["CNES"]))
         arquivos = sorted(em_csv.iterdir())
-        assert len(arquivos) == 8
+        assert len(arquivos) == 9
         for arquivo in arquivos:
             texto = arquivo.read_text(encoding="utf-8")
             for valor in proibidos:

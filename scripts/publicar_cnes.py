@@ -32,6 +32,11 @@ PASTA_TABELAS = Path("dados/cnes/tabelas")
 PARQUET_CNPJ = Path("dados/processados/estabelecimentos_enfermagem_2026-08.parquet")
 
 
+def _na_tela(mensagem: str) -> None:
+    """Progresso vai para stderr: com "> arquivo.txt" continua na tela."""
+    print(mensagem, file=sys.stderr)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Grava publicado/cnes_<AAAA-MM>/ com os agregados.")
@@ -71,7 +76,8 @@ def main(argv: list[str] | None = None) -> int:
 
     print(f"competência {rotulo} · {len(ufs)} UF(s)")
     acumulador = agg.carrega_e_acumula(
-        ufs, competencia, args.processados, tabelas, receita_toda, NATUREZA_SCP)
+        ufs, competencia, args.processados, tabelas, receita_toda, NATUREZA_SCP,
+        aviso=_na_tela)
 
     municipios = agg.tabela_de_municipios(tabelas.get("municipio"))
     _, fusoes = agg.canoniza_municipios(municipios)

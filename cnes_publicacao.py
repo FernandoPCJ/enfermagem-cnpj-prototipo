@@ -24,6 +24,7 @@ ARQUIVO_UFS_RECORTES = "ufs_recortes.parquet"
 ARQUIVO_MUNICIPIOS = "municipios.parquet"
 ARQUIVO_MUNICIPIOS_RECORTES = "municipios_recortes.parquet"
 ARQUIVO_NATUREZA = "natureza_familia.parquet"
+ARQUIVO_FORMA_CLASSE = "forma_classe.parquet"
 ARQUIVO_RECEITA = "receita.parquet"
 ARQUIVO_NACIONAL = "nacional.json"
 ARQUIVO_DICIONARIO = "dicionario.json"
@@ -69,6 +70,7 @@ COLUNAS_ESPERADAS: dict[str, set[str]] = {
                                     "valor"},
     "natureza_familia.parquet": {"uf", "natureza", "natureza_rotulo",
                                  "familia", "vinculos"},
+    "forma_classe.parquet": set(agg.COLUNAS_FORMA_CLASSE),
     "receita.parquet": set(agg.COLUNAS_RECEITA),
 }
 
@@ -156,6 +158,12 @@ def monta_dicionario(competencia: str, tabelas: dict[str, pd.DataFrame],
                 "Jornada somada por profissional, 2 faixas."),
             agg.RECORTE_VINCULOS_CURTO: (
                 "Nº de vínculos por profissional, 2 categorias."),
+            agg.RECORTE_FORMA: (
+                "Como o profissional está inserido: vínculo empregatício "
+                "direto, via empresa terceira, pessoa jurídica, cooperado, "
+                "autônomo. Responde 'quantos atuam como PJ', que é pergunta "
+                "diferente de 'quantos são intermediados' — a família 08 "
+                "mistura CLT via terceira com autônomo PJ."),
         },
         "supressao": {
             "marca": agg.MARCA_SUPRIMIDO,
@@ -180,6 +188,9 @@ def monta_dicionario(competencia: str, tabelas: dict[str, pd.DataFrame],
             "UF e Brasil são os números que fecham.",
             "O total nacional de profissionais é deduplicado pelo CNS entre "
             "UFs; o CNS não é publicado.",
+            "Pessoa jurídica é a forma DECLARADA pelo estabelecimento. Quem "
+            "presta serviço sem ser declarado não aparece no CNES, então "
+            "este número é piso.",
         ],
     }
 
@@ -207,6 +218,7 @@ def escreve_publicacao(acumulador: agg.Acumulador, competencia: str,
         ARQUIVO_MUNICIPIOS: acumulador.tabela_municipios(),
         ARQUIVO_MUNICIPIOS_RECORTES: acumulador.tabela_recortes_municipio(),
         ARQUIVO_NATUREZA: acumulador.tabela_natureza(),
+        ARQUIVO_FORMA_CLASSE: acumulador.tabela_forma_classe(),
         ARQUIVO_RECEITA: acumulador.tabela_ligacao(),
     }
 
@@ -271,6 +283,7 @@ def le_publicacao(competencia: str, raiz=None) -> dict:
     dados = {
         "ufs": pd.read_parquet(pasta / ARQUIVO_UFS),
         "ufs_recortes": pd.read_parquet(pasta / ARQUIVO_UFS_RECORTES),
+        "forma_classe": pd.read_parquet(pasta / ARQUIVO_FORMA_CLASSE),
         "municipios": pd.read_parquet(pasta / ARQUIVO_MUNICIPIOS),
         "municipios_recortes": pd.read_parquet(
             pasta / ARQUIVO_MUNICIPIOS_RECORTES),

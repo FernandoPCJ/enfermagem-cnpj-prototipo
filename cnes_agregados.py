@@ -316,6 +316,10 @@ RECORTE_FAMILIA = "familia_vinculo"
 RECORTE_CODIGO = "codigo_vinculo"
 RECORTE_JORNADA = "faixa_jornada"
 RECORTE_VINCULOS = "vinculos_por_profissional"
+# Como o profissional está inserido: PJ, cooperado, autônomo, empregado.
+# Responde "quantos atuam como pessoa jurídica", que é pergunta diferente
+# de "quantos são intermediados".
+RECORTE_FORMA = "forma_de_insercao"
 
 # No município o detalhe completo custa caro em supressão: com famílias,
 # códigos e 4 faixas de jornada, 40,9% das células caíam. Lá vão categorias
@@ -324,32 +328,37 @@ RECORTE_VINCULO_GRUPO = "vinculo_grupo"
 RECORTE_JORNADA_CURTA = "jornada_2_faixas"
 RECORTE_VINCULOS_CURTO = "vinculos_2_categorias"
 
-GRUPO_DIRETO = "direto"
-GRUPO_INTERMEDIADO = "intermediado"
-GRUPO_OUTROS = "outros"
+# No município os grupos são FORMAS DE INSERÇÃO agrupadas, não famílias de
+# vínculo. A família 08 juntava celetista via terceira (com carteira) com
+# autônomo PJ (sem), e por isso não podia ser lida como precarização.
+GRUPO_DIRETO = "emprego direto"
+GRUPO_TERCEIRA = "emprego via terceira"
+GRUPO_SEM_EMPREGO = "sem vínculo de emprego"
+GRUPO_OUTROS = "outras"
 
-# 01 vínculo empregatício e 10 servidor público: contratação direta.
-# 08 intermediado. O resto (02 autônomo, 05/06/07/09) vai em "outros".
-GRUPOS_DE_FAMILIA = {
-    "01": GRUPO_DIRETO, "10": GRUPO_DIRETO,
-    "08": GRUPO_INTERMEDIADO,
-}
-ORDEM_DOS_GRUPOS = (GRUPO_DIRETO, GRUPO_INTERMEDIADO, GRUPO_OUTROS)
-
-CORTE_JORNADA_CURTA = 60
-ROTULOS_JORNADA_CURTA = ("até 60h", "acima de 60h", "sem informação")
+ORDEM_DOS_GRUPOS = (GRUPO_DIRETO, GRUPO_TERCEIRA, GRUPO_SEM_EMPREGO,
+                    GRUPO_OUTROS)
 
 
 def grupo_do_vinculo(codigo) -> str:
-    """Famílias de vínculo em três grupos, para o nível de município.
+    """Forma de inserção em quatro grupos, para o nível de município.
 
-    Família desconhecida cai em "outros" de propósito: um código novo do
-    DATASUS não pode desaparecer da contagem.
+    Quatro categorias mantêm a supressão sob controle (o detalhe completo é
+    publicado só em UF e Brasil) e preservam a distinção que importa: ter ou
+    não ter vínculo de emprego.
     """
-    familia = cnes.familia_vinculo(codigo)
-    if not familia:
-        return GRUPO_OUTROS
-    return GRUPOS_DE_FAMILIA.get(familia, GRUPO_OUTROS)
+    forma = cnes.classifica_forma_de_insercao(codigo)
+    if forma == cnes.FORMA_EMPREGATICIO:
+        return GRUPO_DIRETO
+    if forma == cnes.FORMA_EMPREGATICIO_TERCEIRA:
+        return GRUPO_TERCEIRA
+    if forma in cnes.FORMAS_SEM_VINCULO_DE_EMPREGO:
+        return GRUPO_SEM_EMPREGO
+    return GRUPO_OUTROS
+
+
+CORTE_JORNADA_CURTA = 60
+ROTULOS_JORNADA_CURTA = ("até 60h", "acima de 60h", "sem informação")
 
 
 def faixa_de_jornada_curta(horas) -> str:
@@ -472,6 +481,11 @@ def recortes_da_uf(df: pd.DataFrame, mapa: dict[str, str | None],
             RECORTE_FAMILIA))
         partes.append(_conta(codigos, RECORTE_CODIGO))
 
+    if coluna_vinculo and coluna_vinculo in df.columns:
+        partes.append(_conta(
+            df[coluna_vinculo].map(cnes.mapa_de_formas(df[coluna_vinculo])),
+            RECORTE_FORMA))
+
     coluna_id = mapa.get("identificador_profissional")
     pessoas = por_pessoa_com_id(df, coluna_id, mapa)
     if not pessoas.empty:
@@ -501,9 +515,49 @@ def totais_da_uf(df: pd.DataFrame, mapa: dict[str, str | None]) -> dict:
     }
 
 
+COLUNAS_FORMA_CLASSE = ["uf", "classe", "forma", "vinculos", "profissionais"]
+
+
+def forma_por_classe(df: pd.DataFrame, mapa: dict[str, str | None]) -> pd.DataFrame:
+    """Forma de inserção × classe (enfermeiro, técnico, auxiliar).
+
+    Se o enfermeiro atua como PJ mais que o técnico, isso diz quem tem
+    poder de negociar a forma de contratação — e é pergunta que nenhuma das
+    duas variáveis responde sozinha.
+    """
+    coluna_cbo = mapa.get("cbo")
+    coluna_vinculo = mapa.get("vinculo")
+    coluna_id = mapa.get("identificador_profissional")
+    if (not coluna_cbo or not coluna_vinculo or df.empty
+            or coluna_cbo not in df.columns
+            or coluna_vinculo not in df.columns):
+        return pd.DataFrame(columns=COLUNAS_FORMA_CLASSE)
+
+    trabalho = pd.DataFrame({
+        "classe": df[coluna_cbo].map(cnes.classifica_cbo),
+        "forma": df[coluna_vinculo].map(cnes.mapa_de_formas(df[coluna_vinculo])),
+    })
+    if coluna_id and coluna_id in df.columns:
+        trabalho["_id"] = _texto(df[coluna_id])
+        agrupado = trabalho.groupby(["classe", "forma"], as_index=False).agg(
+            vinculos=("classe", "size"),
+            profissionais=("_id", lambda s: s[s != ""].nunique()))
+    else:
+        agrupado = (trabalho.groupby(["classe", "forma"], as_index=False)
+                    .size().rename(columns={"size": "vinculos"}))
+        agrupado["profissionais"] = 0
+    return agrupado.sort_values("vinculos", ascending=False).reset_index(
+        drop=True)
+
+
 def natureza_por_familia(df: pd.DataFrame, mapa: dict[str, str | None],
                          tabela_natureza=None, tabela_vinculo=None) -> pd.DataFrame:
-    """Natureza jurídica × família de vínculo, em formato longo.
+    """Natureza jurídica × FORMA DE INSERÇÃO, em formato longo.
+
+    A coluna continua chamando-se `familia` por compatibilidade com a
+    publicação, mas o conteúdo passou a ser a forma de inserção: a família
+    08 juntava emprego via terceira com autônomo PJ e não podia ser lida
+    como precarização.
 
     Fica no nível da UF: no município as células ficariam pequenas demais
     para publicar mesmo com supressão.
@@ -518,8 +572,8 @@ def natureza_por_familia(df: pd.DataFrame, mapa: dict[str, str | None],
 
     trabalho = pd.DataFrame({
         "natureza": _texto(df[coluna_natureza]).replace("", "(em branco)"),
-        "familia": _texto(df[coluna_vinculo]).map(
-            lambda c: rotulo_familia(c, tabela_vinculo)),
+        "familia": df[coluna_vinculo].map(
+            cnes.mapa_de_formas(df[coluna_vinculo])),
     })
     agrupado = (trabalho.groupby(["natureza", "familia"], as_index=False)
                 .size().rename(columns={"size": "vinculos"}))
@@ -735,6 +789,7 @@ class Acumulador:
         self.municipios: list[pd.DataFrame] = []
         self.recortes_municipio: list[pd.DataFrame] = []
         self.natureza: list[pd.DataFrame] = []
+        self.forma_classe: list[pd.DataFrame] = []
         self.ligacao: list[dict] = []
         self._pessoas: list[pd.DataFrame] = []
 
@@ -755,6 +810,7 @@ class Acumulador:
         self.recortes_municipio.append(recortes_do_municipio(
             df, mapa, municipios, tabelas.get("vinculo"),
             limite=self.limite, complementar=self.complementar))
+        self.forma_classe.append(forma_por_classe(df, mapa).assign(uf=uf))
         self.natureza.append(natureza_por_familia(
             df, mapa, tabelas.get("natureza_juridica"),
             tabelas.get("vinculo")).assign(uf=uf))
@@ -796,6 +852,12 @@ class Acumulador:
             return pd.DataFrame(columns=["uf", "natureza", "natureza_rotulo",
                                          "familia", "vinculos"])
         return pd.concat(self.natureza, ignore_index=True)
+
+    def tabela_forma_classe(self) -> pd.DataFrame:
+        if not self.forma_classe:
+            return pd.DataFrame(columns=COLUNAS_FORMA_CLASSE)
+        return pd.concat(self.forma_classe, ignore_index=True)[
+            COLUNAS_FORMA_CLASSE]
 
     def tabela_ligacao(self) -> pd.DataFrame:
         return pd.DataFrame(self.ligacao, columns=COLUNAS_RECEITA)
@@ -891,7 +953,7 @@ def carrega_e_acumula(ufs, competencia: str, pasta_processados, tabelas: dict,
 # --------------------------------------------------------------------------
 
 COLUNAS_RANKING = ["uf", "codigo_ibge", "municipio", "rotulo",
-                   "profissionais", "intermediados", "vinculos", "pct"]
+                   "profissionais", "via_terceira", "vinculos", "pct"]
 
 
 def base_do_ranking(municipios_recortes: pd.DataFrame,
@@ -899,8 +961,8 @@ def base_do_ranking(municipios_recortes: pd.DataFrame,
     """Municípios com o recorte de vínculo INTEIRO publicado.
 
     Município com qualquer célula suprimida fica fora. Tratar "<5" como zero
-    empurrava município para 100% de intermediado: com 3 vínculos diretos
-    suprimidos e 7 intermediados, a conta dava 7 de 7. O percentual só é
+    empurrava município para 100%: com 3 vínculos diretos suprimidos e 7 via
+    terceira, a conta dava 7 de 7. O percentual só é
     confiável onde todas as categorias do recorte estão publicadas.
 
     Fica aqui, e não no app, para poder ser testado sem subir o Streamlit.
@@ -936,8 +998,8 @@ def base_do_ranking(municipios_recortes: pd.DataFrame,
     largura = largura[largura["vinculos"] > 0]
     if largura.empty:
         return vazia, fora
-    largura["intermediados"] = largura[GRUPO_INTERMEDIADO].astype("int64")
-    largura["pct"] = (largura["intermediados"] / largura["vinculos"]
+    largura["via_terceira"] = largura[GRUPO_TERCEIRA].astype("int64")
+    largura["pct"] = (largura["via_terceira"] / largura["vinculos"]
                       * 100).round(1)
 
     prof = municipios.assign(
@@ -956,7 +1018,7 @@ def base_do_ranking(municipios_recortes: pd.DataFrame,
 
 
 def ranking_por_percentual(tabela: pd.DataFrame, top: int = 20) -> pd.DataFrame:
-    """Maior % de intermediado, empate desfeito por nº de profissionais."""
+    """Maior % via empresa terceira, empate desfeito por profissionais."""
     if tabela.empty:
         return tabela
     return tabela.sort_values(["pct", "profissionais"],
@@ -964,8 +1026,8 @@ def ranking_por_percentual(tabela: pd.DataFrame, top: int = 20) -> pd.DataFrame:
 
 
 def ranking_por_volume(tabela: pd.DataFrame, top: int = 20) -> pd.DataFrame:
-    """Mais vínculos intermediados em número absoluto: onde está o volume."""
+    """Mais vínculos via terceira em número absoluto: onde está o volume."""
     if tabela.empty:
         return tabela
-    return tabela.sort_values(["intermediados", "profissionais"],
+    return tabela.sort_values(["via_terceira", "profissionais"],
                               ascending=[False, False]).head(top)

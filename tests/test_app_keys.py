@@ -543,15 +543,14 @@ class TestAbaVinculosCnes:
                     and isinstance(no.func, ast.Name)}
         assert "aba_vinculos_cnes" in chamadas
 
-    def test_a_aba_tem_as_sete_secoes(self, arvore):
+    def test_a_aba_tem_as_secoes(self, arvore):
         aba = self._funcao(arvore, "aba_vinculos_cnes")
         chamadas = {no.func.id for no in ast.walk(aba)
                     if isinstance(no, ast.Call)
                     and isinstance(no.func, ast.Name)}
-        for secao in ("_cartoes_cnes", "_ressalvas_cnes", "_scp_x_cnes",
-                      "_familia_por_uf", "_natureza_por_familia",
-                      "_jornada_cnes", "_ranking_municipios_cnes",
-                      "_cobertura_cofen"):
+        for secao in ("_cartoes_cnes", "_ressalvas_cnes",
+                      "_forma_por_uf", "_natureza_por_familia",
+                      "_jornada_cnes", "_ranking_municipios_cnes"):
             assert secao in chamadas, secao
 
     def test_cinco_cartoes(self, arvore):
@@ -745,14 +744,15 @@ class TestAbaCnesExecuta:
         at = AppTest.from_file(str(APP), default_timeout=90).run()
         etiquetas = [m.label for m in at.metric]
         assert "Profissionais com vínculo" in etiquetas
-        assert "SCP ativas de enfermagem na Receita" in etiquetas
 
-    def test_o_aviso_de_scp_sem_vinculo_aparece(self, projeto_com_cnes: Path):
-        """A SCP da fixture não tem vínculo: o bloco tem de avisar."""
+    def test_o_bloco_scp_saiu_da_tela(self, projeto_com_cnes: Path):
+        """Retirado em 14/12: respondia a pergunta errada. Ver notas_metodo."""
         AppTest = self._sobe()
         at = AppTest.from_file(str(APP), default_timeout=90).run()
         texto = " ".join(w.value for w in at.warning)
-        assert "Sociedades em Conta de Participação" in texto
+        assert "Sociedades em Conta de Participação" not in texto
+        etiquetas = [m.label for m in at.metric]
+        assert "SCP ativas de enfermagem na Receita" not in etiquetas
 
     def test_o_slider_do_ranking_existe(self, projeto_com_cnes: Path):
         AppTest = self._sobe()
@@ -797,74 +797,72 @@ def cores():
     """Importa só as constantes de cor do app, sem subir o streamlit."""
     import ast as _ast
 
+    import cnes
+
     fonte = APP.read_text(encoding="utf-8")
     arvore = _ast.parse(fonte)
-    espaco: dict = {}
+    espaco: dict = {"cnes": cnes}
     for no in arvore.body:
         if isinstance(no, _ast.Assign) and any(
                 isinstance(alvo, _ast.Name)
-                and alvo.id in {"CORES_FAMILIA_VINCULO",
-                                "COR_FAMILIA_DESCONHECIDA"}
+                and alvo.id in {"CORES_FORMA", "COR_FORMA_DESCONHECIDA"}
                 for alvo in no.targets):
             exec(compile(_ast.Module([no], []), str(APP), "exec"), espaco)
     for no in arvore.body:
         if isinstance(no, _ast.FunctionDef) and no.name in {
-                "cor_da_familia", "mapa_de_cores_de_familia"}:
+                "cor_da_forma", "mapa_de_cores_de_forma"}:
             exec(compile(_ast.Module([no], []), str(APP), "exec"), espaco)
     return espaco
 
 
-class TestCoresDasFamilias:
-    FAMILIAS = ("01", "02", "05", "06", "07", "08", "09", "10")
+class TestCoresDasFormas:
+    """Cor fixa por forma de inserção, sem repetição entre as fortes."""
 
-    def test_nenhuma_familia_compartilha_cor(self, cores):
-        """O bug: 01 e 06 saíam no mesmo azul, 08 e 07 no mesmo verde."""
-        mapa = cores["CORES_FAMILIA_VINCULO"]
-        valores = [mapa[f] for f in self.FAMILIAS]
+    def test_nenhuma_forma_compartilha_cor(self, cores):
+        import cnes
+        mapa = cores["CORES_FORMA"]
+        valores = [mapa[f] for f in cnes.ORDEM_DAS_FORMAS if f in mapa]
         repetidas = {c for c in valores if valores.count(c) > 1}
-        assert not repetidas, f"cor repetida entre famílias: {repetidas}"
+        assert not repetidas, f"cor repetida: {repetidas}"
 
-    def test_todas_as_familias_tem_cor(self, cores):
-        mapa = cores["CORES_FAMILIA_VINCULO"]
-        for familia in self.FAMILIAS:
-            assert familia in mapa, familia
+    def test_todas_as_formas_tem_cor(self, cores):
+        import cnes
+        for forma in cnes.ORDEM_DAS_FORMAS:
+            assert forma in cores["CORES_FORMA"], forma
 
-    def test_as_tres_fortes_sao_distintas_e_nao_cinzas(self, cores):
-        """01, 08 e 02 são as que a análise compara: têm de saltar."""
-        mapa = cores["CORES_FAMILIA_VINCULO"]
-        fortes = [mapa["01"], mapa["08"], mapa["02"]]
+    def test_as_tres_comparadas_sao_fortes_e_distintas(self, cores):
+        """Emprego direto, via terceira e PJ: têm de saltar e se separar."""
+        import cnes
+        mapa = cores["CORES_FORMA"]
+        fortes = [mapa[cnes.FORMA_EMPREGATICIO],
+                  mapa[cnes.FORMA_EMPREGATICIO_TERCEIRA],
+                  mapa[cnes.FORMA_PJ]]
         assert len(set(fortes)) == 3
         for cor in fortes:
             r, v, a = (int(cor[i:i + 2], 16) for i in (1, 3, 5))
             assert max(r, v, a) - min(r, v, a) > 40, f"{cor} é acinzentada"
 
-    def test_as_pequenas_sao_cinzas_distintos(self, cores):
-        mapa = cores["CORES_FAMILIA_VINCULO"]
-        cinzas = [mapa[f] for f in ("05", "06", "07", "09", "10")]
-        assert len(set(cinzas)) == 5, "tons de cinza repetidos"
-        for cor in cinzas:
+    def test_as_pequenas_sao_cinzas(self, cores):
+        import cnes
+        mapa = cores["CORES_FORMA"]
+        for forma in (cnes.FORMA_FORMACAO, cnes.FORMA_INFORMAL,
+                      cnes.FORMA_OUTRA, cnes.FORMA_PROPRIETARIO):
+            cor = mapa[forma]
             r, v, a = (int(cor[i:i + 2], 16) for i in (1, 3, 5))
-            assert max(r, v, a) - min(r, v, a) <= 16, f"{cor} não é cinza"
+            assert max(r, v, a) - min(r, v, a) <= 16, f"{forma}: {cor}"
 
-    def test_cor_vem_do_prefixo_do_rotulo(self, cores):
-        cor_da_familia = cores["cor_da_familia"]
-        assert (cor_da_familia("08 INTERMEDIADO")
-                == cores["CORES_FAMILIA_VINCULO"]["08"])
-        assert (cor_da_familia("01 VINCULO EMPREGATICIO")
-                == cores["CORES_FAMILIA_VINCULO"]["01"])
+    def test_forma_desconhecida_tem_cor_propria(self, cores):
+        cor = cores["cor_da_forma"]("Algo que o DATASUS inventou")
+        assert cor == cores["COR_FORMA_DESCONHECIDA"]
+        assert cor not in set(cores["CORES_FORMA"].values())
 
-    def test_familia_desconhecida_tem_cor_propria(self, cores):
-        """Família nova do DATASUS não pode cair na cor de outra."""
-        cor = cores["cor_da_familia"]("99 ALGO NOVO")
-        assert cor == cores["COR_FAMILIA_DESCONHECIDA"]
-        assert cor not in set(cores["CORES_FAMILIA_VINCULO"].values())
-
-    def test_mapa_cobre_os_rotulos_presentes(self, cores):
-        rotulos = ["01 VINCULO EMPREGATICIO", "08 INTERMEDIADO",
-                   "06 ESTAGIO", "07 BOLSA"]
-        mapa = cores["mapa_de_cores_de_familia"](rotulos)
-        assert set(mapa) == set(rotulos)
-        assert len(set(mapa.values())) == 4, "rótulos diferentes, cor igual"
+    def test_mapa_cobre_as_formas_presentes(self, cores):
+        import cnes
+        presentes = [cnes.FORMA_EMPREGATICIO, cnes.FORMA_PJ,
+                     cnes.FORMA_COOPERADO, cnes.FORMA_INFORMAL]
+        mapa = cores["mapa_de_cores_de_forma"](presentes)
+        assert set(mapa) == set(presentes)
+        assert len(set(mapa.values())) == 4
 
 
 class TestUnidadeDosEixos:
@@ -979,41 +977,15 @@ class TestRankingNoApp:
         fonte = ast.dump(ranking)
         assert "500" in fonte, "o padrão do slider não é 500"
 
-    def test_o_hover_mostra_profissionais_e_intermediados(self, arvore):
+    def test_o_hover_mostra_profissionais_e_via_terceira(self, arvore):
         barras = self._funcao(arvore, "_barras_de_municipio")
         textos = [no.value for no in ast.walk(barras)
                   if isinstance(no, ast.Constant)
                   and isinstance(no.value, str)]
         junto = " ".join(textos)
         assert "profissionais" in junto
-        assert "intermediados" in junto
+        assert "via_terceira" in junto
         assert "customdata" in junto
-
-
-class TestCoberturaCofenNoApp:
-    """Item 5: linha de referência em 100% e o motivo no hover."""
-
-    def _funcao(self, arvore, nome: str):
-        for no in ast.walk(arvore):
-            if isinstance(no, ast.FunctionDef) and no.name == nome:
-                return no
-        return None
-
-    def test_tem_linha_de_referencia(self, arvore):
-        cobertura = self._funcao(arvore, "_cobertura_cofen")
-        chamadas = [no for no in ast.walk(cobertura)
-                    if isinstance(no, ast.Call)
-                    and isinstance(no.func, ast.Attribute)
-                    and no.func.attr == "add_vline"]
-        assert chamadas, "falta a linha de 100%"
-
-    def test_o_hover_explica_o_acima_de_100(self, arvore):
-        cobertura = self._funcao(arvore, "_cobertura_cofen")
-        textos = " ".join(no.value for no in ast.walk(cobertura)
-                          if isinstance(no, ast.Constant)
-                          and isinstance(no.value, str))
-        assert "UF de trabalho" in textos
-        assert "UF de inscrição" in textos
 
 
 class TestHeatmapNoApp:
@@ -1162,3 +1134,279 @@ class TestIndependenciaDaAbaDeVinculos:
         assert not at.exception, [str(e) for e in at.exception]
         cartoes = {m.label: m.value for m in at.metric}
         assert cartoes.get("% dos inscritos no COFEN") == "—"
+
+
+class TestBlocoDePejotizacao:
+    """Os gráficos que respondem a pergunta do coordenador."""
+
+    def _funcao(self, arvore, nome: str):
+        for no in ast.walk(arvore):
+            if isinstance(no, ast.FunctionDef) and no.name == nome:
+                return no
+        return None
+
+    def test_as_quatro_secoes_existem(self, arvore):
+        for nome in ("_pejotizacao", "_pj_por_uf", "_pj_por_classe",
+                     "_ressalva_pj"):
+            assert self._funcao(arvore, nome) is not None, nome
+
+    def test_a_aba_chama_o_bloco(self, arvore):
+        aba = self._funcao(arvore, "aba_vinculos_cnes")
+        chamadas = {no.func.id for no in ast.walk(aba)
+                    if isinstance(no, ast.Call)
+                    and isinstance(no.func, ast.Name)}
+        for nome in ("_pejotizacao", "_ressalva_pj", "_pj_por_classe",
+                     "_pj_por_uf"):
+            assert nome in chamadas, nome
+
+    def test_a_ressalva_vem_logo_depois_do_bloco(self, arvore):
+        """O piso tem de aparecer junto do número, não no fim da página."""
+        aba = self._funcao(arvore, "aba_vinculos_cnes")
+        ordem = [no.func.id for no in ast.walk(aba)
+                 if isinstance(no, ast.Call) and isinstance(no.func, ast.Name)
+                 and no.func.id.startswith(("_pejot", "_ressalva_pj"))]
+        assert ordem == ["_pejotizacao", "_ressalva_pj"]
+
+    def test_a_ressalva_diz_que_e_piso(self, arvore):
+        ressalva = self._funcao(arvore, "_ressalva_pj")
+        texto = " ".join(no.value for no in ast.walk(ressalva)
+                         if isinstance(no, ast.Constant)
+                         and isinstance(no.value, str))
+        assert "piso" in texto
+        assert "declarou" in texto
+
+    def test_usa_a_forma_e_nao_a_familia(self, arvore):
+        """O erro que o bloco corrige: família 08 não é pejotização."""
+        fonte_do_bloco = " ".join(
+            ast.dump(self._funcao(arvore, nome))
+            for nome in ("_pejotizacao", "_formas_do_brasil", "_pj_por_uf",
+                         "_pj_por_classe"))
+        assert "RECORTE_FORMA" in fonte_do_bloco
+        assert "RECORTE_FAMILIA" not in fonte_do_bloco
+        assert "FORMA_PJ" in fonte_do_bloco
+
+    def test_avisa_a_diferenca_entre_terceira_e_pj(self, arvore):
+        bloco = self._funcao(arvore, "_pejotizacao")
+        texto = " ".join(no.value for no in ast.walk(bloco)
+                         if isinstance(no, ast.Constant)
+                         and isinstance(no.value, str))
+        assert "superestima" in texto
+
+    def test_keys_novas_sao_unicas(self, arvore):
+        keys = [kw.value.value for no in ast.walk(arvore)
+                if isinstance(no, ast.Call)
+                for kw in no.keywords
+                if kw.arg == "key" and isinstance(kw.value, ast.Constant)
+                and str(kw.value.value).startswith("cnes_")]
+        assert len(keys) == len(set(keys)), f"repetida: {keys}"
+        for esperada in ("cnes_formas", "cnes_pj_uf", "cnes_pj_classe"):
+            assert esperada in keys, esperada
+
+
+class TestCartoesRevisados:
+    """Etapa 4: os cartões do topo depois da revisão de 14/12."""
+
+    def _funcao(self, arvore, nome: str):
+        for no in ast.walk(arvore):
+            if isinstance(no, ast.FunctionDef) and no.name == nome:
+                return no
+        return None
+
+    def _textos(self, no) -> str:
+        return " ".join(c.value for c in ast.walk(no)
+                        if isinstance(c, ast.Constant)
+                        and isinstance(c.value, str))
+
+    def test_nao_ha_mais_cartao_de_intermediado(self, arvore):
+        """'% de vínculos intermediados' misturava carteira com PJ."""
+        cartoes = self._funcao(arvore, "_cartoes_cnes")
+        assert "intermediados" not in self._textos(cartoes)
+
+    def test_tem_os_dois_cartoes_novos(self, arvore):
+        textos = self._textos(self._funcao(arvore, "_cartoes_cnes"))
+        assert "% via empresa terceira" in textos
+        assert "% como pessoa jurídica" in textos
+
+    def test_o_cartao_de_profissionais_foi_renomeado(self, arvore):
+        textos = self._textos(self._funcao(arvore, "_cartoes_cnes"))
+        assert "Profissionais declarados por estabelecimentos de saúde" in textos
+        assert "Profissionais com vínculo\"" not in textos
+
+    def test_o_denominador_do_cofen_e_o_total_nacional(self, arvore):
+        """56,24% vinha da soma das UFs, que exclui os sem UF. O certo é 54,71%."""
+        aba = self._funcao(arvore, "aba_vinculos_cnes")
+        fonte = ast.dump(aba)
+        assert "_inscritos_no_cofen" in fonte
+        assert "total_profissionais" not in fonte
+
+    def test_o_total_nacional_vem_do_nacional_json(self, arvore):
+        funcao = self._funcao(arvore, "_inscritos_no_cofen")
+        assert funcao is not None
+        fonte = ast.dump(funcao)
+        assert "totalizadores" in fonte
+        assert "total_profissionais" in fonte
+
+    def test_a_secao_por_uf_saiu_da_tela(self, arvore):
+        """Geografias diferentes: UF de trabalho × UF de inscrição."""
+        assert self._funcao(arvore, "_cobertura_cofen") is None
+        aba = self._funcao(arvore, "aba_vinculos_cnes")
+        assert "_cobertura_cofen" not in ast.dump(aba)
+
+    def test_a_ressalva_do_cofen_esta_na_tela(self, arvore):
+        """O cartão fica, mas tem de dizer quem não aparece no CNES."""
+        cartoes = self._textos(self._funcao(arvore, "_cartoes_cnes"))
+        ressalvas = self._textos(self._funcao(arvore, "_ressalvas_cnes"))
+        assert "Nem todo inscrito trabalha em estabelecimento de saúde" in (
+            cartoes + " " + ressalvas)
+        assert "home care" in ressalvas
+        assert "docência" in ressalvas
+
+
+class TestFormaNosGraficos:
+    """Etapa 3: família de vínculo saiu, forma de inserção entrou."""
+
+    def _funcao(self, arvore, nome: str):
+        for no in ast.walk(arvore):
+            if isinstance(no, ast.FunctionDef) and no.name == nome:
+                return no
+        return None
+
+    def test_a_funcao_de_familia_por_uf_nao_existe_mais(self, arvore):
+        assert self._funcao(arvore, "_familia_por_uf") is None
+        assert self._funcao(arvore, "_forma_por_uf") is not None
+
+    def test_nenhum_grafico_usa_recorte_familia(self, arvore):
+        """A família 08 não pode voltar a aparecer como eixo de gráfico."""
+        for nome in ("_forma_por_uf", "_pejotizacao", "_pj_por_uf",
+                     "_pj_por_classe", "_ranking_municipios_cnes"):
+            funcao = self._funcao(arvore, nome)
+            assert "RECORTE_FAMILIA" not in ast.dump(funcao), nome
+
+    def test_o_ranking_usa_via_terceira(self, arvore):
+        ranking = self._funcao(arvore, "_ranking_municipios_cnes")
+        textos = " ".join(c.value for c in ast.walk(ranking)
+                          if isinstance(c, ast.Constant)
+                          and isinstance(c.value, str))
+        assert "via empresa terceira" in textos
+        assert "intermediado" not in textos
+
+    def test_o_heatmap_ordena_por_sem_emprego(self, arvore):
+        natureza = self._funcao(arvore, "_natureza_por_familia")
+        assert "FORMAS_SEM_VINCULO_DE_EMPREGO" in ast.dump(natureza)
+
+    def test_formas_do_brasil_soma_as_ufs(self, arvore):
+        """A linha BR não existe para forma; somar UFs é o conserto."""
+        funcao = self._funcao(arvore, "_formas_do_brasil")
+        fonte = ast.dump(funcao)
+        assert "groupby" in fonte
+        assert "RECORTE_FORMA" in fonte
+
+
+class TestLinhasResponde:
+    """Etapa 5: todo gráfico declara a pergunta do Canvas que responde."""
+
+    def _funcao(self, arvore, nome: str):
+        for no in ast.walk(arvore):
+            if isinstance(no, ast.FunctionDef) and no.name == nome:
+                return no
+        return None
+
+    SECOES = {
+        "_pejotizacao": "P3.1",
+        "_pj_por_uf": "P3.1",
+        "_pj_por_classe": "P3.1",
+        "_forma_por_uf": "P3.1",
+        "_natureza_por_familia": "P3.1",
+        "_jornada_cnes": "P3.3",
+        "_ranking_municipios_cnes": "P3.1 e P1.1",
+    }
+
+    def test_o_helper_existe(self, arvore):
+        assert self._funcao(arvore, "_responde") is not None
+
+    @pytest.mark.parametrize("secao,pergunta", SECOES.items())
+    def test_cada_secao_declara_a_pergunta(self, arvore, secao, pergunta):
+        funcao = self._funcao(arvore, secao)
+        assert funcao is not None, secao
+        chamadas = [no for no in ast.walk(funcao)
+                    if isinstance(no, ast.Call)
+                    and isinstance(no.func, ast.Name)
+                    and no.func.id == "_responde"]
+        assert chamadas, f"{secao} não chama _responde"
+        primeiro = chamadas[0].args[0]
+        assert isinstance(primeiro, ast.Constant)
+        assert primeiro.value == pergunta, f"{secao}: {primeiro.value}"
+
+    def test_o_formato_da_linha(self, arvore):
+        helper = self._funcao(arvore, "_responde")
+        textos = [c.value for c in ast.walk(helper)
+                  if isinstance(c, ast.Constant) and isinstance(c.value, str)]
+        junto = " ".join(textos)
+        assert "Responde:" in junto
+        assert "Eixo 1" in junto
+
+    def test_a_jornada_cita_a_p4_9(self, arvore):
+        jornada = self._funcao(arvore, "_jornada_cnes")
+        textos = " ".join(c.value for c in ast.walk(jornada)
+                          if isinstance(c, ast.Constant)
+                          and isinstance(c.value, str))
+        assert "P4.9" in textos
+
+
+class TestCartoesDoBlocoPJ:
+    """Ajustes de 14/12 nos cartões do bloco de pessoa jurídica."""
+
+    def _funcao(self, arvore, nome: str):
+        for no in ast.walk(arvore):
+            if isinstance(no, ast.FunctionDef) and no.name == nome:
+                return no
+        return None
+
+    def _textos(self, no) -> str:
+        return " ".join(c.value for c in ast.walk(no)
+                        if isinstance(c, ast.Constant)
+                        and isinstance(c.value, str))
+
+    def test_cooperados_e_cartao_proprio(self, arvore):
+        """Era 'Com cooperado' somando PJ + cooperados no mesmo número."""
+        textos = self._textos(self._funcao(arvore, "_pejotizacao"))
+        assert "Cooperados" in textos
+        assert "Com cooperado" not in textos
+
+    def test_nenhum_cartao_soma_pj_com_cooperado(self, arvore):
+        """Se alguém somar de novo, o rótulo tem de dizer 'PJ + cooperados'."""
+        bloco = self._funcao(arvore, "_pejotizacao")
+        fonte = ast.dump(bloco)
+        if "pj + coop" in fonte.replace("'", "").replace('"', ""):
+            assert "PJ + cooperados" in self._textos(bloco)
+
+    def test_sem_delta_nos_cartoes(self, arvore):
+        """st.metric com 3 posicionais põe seta verde; % não é variação."""
+        bloco = self._funcao(arvore, "_pejotizacao")
+        for no in ast.walk(bloco):
+            if (isinstance(no, ast.Call)
+                    and isinstance(no.func, ast.Attribute)
+                    and no.func.attr == "metric"):
+                assert len(no.args) <= 2, "st.metric com delta"
+                assert not any(kw.arg == "delta" for kw in no.keywords)
+
+    def test_a_porcentagem_vai_em_legenda(self, arvore):
+        textos = self._textos(self._funcao(arvore, "_pejotizacao"))
+        assert "dos vínculos" in textos
+
+    def test_rotulo_do_emprego(self, arvore):
+        textos = self._textos(self._funcao(arvore, "_pejotizacao"))
+        assert "Dos vínculos são de emprego" in textos
+        assert "Têm vínculo de emprego" not in textos
+
+    def test_a_razao_tem_uma_casa_decimal(self):
+        """12,5 vezes, não 13×: arredondar para inteiro perdia a proporção.
+
+        Lê o código-fonte do bloco, não o AST: o `:.1f` é format spec de uma
+        f-string e não aparece como constante de texto.
+        """
+        fonte = APP.read_text(encoding="utf-8")
+        bloco = fonte[fonte.index("def _pejotizacao"):
+                      fonte.index("def _pj_por_uf")]
+        assert "terceira / pj:.1f} vezes" in bloco
+        assert "×" not in bloco
