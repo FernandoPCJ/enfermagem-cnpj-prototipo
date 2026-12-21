@@ -27,6 +27,40 @@ import pytest
 RAIZ = Path(__file__).resolve().parents[1]
 APP = RAIZ / "app.py"
 
+
+def rotulos_de_cartao(funcao: str) -> list[str]:
+    """Rótulos literais dos st.metric de uma função do app.py.
+
+    Lidos do arquivo, não escritos à mão: em 14/12 e 21/12 os cartões da aba
+    CNES foram renomeados e removidos, e os testes ficaram com os nomes
+    antigos — "Profissionais com vínculo" virou "Profissionais declarados por
+    estabelecimentos de saúde" e o teste só quebrou na venv, dias depois.
+    Lendo daqui, renomear um cartão não quebra teste nenhum; deixar de
+    desenhá-lo, sim, que é o que o teste existe para pegar.
+
+    Pega o rótulo onde ele estiver: primeiro argumento de st.metric, ou
+    primeiro literal de uma chamada a um helper local (o bloco PJ usa
+    `cartao(coluna, "rótulo", valor)`).
+    """
+    arvore = ast.parse(APP.read_text(encoding="utf-8"))
+    alvo = next((no for no in ast.walk(arvore)
+                 if isinstance(no, ast.FunctionDef) and no.name == funcao), None)
+    assert alvo is not None, f"{funcao} não existe em app.py"
+
+    rotulos = []
+    for chamada in ast.walk(alvo):
+        if not isinstance(chamada, ast.Call):
+            continue
+        nome = (chamada.func.attr if isinstance(chamada.func, ast.Attribute)
+                else getattr(chamada.func, "id", None))
+        if nome not in ("metric", "cartao"):
+            continue
+        literais = [a.value for a in chamada.args
+                    if isinstance(a, ast.Constant) and isinstance(a.value, str)]
+        if literais:
+            rotulos.append(literais[0])
+    return rotulos
+
 # Elementos do Streamlit que têm id próprio e, portanto, podem colidir.
 # st.metric, st.caption, st.markdown e afins não entram: não são keyed.
 ELEMENTOS_COM_ID = {
@@ -70,7 +104,11 @@ def chamadas(arvore: ast.Module) -> list[tuple[str, ast.Call]]:
     return encontradas
 
 
-HELPERS_DE_GRAFICO = {"grafico_barras", "mostra_grafico"}
+# Todo helper que recebe `key` e repassa para mostra_grafico. Sem estar nesta
+# lista, duas chamadas do mesmo helper com a mesma key passariam batido aqui e
+# só quebrariam em tela: a key literal fica no call site, não no helper.
+HELPERS_DE_GRAFICO = {"grafico_barras", "mostra_grafico", "_rosca",
+                      "_barras_100", "_barras_agrupadas"}
 
 
 def _chamada_de_helper(no: ast.Call) -> str | None:
@@ -134,7 +172,7 @@ class TestKeysEstaticas:
         """Se uma aba parar de aparecer aqui, o detector cegou."""
         chaves = {chave for _, chave, _ in keys_literais}
         for prefixo in ("visao_", "territorio_", "perfil_", "evolucao_",
-                        "dicionario_", "sidebar_", "cruzamento_"):
+                        "dicionario_", "sidebar_", "cruzamento_", "rais_"):
             assert any(c.startswith(prefixo) for c in chaves), prefixo
 
     def test_o_app_tem_elementos_com_id(self, chamadas):
@@ -185,11 +223,11 @@ class TestKeysEstaticas:
         assert 'chave = f"filtro_{coluna}"' in texto
 
     def test_graficos_passam_key_nomeada(self, arvore):
-        """Toda chamada a grafico_barras/mostra_grafico informa key=..."""
+        """Todo helper de gráfico informa key=... no call site."""
         faltando = []
         for no in ast.walk(arvore):
             if (isinstance(no, ast.Call) and isinstance(no.func, ast.Name)
-                    and no.func.id in {"grafico_barras", "mostra_grafico"}):
+                    and no.func.id in HELPERS_DE_GRAFICO):
                 if not any(kw.arg == "key" for kw in no.keywords):
                     faltando.append(f"{no.func.id} na linha {no.lineno}")
         assert not faltando, "; ".join(faltando)
@@ -197,11 +235,11 @@ class TestKeysEstaticas:
     def test_key_de_grafico_tem_prefixo_da_aba(self, arvore):
         prefixos = ("visao_", "territorio_", "perfil_", "evolucao_",
                     "dicionario_", "sidebar_", "filtro_", "cruzamento_",
-                    "cnes_")
+                    "cnes_", "rais_")
         fora_do_padrao = []
         for no in ast.walk(arvore):
             if (isinstance(no, ast.Call) and isinstance(no.func, ast.Name)
-                    and no.func.id in {"grafico_barras", "mostra_grafico"}):
+                    and no.func.id in HELPERS_DE_GRAFICO):
                 for kw in no.keywords:
                     if kw.arg == "key" and isinstance(kw.value, ast.Constant):
                         if not str(kw.value.value).startswith(prefixos):
@@ -308,6 +346,52 @@ class TestAppExecuta:
         # o conteúdo de todas as abas é executado na mesma passada, então o que
         # importa é não ter estourado acima; o número de abas é um extra.
         assert len(titulos) in (0, 5)
+
+    def test_roda_sem_a_pasta_da_rais(self, projeto_com_parquet: Path):
+        """A aba da RAIS some quando publicado/rais não existe.
+
+        O requisito é "a aba não quebra se a pasta não existir": aqui ela nem
+        aparece, que é o comportamento certo — não um erro em tela.
+        """
+        AppTest = pytest.importorskip(
+            "streamlit.testing.v1", reason="streamlit não instalado"
+        ).AppTest
+
+        assert not (projeto_com_parquet / "publicado" / "rais").exists()
+        at = AppTest.from_file(str(APP), default_timeout=60).run()
+        assert not at.exception, [str(e) for e in at.exception]
+
+    def test_roda_com_a_rais_publicada(self, projeto_com_parquet: Path):
+        """Com publicado/rais no lugar, a aba desenha sem estourar."""
+        AppTest = pytest.importorskip(
+            "streamlit.testing.v1", reason="streamlit não instalado"
+        ).AppTest
+
+        origem_rais = RAIZ / "publicado" / "rais"
+        if not origem_rais.is_dir():
+            pytest.skip("publicado/rais não está no repositório")
+        shutil.copytree(origem_rais, projeto_com_parquet / "publicado" / "rais")
+
+        at = AppTest.from_file(str(APP), default_timeout=120).run()
+        assert not at.exception, [str(e) for e in at.exception]
+        rotulos = {m.label for m in at.metric}
+        esperados = rotulos_de_cartao("_cartoes_rais")
+        assert len(esperados) == 4, esperados
+        faltando = [r for r in esperados if r not in rotulos]
+        assert not faltando, f"cartão não desenhado: {faltando}"
+
+    def test_a_pasta_da_rais_nao_tem_coluna_identificadora(self):
+        """Os CSVs publicados são agregados: nada de CPF, PIS, CNPJ ou nome."""
+        pasta = RAIZ / "publicado" / "rais"
+        if not pasta.is_dir():
+            pytest.skip("publicado/rais não está no repositório")
+        proibidas = ("cpf", "pis", "nome", "cnpj", "cei", "nit", "ctps",
+                     "identificacao", "radic")
+        for arquivo in sorted(pasta.rglob("*.csv")):
+            cabecalho = arquivo.read_text(
+                encoding="utf-8-sig").splitlines()[0].lower()
+            for termo in proibidas:
+                assert termo not in cabecalho, f"{arquivo.name}: {termo}"
 
     def test_roda_sem_a_pasta_dados(self, projeto_com_parquet: Path):
         """O cenário do Streamlit Cloud: o parquet completo não existe."""
@@ -553,13 +637,24 @@ class TestAbaVinculosCnes:
                       "_jornada_cnes", "_ranking_municipios_cnes"):
             assert secao in chamadas, secao
 
-    def test_cinco_cartoes(self, arvore):
+    def test_quatro_cartoes(self, arvore):
+        """Eram cinco; o "% dos inscritos no COFEN" saiu em 21/12/2026.
+
+        O número importa porque st.columns tem de acompanhar: com cinco
+        colunas e quatro cartões sobra um buraco na tela.
+        """
         cartoes = self._funcao(arvore, "_cartoes_cnes")
         metricas = [no for no in ast.walk(cartoes)
                     if isinstance(no, ast.Call)
                     and isinstance(no.func, ast.Attribute)
                     and no.func.attr == "metric"]
-        assert len(metricas) == 5
+        assert len(metricas) == 4
+        colunas = [no for no in ast.walk(cartoes)
+                   if isinstance(no, ast.Call)
+                   and isinstance(no.func, ast.Attribute)
+                   and no.func.attr == "columns"]
+        assert [a.value for c in colunas for a in c.args
+                if isinstance(a, ast.Constant)] == [4]
 
     def test_o_ranking_tem_slider_de_minimo(self, arvore):
         ranking = self._funcao(arvore, "_ranking_municipios_cnes")
@@ -740,10 +835,40 @@ class TestAbaCnesExecuta:
         assert any("CNES" in r and "COFEN" not in r for r in rotulos), rotulos
 
     def test_os_cartoes_aparecem(self, projeto_com_cnes: Path):
+        """Todo cartão declarado em `_cartoes_cnes` chega à tela.
+
+        Os rótulos vêm do app.py, então renomear um cartão não quebra este
+        teste; deixar de desenhá-lo, sim.
+        """
         AppTest = self._sobe()
         at = AppTest.from_file(str(APP), default_timeout=90).run()
         etiquetas = [m.label for m in at.metric]
-        assert "Profissionais com vínculo" in etiquetas
+        esperados = rotulos_de_cartao("_cartoes_cnes")
+        assert len(esperados) == 4, esperados
+        faltando = [r for r in esperados if r not in etiquetas]
+        assert not faltando, f"cartão não desenhado: {faltando}"
+
+    def test_o_cartao_do_cofen_nao_aparece(self, projeto_com_cnes: Path):
+        """Removido em 21/12: comparava universos e geografias diferentes.
+
+        O cálculo continua em `_inscritos_no_cofen`; o cartão, não.
+        """
+        AppTest = self._sobe()
+        at = AppTest.from_file(str(APP), default_timeout=90).run()
+        etiquetas = [m.label for m in at.metric]
+        assert "% dos inscritos no COFEN" not in etiquetas, sorted(etiquetas)
+        assert "% dos inscritos no COFEN" not in rotulos_de_cartao(
+            "_cartoes_cnes")
+
+    def test_os_cartoes_do_bloco_pj_aparecem(self, projeto_com_cnes: Path):
+        """O bloco de pejotização monta os cartões por um helper local."""
+        AppTest = self._sobe()
+        at = AppTest.from_file(str(APP), default_timeout=90).run()
+        etiquetas = [m.label for m in at.metric]
+        esperados = rotulos_de_cartao("_pejotizacao")
+        assert esperados, "nenhum rótulo literal em _pejotizacao"
+        faltando = [r for r in esperados if r not in etiquetas]
+        assert not faltando, f"cartão não desenhado: {faltando}"
 
     def test_o_bloco_scp_saiu_da_tela(self, projeto_com_cnes: Path):
         """Retirado em 14/12: respondia a pergunta errada. Ver notas_metodo."""
@@ -917,14 +1042,18 @@ class TestAbaCnesIndependente:
         assert aba is not None
         assert [a.arg for a in aba.args.args] == ["competencia_cnes"]
 
-    def test_a_aba_busca_a_coleta_sozinha(self, arvore):
-        """Sem isto, abrir a aba direto no site não mostrava a comparação."""
+    def test_a_aba_nao_le_mais_o_cofen(self, arvore):
+        """Com o cartão fora da tela, a aba não toca no COFEN.
+
+        Antes ela resolvia a coleta sozinha (para não depender da outra aba);
+        agora não precisa de coleta nenhuma, que é a independência máxima.
+        """
         aba = self._funcao(arvore, "aba_vinculos_cnes")
-        chamadas = [no for no in ast.walk(aba)
-                    if isinstance(no, ast.Call)
-                    and isinstance(no.func, ast.Attribute)
-                    and no.func.attr == "coleta_mais_recente_com_ufs"]
-        assert chamadas, "a aba não resolve a coleta do COFEN sozinha"
+        for no in ast.walk(aba):
+            if isinstance(no, ast.Call) and isinstance(no.func, ast.Attribute):
+                alvo = no.func.value
+                assert not (isinstance(alvo, ast.Name) and alvo.id == "cofen"), (
+                    f"a aba voltou a chamar cofen.{no.func.attr}")
 
     def test_a_aba_nao_exige_a_publicacao_completa_do_cofen(self, arvore):
         """Ela só lê o total por UF; exigir municípios a deixaria sem dado."""
@@ -1100,15 +1229,22 @@ class TestIndependenciaDaAbaDeVinculos:
             "a fixture não publicou COFEN; o teste de independência não "
             "testaria nada")
 
-    def test_com_cofen_completo_a_comparacao_aparece(self, projeto_com_cnes):
+    def test_com_cofen_completo_o_cartao_nao_aparece(self, projeto_com_cnes):
+        """O cartão saiu da tela em 21/12/2026, mesmo com o COFEN publicado.
+
+        Antes este teste exigia o cartão; agora exige o contrário. O que ele
+        guarda é o mesmo: que a aba não volte a depender do COFEN.
+        """
         at = self._apptest().from_file(str(APP), default_timeout=90).run()
         assert not at.exception, [str(e) for e in at.exception]
-        legendas = " ".join(c.value for c in at.caption)
-        assert "coleta do COFEN de 2026-12-08" in legendas
         cartoes = {m.label: m.value for m in at.metric}
-        assert cartoes.get("% dos inscritos no COFEN") not in (None, "—")
+        assert "% dos inscritos no COFEN" not in cartoes, sorted(cartoes)
+        legendas = " ".join(c.value for c in at.caption)
+        assert "Comparação com a coleta do COFEN" not in legendas
+        assert "Profissionais declarados por estabelecimentos de saúde" in (
+            cartoes)
 
-    def test_sem_a_aba_cofen_a_comparacao_continua(self, projeto_sem_aba_cofen):
+    def test_sem_a_aba_cofen_a_de_vinculos_continua(self, projeto_sem_aba_cofen):
         """O teste que importa: a outra aba nem existe nesta execução."""
         import cofen
         assert cofen.datas_disponiveis() == [], (
@@ -1121,10 +1257,10 @@ class TestIndependenciaDaAbaDeVinculos:
         assert not any("COFEN" in r for r in rotulos), rotulos
         assert any("CNES" in r for r in rotulos), rotulos
 
-        legendas = " ".join(c.value for c in at.caption)
-        assert "coleta do COFEN de 2026-12-08" in legendas
         cartoes = {m.label: m.value for m in at.metric}
-        assert cartoes.get("% dos inscritos no COFEN") not in (None, "—")
+        assert "Profissionais declarados por estabelecimentos de saúde" in (
+            cartoes)
+        assert "% dos inscritos no COFEN" not in cartoes
 
     def test_sem_cofen_nenhum_a_aba_nao_quebra(self, projeto_com_parquet: Path):
         import cofen
@@ -1133,7 +1269,7 @@ class TestIndependenciaDaAbaDeVinculos:
         at = self._apptest().from_file(str(APP), default_timeout=90).run()
         assert not at.exception, [str(e) for e in at.exception]
         cartoes = {m.label: m.value for m in at.metric}
-        assert cartoes.get("% dos inscritos no COFEN") == "—"
+        assert "% dos inscritos no COFEN" not in cartoes
 
 
 class TestBlocoDePejotizacao:
@@ -1232,12 +1368,32 @@ class TestCartoesRevisados:
         assert "Profissionais declarados por estabelecimentos de saúde" in textos
         assert "Profissionais com vínculo\"" not in textos
 
-    def test_o_denominador_do_cofen_e_o_total_nacional(self, arvore):
-        """56,24% vinha da soma das UFs, que exclui os sem UF. O certo é 54,71%."""
-        aba = self._funcao(arvore, "aba_vinculos_cnes")
-        fonte = ast.dump(aba)
-        assert "_inscritos_no_cofen" in fonte
-        assert "total_profissionais" not in fonte
+    def test_o_cartao_do_cofen_saiu_da_tela(self, arvore):
+        """21/12/2026: o cartão saiu; o cálculo ficou.
+
+        Geografias e universos diferentes — o CNES conta quem está declarado
+        em estabelecimento, o COFEN conta quem tem registro.
+        """
+        aba = ast.dump(self._funcao(arvore, "aba_vinculos_cnes"))
+        assert "_inscritos_no_cofen" not in aba
+        # só os rótulos dos cartões: a docstring explica por que ele saiu e
+        # cita o nome dele de propósito
+        rotulos = [a.value for no in ast.walk(self._funcao(arvore, "_cartoes_cnes"))
+                   if isinstance(no, ast.Call)
+                   and isinstance(no.func, ast.Attribute)
+                   and no.func.attr == "metric"
+                   for a in no.args if isinstance(a, ast.Constant)]
+        assert "% dos inscritos no COFEN" not in rotulos, rotulos
+
+    def test_o_calculo_do_denominador_nao_foi_apagado(self, arvore):
+        """56,24% vinha da soma das UFs, que exclui os sem UF; 54,71% é o certo.
+
+        A função fica para quem for retomar a comparação com outro
+        denominador — não pode voltar somando as UFs.
+        """
+        funcao = self._funcao(arvore, "_inscritos_no_cofen")
+        assert funcao is not None, "o cálculo foi apagado junto com o cartão"
+        assert "total_profissionais" in ast.dump(funcao)
 
     def test_o_total_nacional_vem_do_nacional_json(self, arvore):
         funcao = self._funcao(arvore, "_inscritos_no_cofen")
@@ -1253,7 +1409,8 @@ class TestCartoesRevisados:
         assert "_cobertura_cofen" not in ast.dump(aba)
 
     def test_a_ressalva_do_cofen_esta_na_tela(self, arvore):
-        """O cartão fica, mas tem de dizer quem não aparece no CNES."""
+        """O cartão saiu, mas a ressalva de cobertura fica: ela vale para
+        todos os números da aba, não só para aquele cartão."""
         cartoes = self._textos(self._funcao(arvore, "_cartoes_cnes"))
         ressalvas = self._textos(self._funcao(arvore, "_ressalvas_cnes"))
         assert "Nem todo inscrito trabalha em estabelecimento de saúde" in (
@@ -1410,3 +1567,285 @@ class TestCartoesDoBlocoPJ:
                       fonte.index("def _pj_por_uf")]
         assert "terceira / pj:.1f} vezes" in bloco
         assert "×" not in bloco
+
+
+class TestAjustesDaAbaRais:
+    """21/12/2026: formato de dinheiro e roscas na aba da RAIS."""
+
+    def _funcao(self, arvore, nome: str):
+        for no in ast.walk(arvore):
+            if isinstance(no, ast.FunctionDef) and no.name == nome:
+                return no
+        return None
+
+    def _chamadas_de(self, no, nome: str) -> list[ast.Call]:
+        return [c for c in ast.walk(no)
+                if isinstance(c, ast.Call) and isinstance(c.func, ast.Name)
+                and c.func.id == nome]
+
+    def _kwarg(self, chamada: ast.Call, nome: str):
+        for kw in chamada.keywords:
+            if kw.arg == nome:
+                return kw.value
+        return None
+
+    # ---------------- item 2: dinheiro ----------------
+
+    GRAFICOS_DE_DINHEIRO = ("_remuneracao_rais", "_raca_renda_rais")
+
+    @pytest.mark.parametrize("nome", GRAFICOS_DE_DINHEIRO)
+    def test_os_graficos_de_reais_formatam_o_eixo(self, arvore, nome):
+        funcao = self._funcao(arvore, nome)
+        assert funcao is not None, nome
+        assert self._chamadas_de(funcao, "formata_eixo_de_reais"), nome
+
+    def test_o_eixo_de_reais_usa_ponto_no_milhar(self, arvore):
+        """tickformat ",.0f" + separators ",." dá "R$ 5.946"."""
+        texto = APP.read_text(encoding="utf-8")
+        assert 'EIXO_REAIS = dict(tickprefix="R$ ", tickformat=",.0f")' in texto
+        assert 'SEPARADORES_PT_BR = ",."' in texto
+
+    def test_os_tres_graficos_rotulam_a_barra_em_reais(self, arvore):
+        """Mediana por categoria, por UF e por raça/cor — os três."""
+        fonte = "".join(
+            ast.dump(self._funcao(arvore, n)) for n in self.GRAFICOS_DE_DINHEIRO)
+        assert fonte.count("texttemplate") == 3, fonte.count("texttemplate")
+        assert "R$ %{y:,.0f}" in fonte
+        assert "R$ %{x:,.0f}" in fonte
+
+    def test_o_rotulo_usa_texttemplate_e_nao_lista(self, arvore):
+        """px.bar com color= cria um trace por categoria.
+
+        Uma lista em `text=` casaria errado com as fatias; texttemplate é
+        avaliado por ponto, dentro do trace.
+        """
+        for nome in self.GRAFICOS_DE_DINHEIRO:
+            for chamada in self._chamadas_de(
+                    self._funcao(arvore, nome), "update_traces"):
+                assert self._kwarg(chamada, "text") is None, nome
+
+    def test_a_mediana_por_categoria_nao_tem_legenda_lateral(self, arvore):
+        """As categorias já estão no eixo X."""
+        funcao = self._funcao(arvore, "_remuneracao_rais")
+        achou = False
+        for chamada in ast.walk(funcao):
+            if (isinstance(chamada, ast.Call)
+                    and isinstance(chamada.func, ast.Attribute)
+                    and chamada.func.attr == "update_layout"):
+                alvo = self._kwarg(chamada, "showlegend")
+                if isinstance(alvo, ast.Constant) and alvo.value is False:
+                    achou = True
+        assert achou, "a legenda lateral continua ligada"
+
+    # ---------------- itens 3 e 4: roscas ----------------
+
+    def test_o_sexo_virou_tres_roscas(self, arvore):
+        funcao = self._funcao(arvore, "_sexo_rais")
+        assert self._chamadas_de(funcao, "_rosca"), "nenhuma rosca no sexo"
+        assert not self._chamadas_de(funcao, "_barras_100"), (
+            "a barra empilhada do sexo tinha de sair")
+
+    def _dicionario_do_modulo(self, arvore, nome: str) -> dict[str, str]:
+        """Lê um dicionário literal do topo do app.py pela AST.
+
+        Importar o app aqui exigiria plotly; o resto da suíte também lê o
+        arquivo como texto.
+        """
+        for no in arvore.body:
+            if not isinstance(no, ast.Assign):
+                continue
+            alvos = [a.id for a in no.targets if isinstance(a, ast.Name)]
+            if nome in alvos and isinstance(no.value, ast.Dict):
+                return {c.value: v.value for c, v in
+                        zip(no.value.keys, no.value.values)
+                        if isinstance(c, ast.Constant)
+                        and isinstance(v, ast.Constant)}
+        return {}
+
+    def _lista_do_modulo(self, arvore, nome: str) -> list[str]:
+        for no in arvore.body:
+            if not isinstance(no, ast.Assign):
+                continue
+            alvos = [a.id for a in no.targets if isinstance(a, ast.Name)]
+            if nome in alvos and isinstance(no.value, (ast.List, ast.Tuple)):
+                return [e.value for e in no.value.elts
+                        if isinstance(e, ast.Constant)]
+        return []
+
+    def test_as_roscas_de_sexo_tem_uma_key_por_categoria(self, arvore):
+        """Três roscas na mesma passada: key igual colidiria em tela.
+
+        As keys saem de um laço, então o detector de keys literais não as vê;
+        quem garante a unicidade é o dicionário, conferido aqui.
+        """
+        chaves_por_categoria = self._dicionario_do_modulo(
+            arvore, "CHAVES_ROSCA_SEXO")
+        assert chaves_por_categoria, "CHAVES_ROSCA_SEXO não encontrado"
+        categorias = self._lista_do_modulo(arvore, "ORDEM_CATEGORIAS")
+        assert set(chaves_por_categoria) == set(categorias), (
+            "categoria sem key de rosca")
+        chaves = list(chaves_por_categoria.values())
+        assert len(set(chaves)) == len(chaves), f"key repetida: {chaves}"
+        assert all(c.startswith("rais_") for c in chaves), chaves
+
+    def test_as_keys_das_roscas_nao_colidem_com_as_outras(self, arvore,
+                                                          keys_literais):
+        """Contra o dicionário repetir uma key que já existe no app."""
+        literais = {chave for _, chave, _ in keys_literais}
+        for chave in self._dicionario_do_modulo(
+                arvore, "CHAVES_ROSCA_SEXO").values():
+            assert chave not in literais, chave
+
+    def test_as_cores_de_sexo_sao_as_mesmas_nas_tres(self, arvore):
+        """Uma cor fixa por sexo, não a paleta rotativa."""
+        texto = APP.read_text(encoding="utf-8")
+        assert 'CORES_SEXO = {"Feminino": "#7B3294", "Masculino": "#1B5E9C"}' in (
+            texto)
+        funcao = self._funcao(arvore, "_sexo_rais")
+        for chamada in self._chamadas_de(funcao, "_rosca"):
+            cores = self._kwarg(chamada, "cores")
+            assert isinstance(cores, ast.Name) and cores.id == "CORES_SEXO"
+
+    def test_o_tipo_de_vinculo_tem_seletor_e_rosca(self, arvore):
+        funcao = self._funcao(arvore, "_tipo_vinculo_rais")
+        seletores = [c for c in ast.walk(funcao)
+                     if isinstance(c, ast.Call)
+                     and isinstance(c.func, ast.Attribute)
+                     and c.func.attr == "selectbox"]
+        assert seletores, "falta o seletor de categoria"
+        assert self._chamadas_de(funcao, "_rosca"), "falta a rosca"
+
+    def test_o_tipo_de_vinculo_mantem_a_barra_empilhada(self, arvore):
+        """A rosca mostra uma categoria; a barra compara as três."""
+        funcao = self._funcao(arvore, "_tipo_vinculo_rais")
+        assert self._chamadas_de(funcao, "_barras_100"), (
+            "a barra 100% empilhada tinha de ficar")
+
+    def test_a_rosca_mostra_o_percentual_na_fatia(self, arvore):
+        funcao = self._funcao(arvore, "_rosca")
+        assert funcao is not None
+        fonte = ast.dump(funcao)
+        assert "percent" in fonte
+        assert "hole" in fonte
+
+    def test_a_rosca_nao_reordena_as_fatias(self, arvore):
+        """sort=False mantém a ordem pedida; o plotly reordena por tamanho."""
+        funcao = self._funcao(arvore, "_rosca")
+        for chamada in ast.walk(funcao):
+            if (isinstance(chamada, ast.Call)
+                    and isinstance(chamada.func, ast.Attribute)
+                    and chamada.func.attr == "update_traces"):
+                alvo = self._kwarg(chamada, "sort")
+                if isinstance(alvo, ast.Constant):
+                    assert alvo.value is False
+                    return
+        pytest.fail("a rosca não fixa sort=False")
+
+    def test_o_detector_de_keys_enxerga_as_roscas(self, keys_literais):
+        """Se _rosca sair de HELPERS_DE_GRAFICO, duplicata passa batido."""
+        origens = {origem for origem, _, _ in keys_literais}
+        assert "_rosca" in origens, origens
+
+
+class TestRotulosDosTestesNaoEnvelhecem:
+    """Todo rótulo que os testes exigem na tela existe mesmo no app.py.
+
+    Este teste roda SEM streamlit, então pega o problema aqui.
+
+    O caso que o motivou: o cartão da aba CNES foi renomeado de "Profissionais
+    com vínculo" para "Profissionais declarados por estabelecimentos de saúde"
+    em 14/12, e o teste de AppTest ficou com o nome antigo. Como AppTest só
+    roda na venv do Windows, a falha só apareceu em 21/12. Um rótulo que os
+    testes exigem e o app não tem é sempre um dos dois: teste desatualizado ou
+    cartão que sumiu. Os dois merecem falhar na hora.
+    """
+
+    # Rótulos que os testes afirmam NÃO estar na tela: têm de estar ausentes
+    # do app.py (ou só em comentário/docstring explicando a remoção).
+    REMOVIDOS = (
+        "SCP ativas de enfermagem na Receita",
+        "Profissionais com vínculo × inscritos no COFEN",
+    )
+
+    def _literais_exigidos(self) -> set[str]:
+        """Strings comparadas contra at.metric/slider/radio nos testes."""
+        fonte = Path(__file__).read_text(encoding="utf-8")
+        arvore = ast.parse(fonte)
+        exigidos = set()
+        for no in ast.walk(arvore):
+            # assert "<texto>" in etiquetas / rotulos / cartoes
+            if isinstance(no, ast.Compare) and len(no.ops) == 1:
+                if not isinstance(no.ops[0], ast.In):
+                    continue
+                esquerda = no.left
+                direita = no.comparators[0]
+                nome_direita = getattr(direita, "id", "")
+                if nome_direita not in ("etiquetas", "rotulos", "cartoes"):
+                    continue
+                if isinstance(esquerda, ast.Constant) and isinstance(
+                        esquerda.value, str):
+                    exigidos.add(esquerda.value)
+            # [x for x in at.slider if x.label == "<texto>"]
+            if (isinstance(no, ast.Compare) and len(no.ops) == 1
+                    and isinstance(no.ops[0], ast.Eq)
+                    and isinstance(no.left, ast.Attribute)
+                    and no.left.attr == "label"
+                    and isinstance(no.comparators[0], ast.Constant)
+                    and isinstance(no.comparators[0].value, str)):
+                exigidos.add(no.comparators[0].value)
+        return exigidos
+
+    def test_achei_rotulos_para_conferir(self):
+        """Se o extrator parar de achar nada, o teste vira decoração."""
+        exigidos = self._literais_exigidos()
+        assert len(exigidos) >= 5, sorted(exigidos)
+
+    def _textos_do_codigo(self) -> set[str]:
+        """Strings literais do app.py, sem docstring e sem comentário.
+
+        Busca em texto cru daria falso positivo: os rótulos removidos seguem
+        citados em comentários que explicam por que saíram. O que importa é se
+        o rótulo ainda é usado em código.
+        """
+        arvore = ast.parse(APP.read_text(encoding="utf-8"))
+        docstrings = set()
+        for no in ast.walk(arvore):
+            if isinstance(no, (ast.Module, ast.ClassDef, ast.FunctionDef,
+                               ast.AsyncFunctionDef)):
+                corpo = getattr(no, "body", [])
+                if (corpo and isinstance(corpo[0], ast.Expr)
+                        and isinstance(corpo[0].value, ast.Constant)
+                        and isinstance(corpo[0].value.value, str)):
+                    docstrings.add(id(corpo[0].value))
+        return {no.value for no in ast.walk(arvore)
+                if isinstance(no, ast.Constant)
+                and isinstance(no.value, str)
+                and id(no) not in docstrings}
+
+    def test_todo_rotulo_exigido_existe_no_app(self):
+        textos = self._textos_do_codigo()
+        faltando = sorted(r for r in self._literais_exigidos()
+                          if r not in textos and r not in self.REMOVIDOS)
+        assert not faltando, (
+            "rótulo exigido pelos testes que não existe no app.py — "
+            f"teste desatualizado ou elemento removido: {faltando}")
+
+    @pytest.mark.parametrize("rotulo", REMOVIDOS)
+    def test_o_que_foi_removido_continua_removido(self, rotulo):
+        """Contra o rótulo voltar sem querer num copiar-colar.
+
+        Comentário citando o rótulo é permitido — é assim que a remoção fica
+        explicada. O que não pode é voltar a ser usado em código.
+        """
+        assert rotulo not in self._textos_do_codigo(), (
+            f"{rotulo} voltou a ser usado em código no app.py")
+
+    def test_os_cartoes_do_cnes_sao_quatro(self):
+        """Eram cinco até 21/12; st.columns tem de acompanhar."""
+        assert len(rotulos_de_cartao("_cartoes_cnes")) == 4
+
+    def test_nenhum_cartao_tem_rotulo_repetido(self):
+        """Dois cartões com o mesmo rótulo fazem o teste de tela mentir."""
+        for funcao in ("_cartoes_cnes", "_cartoes_rais", "_pejotizacao"):
+            rotulos = rotulos_de_cartao(funcao)
+            assert len(set(rotulos)) == len(rotulos), (funcao, rotulos)

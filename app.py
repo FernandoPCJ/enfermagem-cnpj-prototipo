@@ -28,6 +28,7 @@ import streamlit as st
 import cnes
 import cnes_agregados
 import cnes_publicacao
+import rais_agregados
 import cnpj_agregados as agregados
 import cofen
 import cruzamento
@@ -50,7 +51,9 @@ from cnpj_layout import (
 
 # O app lê SÓ de publicado/: o parquet completo, com razão social, CNPJ,
 # endereço e contatos, nunca sai da máquina de quem prepara os dados.
-PASTA_GEO = Path("dados/geo")
+# A malha fica em publicado/, não em dados/: dados/ está no .gitignore e o
+# mapa precisa ir junto para o Streamlit Cloud. Trocado em 21/12/2026.
+PASTA_GEO = Path("publicado") / "geo"
 ARQUIVO_GEOJSON = PASTA_GEO / "br_uf.geojson"
 
 # Paleta sóbria, legível em claro e escuro
@@ -872,30 +875,33 @@ def _responde(pergunta: str, assunto: str) -> None:
     st.caption(f"Responde: Eixo 1 · {pergunta} — {assunto}")
 
 
-def _cartoes_cnes(dados: dict, inscritos_cofen: int | None) -> None:
+def _cartoes_cnes(dados: dict) -> None:
+    """Os quatro cartões do topo.
+
+    O cartão "% dos inscritos no COFEN" (54,7%) saiu da tela em 21/12/2026:
+    comparava o CNES, que conta quem está declarado em estabelecimento, com
+    o cadastro do COFEN, que conta quem tem registro — o número respondia
+    mais sobre a cobertura do CNES que sobre enfermagem. O cálculo continua
+    em `_inscritos_no_cofen`; só não é exibido.
+    """
     nacional = dados["nacional"]
     recortes = dados["ufs_recortes"]
     profissionais = int(nacional.get("profissionais_deduplicados", 0))
     formas = _formas_do_brasil(dados)
     total = int(formas.sum()) if not formas.empty else 0
 
-    colunas = st.columns(5)
+    colunas = st.columns(4)
     with colunas[0]:
         st.metric("Profissionais declarados por estabelecimentos de saúde",
                   numero(profissionais))
     with colunas[1]:
-        st.metric("% dos inscritos no COFEN",
-                  percentual(profissionais, inscritos_cofen)
-                  if inscritos_cofen else "—")
-        st.caption("Nem todo inscrito trabalha em estabelecimento de saúde.")
-    with colunas[2]:
         st.metric("% via empresa terceira",
                   percentual(int(formas.get(
                       cnes.FORMA_EMPREGATICIO_TERCEIRA, 0)), total))
-    with colunas[3]:
+    with colunas[2]:
         st.metric("% como pessoa jurídica",
                   percentual(int(formas.get(cnes.FORMA_PJ, 0)), total))
-    with colunas[4]:
+    with colunas[3]:
         jornada = _valor_de(recortes, cnes_agregados.RECORTE_JORNADA)
         acima = int(jornada.reindex(
             ["61 a 80h", "acima de 80h"]).fillna(0).sum())
@@ -1251,8 +1257,10 @@ def _ressalva_pj() -> None:
 # saiu da tela em 14/12/2026. A razão por UF mistura duas geografias: o CNES
 # conta a pessoa na UF onde TRABALHA e o COFEN na UF onde ela se INSCREVEU.
 # DF e RR passavam de 100% por isso — o DF chegava a 121%, puxado pelo
-# Entorno de Goiás. O cartão "% dos inscritos no COFEN" continua, porque no
-# total nacional as duas geografias se fecham.
+# Entorno de Goiás. O cartão "% dos inscritos no COFEN" sobreviveu na época,
+# porque no total nacional as duas geografias se fecham — mas saiu da tela em
+# 21/12/2026 também: respondia mais sobre a cobertura do CNES que sobre
+# enfermagem. Os dois cálculos continuam no módulo.
 # Substituto planejado: profissionais por 1.000 habitantes, com população do
 # IBGE. Ver docs/notas_metodo.md.
 
@@ -1285,18 +1293,14 @@ def _ressalvas_cnes() -> None:
 def aba_vinculos_cnes(competencia_cnes: str) -> None:
     """A aba, sem nenhum acoplamento com as outras.
 
-    Não recebe a coleta do COFEN de ninguém. Antes a comparação dependia de
-    uma variável preenchida dentro da aba CNPJ × COFEN: funcionava porque o
-    Streamlit executa todas as abas, mas sumiria se aquela aba mudasse ou
-    deixasse de aparecer. E ela usa `datas_com_ufs`, não `datas_disponiveis`,
-    porque aqui só o total por UF é lido — faltar o arquivo de municípios
-    não é motivo para perder a comparação.
+    Desde 21/12/2026 ela não lê o COFEN: o cartão "% dos inscritos no COFEN"
+    saiu da tela. Antes a comparação dependia de uma variável preenchida
+    dentro da aba CNPJ × COFEN — funcionava porque o Streamlit executa todas
+    as abas, mas sumiria se aquela aba mudasse. Agora não há o que acoplar.
     """
     st.subheader("Vínculos (CNES)")
     dados = carrega_cnes(competencia_cnes)
     dicionario = dados["dicionario"]
-
-    escolhida = cofen.coleta_mais_recente_com_ufs()
 
     st.caption(
         "**CNES/DATASUS**, arquivo de Profissionais (PF), competência "
@@ -1305,10 +1309,7 @@ def aba_vinculos_cnes(competencia_cnes: str) -> None:
         "CBO), não uma pessoa. Os filtros da barra lateral valem para o lado "
         "do CNPJ e **não** afetam esta aba.")
 
-    inscritos = _inscritos_no_cofen(escolhida)
-    if escolhida:
-        st.caption(f"Comparação com a coleta do COFEN de {escolhida}.")
-    _cartoes_cnes(dados, inscritos)
+    _cartoes_cnes(dados)
     _ressalvas_cnes()
     st.divider()
     _pejotizacao(dados)
@@ -1329,6 +1330,477 @@ def aba_vinculos_cnes(competencia_cnes: str) -> None:
 # Principal
 # --------------------------------------------------------------------------
 
+
+
+# --------------------------------------------------------------------------
+# Aba: vínculos formais (RAIS)
+# --------------------------------------------------------------------------
+
+# Cor fixa por categoria, pelo mesmo motivo das formas de inserção: a
+# legenda não pode trocar de cor entre um gráfico e outro da mesma aba.
+CORES_CATEGORIA = {
+    "Enfermeiro": "#1B5E9C",
+    "Técnico de enfermagem": "#7B3294",
+    "Auxiliar de enfermagem": "#B07A1E",
+}
+COR_CATEGORIA_DESCONHECIDA = "#616161"
+
+ORDEM_CATEGORIAS = ["Enfermeiro", "Técnico de enfermagem",
+                    "Auxiliar de enfermagem"]
+
+
+def cor_da_categoria(rotulo: str) -> str:
+    return CORES_CATEGORIA.get(str(rotulo), COR_CATEGORIA_DESCONHECIDA)
+
+
+def mapa_de_cores_de_categoria(rotulos) -> dict[str, str]:
+    return {str(r): cor_da_categoria(r) for r in rotulos}
+
+
+def reais(valor) -> str:
+    """R$ no formato brasileiro."""
+    if valor is None or valor != valor:
+        return "—"
+    inteiro = f"{float(valor):,.2f}"
+    return "R$ " + inteiro.replace(",", "·").replace(".", ",").replace("·", ".")
+
+
+# Formato de dinheiro dos gráficos: "R$ 5.946", sem centavos e com ponto no
+# milhar. O plotly não tem locale pt-BR, então o ponto no milhar vem do
+# `separators` do layout; o rótulo de cima da barra usa texttemplate, que é
+# avaliado por ponto — uma lista de textos casaria errado quando o px.bar
+# cria um trace por categoria.
+EIXO_REAIS = dict(tickprefix="R$ ", tickformat=",.0f")
+SEPARADORES_PT_BR = ",."   # decimal, milhar
+
+
+def formata_eixo_de_reais(fig, eixo: str = "y") -> None:
+    """Prefixo R$ e ponto no milhar no eixo dos valores."""
+    fig.update_layout(separators=SEPARADORES_PT_BR)
+    (fig.update_yaxes if eixo == "y" else fig.update_xaxes)(**EIXO_REAIS)
+
+
+LEGENDA_RAIS = (
+    "RAIS 2025 (Ministério do Trabalho). Conta vínculos de emprego formal "
+    "ativos em 31/12/2025, não pessoas: quem tem dois empregos aparece duas "
+    "vezes."
+)
+
+EXPLICA_MEDIANA = (
+    "A mediana é o valor do meio; é melhor que a média para comparar, porque "
+    "poucos salários altos puxam a média para cima."
+)
+
+
+@st.cache_data(show_spinner=False)
+def carrega_rais(nome: str, ano: str) -> pd.DataFrame:
+    """Uma tabela da publicação da RAIS, já em cache."""
+    return rais_agregados.le(nome, ano)
+
+
+@st.cache_data(show_spinner=False)
+def carrega_rais_controle(ano: str) -> dict:
+    return rais_agregados.controle(ano)
+
+
+def _barras_agrupadas(tabela: pd.DataFrame, x: str, titulo: str,
+                      rotulo_x: str, *, key: str,
+                      ordem_x: tuple[str, ...] | list[str] | None = None,
+                      coluna_valor: str = "pct_da_categoria",
+                      rotulo_y: str = "% da categoria",
+                      texto: str | None = None) -> None:
+    """Barras agrupadas por categoria — o formato padrão desta aba.
+
+    O eixo Y é percentual da categoria, não contagem: as três categorias têm
+    tamanhos muito diferentes (o técnico é o dobro do enfermeiro), então
+    contagem lado a lado só mostraria qual é a maior.
+    """
+    if tabela.empty:
+        st.info("Sem dados para este recorte.")
+        return
+    dados = tabela.rename(columns={coluna_valor: rotulo_y, x: rotulo_x,
+                                   "rotulo": "Categoria"})
+    fig = px.bar(dados, x=rotulo_x, y=rotulo_y, color="Categoria",
+                 barmode="group", title=titulo,
+                 text=texto,
+                 color_discrete_map=mapa_de_cores_de_categoria(
+                     dados["Categoria"].unique()),
+                 category_orders={"Categoria": ORDEM_CATEGORIAS})
+    if ordem_x:
+        presentes = [c for c in ordem_x if c in set(dados[rotulo_x])]
+        fig.update_xaxes(categoryorder="array", categoryarray=presentes)
+    fig.update_yaxes(ticksuffix="%")
+    mostra_grafico(fig, key=key)
+
+
+def _barras_100(tabela: pd.DataFrame, cor: str, titulo: str, *, key: str,
+                coluna_valor: str = "pct_da_categoria",
+                ordem_cor: list[str] | None = None,
+                cores: dict[str, str] | None = None) -> None:
+    """Barra horizontal 100% empilhada, uma barra por categoria.
+
+    Serve para composição: o leitor compara a fatia, não o tamanho. Como já
+    vem em percentual da categoria, as três barras têm o mesmo comprimento.
+    """
+    if tabela.empty:
+        st.info("Sem dados para este recorte.")
+        return
+    dados = tabela.rename(columns={coluna_valor: "% da categoria",
+                                   cor: "Grupo", "rotulo": "Categoria"})
+    fig = px.bar(dados, x="% da categoria", y="Categoria", color="Grupo",
+                 orientation="h", title=titulo,
+                 color_discrete_map=cores,
+                 color_discrete_sequence=None if cores else CORES,
+                 category_orders={
+                     "Categoria": ORDEM_CATEGORIAS[::-1],
+                     **({"Grupo": ordem_cor} if ordem_cor else {})})
+    fig.update_xaxes(ticksuffix="%", range=[0, 100])
+    mostra_grafico(fig, key=key)
+
+
+CORES_SEXO = {"Feminino": "#7B3294", "Masculino": "#1B5E9C"}
+
+# Uma key por rosca de sexo. Fica aqui, e não no call site, porque as três
+# roscas saem de um laço: o detector de keys do teste não lê key dinâmica,
+# então quem garante a unicidade é este dicionário (há teste para ele).
+CHAVES_ROSCA_SEXO = {
+    "Enfermeiro": "rais_sexo_rosca_enfermeiro",
+    "Técnico de enfermagem": "rais_sexo_rosca_tecnico",
+    "Auxiliar de enfermagem": "rais_sexo_rosca_auxiliar",
+}
+
+
+def _rosca(tabela: pd.DataFrame, nomes: str, valores: str, titulo: str, *,
+           key: str, cores: dict[str, str] | None = None,
+           ordem: list[str] | None = None,
+           altura: int = ALTURA_GRAFICO) -> None:
+    """Pizza com furo, com o % em cada fatia.
+
+    Serve quando a pergunta é "como se divide dentro desta categoria" e as
+    fatias são poucas. Para comparar categorias entre si a barra empilhada
+    continua melhor — por isso as duas convivem nesta aba.
+    """
+    if tabela.empty:
+        st.info("Sem dados para este recorte.")
+        return
+    fig = px.pie(tabela, names=nomes, values=valores, hole=0.55,
+                 title=titulo,
+                 color=nomes if cores else None,
+                 color_discrete_map=cores,
+                 color_discrete_sequence=None if cores else CORES,
+                 category_orders={nomes: ordem} if ordem else None)
+    fig.update_traces(textinfo="percent", textposition="inside",
+                      sort=False,
+                      hovertemplate="%{label}<br>%{value:,} vínculos"
+                                    "<br>%{percent}<extra></extra>")
+    fig.update_layout(separators=SEPARADORES_PT_BR)
+    mostra_grafico(fig, key=key, altura=altura)
+
+
+def _cartoes_rais(ano: str) -> None:
+    """Os quatro números do topo. Todos saem dos CSVs."""
+    total = rais_agregados.total_de_vinculos(ano)
+    mulheres = rais_agregados.pct_mulheres(ano)
+    mediana = rais_agregados.mediana_da_categoria(
+        rais_agregados.CATEGORIA_ENFERMEIRO, ano)
+    temporario = rais_agregados.pct_temporario_publico(
+        rais_agregados.CATEGORIA_ENFERMEIRO, ano)
+
+    colunas = st.columns(4)
+    with colunas[0]:
+        st.metric("Vínculos formais ativos", numero(total))
+        st.caption("Enfermeiro, técnico e auxiliar somados")
+    with colunas[1]:
+        st.metric("São de mulheres", f"{mulheres:.1f}%")
+        st.caption("Dos vínculos das três categorias")
+    with colunas[2]:
+        st.metric("Mediana do enfermeiro", reais(mediana))
+        st.caption("Remuneração de dezembro de 2025")
+    with colunas[3]:
+        st.metric("Enfermeiros em contrato temporário público",
+                  f"{temporario:.1f}%")
+        st.caption("Contrato temporário do setor público")
+    st.caption(LEGENDA_RAIS)
+
+
+def _faixa_etaria_rais(ano: str) -> None:
+    st.subheader("Idade")
+    _responde("P 2.2", "faixa etária de quem está empregado")
+    tabela = rais_agregados.faixa_etaria(ano)
+    _barras_agrupadas(tabela, "faixa_etaria",
+                      "Faixa etária, em % de cada categoria",
+                      "Faixa etária", key="rais_faixa_etaria",
+                      ordem_x=rais_agregados.FAIXAS_ETARIAS)
+    resumo = rais_agregados.idade_resumo(ano)
+    if not resumo.empty:
+        partes = [f"{linha['rotulo']}: {float(linha['idade_media']):.1f} anos"
+                  for _, linha in resumo.iterrows()]
+        st.caption("Idade média — " + " · ".join(partes)
+                   + ". A faixa até 17 anos fica de fora do gráfico: são "
+                     "poucos vínculos e a faixa não é comparável às outras.")
+
+
+def _sexo_rais(ano: str) -> None:
+    st.subheader("Sexo")
+    _responde("P 2.3", "composição por sexo de quem está empregado")
+    tabela = rais_agregados.sexo(ano)
+    if tabela.empty:
+        st.info("Sem dados para este recorte.")
+        return
+    # uma rosca por categoria, lado a lado: a comparação aqui é entre as
+    # três, e três roscas pequenas leem melhor que uma barra só
+    presentes = [r for r in ORDEM_CATEGORIAS if r in set(tabela["rotulo"])]
+    colunas = st.columns(len(presentes)) if presentes else []
+    for coluna, rotulo in zip(colunas, presentes):
+        with coluna:
+            _rosca(tabela[tabela["rotulo"] == rotulo],
+                   "sexo", "ativos_31_12", rotulo,
+                   key=CHAVES_ROSCA_SEXO[rotulo], cores=CORES_SEXO,
+                   ordem=["Feminino", "Masculino"], altura=300)
+    st.caption("Percentual dos vínculos de cada categoria. As cores são as "
+               "mesmas nas três roscas.")
+
+
+def _remuneracao_rais(ano: str) -> None:
+    st.subheader("Remuneração")
+    _responde("P 2.6", "quanto recebe quem tem vínculo formal")
+    total = rais_agregados.remuneracao(rais_agregados.RECORTE_TOTAL, ano)
+    if not total.empty:
+        dados = total.rename(columns={"mediana_reais": "Mediana (R$)",
+                                      "rotulo": "Categoria"})
+        fig = px.bar(dados, x="Categoria", y="Mediana (R$)",
+                     title="Mediana da remuneração de dezembro, por categoria",
+                     color="Categoria",
+                     custom_data=["media_reais", "n_vinculos"],
+                     color_discrete_map=mapa_de_cores_de_categoria(
+                         dados["Categoria"].unique()),
+                     category_orders={"Categoria": ORDEM_CATEGORIAS})
+        fig.update_traces(
+            texttemplate="R$ %{y:,.0f}", textposition="outside",
+            cliponaxis=False,
+            hovertemplate=(
+                "%{x}<br>Mediana: R$ %{y:,.2f}"
+                "<br>Média: R$ %{customdata[0]:,.2f}"
+                "<br>Vínculos: %{customdata[1]:,}<extra></extra>"))
+        # as categorias já estão no eixo X; a legenda lateral só repetia
+        fig.update_layout(showlegend=False)
+        formata_eixo_de_reais(fig, "y")
+        mostra_grafico(fig, key="rais_remuneracao_categoria")
+    st.caption(EXPLICA_MEDIANA)
+
+    por_uf = rais_agregados.remuneracao(rais_agregados.RECORTE_UF, ano)
+    if por_uf.empty:
+        return
+    rotulos = [r for r in ORDEM_CATEGORIAS if r in set(por_uf["rotulo"])]
+    escolhida = st.selectbox("Categoria", rotulos, key="rais_uf_categoria")
+    recorte = por_uf[por_uf["rotulo"] == escolhida].sort_values(
+        "mediana_reais")
+    dados = recorte.rename(columns={"mediana_reais": "Mediana (R$)",
+                                    "grupo": "UF"})
+    fig = px.bar(dados, x="Mediana (R$)", y="UF", orientation="h",
+                 title=f"Mediana por UF — {escolhida}",
+                 custom_data=["media_reais", "n_vinculos"],
+                 color_discrete_sequence=[cor_da_categoria(escolhida)])
+    fig.update_traces(
+        texttemplate="R$ %{x:,.0f}", textposition="outside", cliponaxis=False,
+        hovertemplate=(
+            "%{y}<br>Mediana: R$ %{x:,.2f}"
+            "<br>Média: R$ %{customdata[0]:,.2f}"
+            "<br>Vínculos: %{customdata[1]:,}<extra></extra>"))
+    formata_eixo_de_reais(fig, "x")
+    mostra_grafico(fig, key="rais_remuneracao_uf", altura=640)
+
+
+def _tipo_vinculo_rais(ano: str) -> None:
+    st.subheader("Tipo de vínculo")
+    _responde("P 3.1", "como o vínculo formal é contratado")
+    tabela = rais_agregados.tipo_vinculo_agrupado(ano)
+    rotulos = [r for r in ORDEM_CATEGORIAS if r in set(tabela["rotulo"])]
+    if rotulos:
+        escolhida = st.selectbox("Categoria", rotulos,
+                                 key="rais_tipo_vinculo_categoria")
+        _rosca(tabela[tabela["rotulo"] == escolhida],
+               "grupo", "ativos_31_12",
+               f"Tipo de vínculo — {escolhida}",
+               key="rais_tipo_vinculo_rosca")
+    # a barra fica embaixo: a rosca mostra uma categoria, a barra compara as três
+    _barras_100(tabela, "grupo",
+                "Tipo de vínculo, em % de cada categoria",
+                key="rais_tipo_vinculo")
+    temporario = rais_agregados.pct_temporario_publico(
+        rais_agregados.CATEGORIA_ENFERMEIRO, ano)
+    st.caption(
+        f"{temporario:.1f}% dos vínculos de enfermeiro são contrato "
+        "temporário do setor público (lei federal, estadual ou municipal) — "
+        "emprego formal, mas com prazo e sem a estabilidade do estatutário. "
+        f"Grupos abaixo de {rais_agregados.PISO_GRUPO_PCT:.0f}% em todas as "
+        "categorias ficam juntos em “Outros”."
+    )
+
+    natureza = rais_agregados.natureza_juridica(ano)
+    _barras_100(natureza, "natureza_juridica",
+                "Natureza jurídica do empregador, em % de cada categoria",
+                key="rais_natureza_juridica")
+
+
+def _horas_rais(ano: str) -> None:
+    st.subheader("Horas contratadas")
+    _responde("P 3.3", "jornada contratada em cada vínculo")
+    tabela = rais_agregados.horas_contratadas(ano)
+    _barras_agrupadas(tabela, "faixa_horas_semanais",
+                      "Horas semanais contratadas, em % de cada categoria",
+                      "Faixa de horas", key="rais_horas",
+                      ordem_x=rais_agregados.FAIXAS_HORAS)
+    media = rais_agregados.horas_media(ano)
+    partes = [f"{linha['rotulo']}: {float(linha['horas_semanais_media']):.1f} h"
+              for _, linha in media.iterrows()] if not media.empty else []
+    st.caption(
+        ("Média semanal — " + " · ".join(partes) + ". " if partes else "")
+        + "Horas de cada vínculo; a soma por pessoa vem do CNES."
+    )
+
+
+def _afastamentos_rais(ano: str) -> None:
+    st.subheader("Afastamentos")
+    _responde("P 3.4 e P 4.10", "adoecimento e afastamento no trabalho")
+    tabela = rais_agregados.afastamentos(ano)
+    _barras_agrupadas(tabela, "causa_principal",
+                      "Causa do afastamento, em % de cada categoria",
+                      "Causa principal", key="rais_afastamentos")
+    com = rais_agregados.pct_com_afastamento(ano)
+    if not com.empty:
+        partes = [f"{linha['rotulo']}: {float(linha['pct']):.1f}%"
+                  for _, linha in com.iterrows()]
+        st.caption(
+            "Teve algum afastamento no ano — " + " · ".join(partes)
+            + ". O gráfico deixa de fora a linha “sem afastamento”, que é a "
+              "maioria dos vínculos e achataria as causas."
+        )
+
+
+def _raca_renda_rais(ano: str) -> None:
+    st.subheader("Raça/cor e renda")
+    _responde("P 4.13", "desigualdade de renda por raça/cor")
+    composicao = rais_agregados.raca_cor(ano)
+    _barras_100(composicao, "raca_cor",
+                "Composição por raça/cor, em % de cada categoria",
+                key="rais_raca_composicao")
+
+    por_raca = rais_agregados.remuneracao(rais_agregados.RECORTE_RACA, ano)
+    duas = por_raca[por_raca["categoria"].isin(
+        [rais_agregados.CATEGORIA_ENFERMEIRO,
+         rais_agregados.CATEGORIA_TECNICO])]
+    if not duas.empty:
+        dados = duas.rename(columns={"mediana_reais": "Mediana (R$)",
+                                     "grupo": "Raça/cor",
+                                     "rotulo": "Categoria"})
+        fig = px.bar(dados, x="Raça/cor", y="Mediana (R$)", color="Categoria",
+                     barmode="group",
+                     title="Mediana da remuneração por raça/cor",
+                     custom_data=["media_reais", "n_vinculos"],
+                     color_discrete_map=mapa_de_cores_de_categoria(
+                         dados["Categoria"].unique()),
+                     category_orders={"Categoria": ORDEM_CATEGORIAS})
+        fig.update_traces(
+            texttemplate="R$ %{y:,.0f}", textposition="outside",
+            cliponaxis=False,
+            hovertemplate=(
+                "%{x}<br>Mediana: R$ %{y:,.2f}"
+                "<br>Média: R$ %{customdata[0]:,.2f}"
+                "<br>Vínculos: %{customdata[1]:,}<extra></extra>"))
+        formata_eixo_de_reais(fig, "y")
+        mostra_grafico(fig, key="rais_raca_mediana")
+    st.caption(
+        "Mostra desigualdade; se há discriminação vivida, só questionário "
+        "responde. “Não identificado” é o campo em branco na declaração do "
+        "empregador, não uma raça/cor."
+    )
+
+
+def _rotatividade_rais(ano: str) -> None:
+    st.subheader("Rotatividade")
+    _responde("P 3.7", "permanência no emprego (apoio)")
+    por_categoria = rais_agregados.rotatividade_por_categoria(ano)
+    if not por_categoria.empty:
+        dados = por_categoria.rename(columns={"pct_desligados": "% desligados",
+                                              "rotulo": "Categoria"})
+        fig = px.bar(dados, x="Categoria", y="% desligados", color="Categoria",
+                     title="Desligados no ano, em % dos vínculos do ano",
+                     color_discrete_map=mapa_de_cores_de_categoria(
+                         dados["Categoria"].unique()),
+                     category_orders={"Categoria": ORDEM_CATEGORIAS})
+        fig.update_yaxes(ticksuffix="%")
+        mostra_grafico(fig, key="rais_rotatividade_categoria")
+
+    por_uf = rais_agregados.rotatividade(ano)
+    if not por_uf.empty:
+        rotulos = [r for r in ORDEM_CATEGORIAS if r in set(por_uf["rotulo"])]
+        escolhida = st.selectbox("Categoria", rotulos,
+                                 key="rais_rotatividade_uf_categoria")
+        recorte = por_uf[por_uf["rotulo"] == escolhida].sort_values(
+            "pct_desligados")
+        dados = recorte.rename(columns={"pct_desligados": "% desligados"})
+        fig = px.bar(dados, x="% desligados", y="uf", orientation="h",
+                     title=f"Desligados no ano por UF — {escolhida}",
+                     custom_data=["desligados_no_ano", "vinculos_no_ano"],
+                     color_discrete_sequence=[cor_da_categoria(escolhida)])
+        fig.update_traces(hovertemplate=(
+            "%{y}<br>%{x:.1f}% desligados"
+            "<br>Desligados: %{customdata[0]:,}"
+            "<br>Vínculos no ano: %{customdata[1]:,}<extra></extra>"))
+        fig.update_xaxes(ticksuffix="%")
+        mostra_grafico(fig, key="rais_rotatividade_uf", altura=640)
+    st.caption(
+        "Desligados no ano sobre o total de vínculos que existiram no ano. "
+        "Serve para comparar UFs e categorias entre si, não como taxa de "
+        "rotatividade absoluta: o denominador é o total do ano, não a média "
+        "do estoque."
+    )
+
+
+def _ressalvas_rais() -> None:
+    with st.expander("Ressalvas da RAIS"):
+        st.markdown(
+            "- **Vínculo, não pessoa.** Quem tem dois empregos formais "
+            "aparece duas vezes. A contagem de pessoas vem do CNES.\n"
+            "- **Só emprego formal.** Quem trabalha como PJ, cooperado ou "
+            "autônomo não está aqui — essa parte é a aba Vínculos (CNES).\n"
+            "- **Ativos em 31/12.** Quem saiu durante o ano não entra no "
+            "estoque; aparece só na rotatividade.\n"
+            "- **Remuneração nominal de dezembro**, sem correção pela "
+            "inflação e sem desconto.\n"
+            "- **Declaração do empregador.** Raça/cor, horas e tipo de "
+            "vínculo são o que o empregador declarou.\n"
+            "- Recortes com menos de 30 vínculos não são publicados."
+        )
+
+
+def aba_vinculos_rais(ano: str) -> None:
+    st.subheader("Vínculos formais (RAIS)")
+    st.markdown(
+        "A RAIS responde o que o CNES não responde: **como a pessoa é "
+        "contratada e quanto recebe** no emprego formal. O CNES diz onde ela "
+        "atende; aqui estão o tipo de contrato, a jornada, a remuneração, os "
+        "afastamentos e os desligamentos."
+    )
+    _cartoes_rais(ano)
+    _ressalvas_rais()
+    st.divider()
+    _faixa_etaria_rais(ano)
+    st.divider()
+    _sexo_rais(ano)
+    st.divider()
+    _remuneracao_rais(ano)
+    st.divider()
+    _tipo_vinculo_rais(ano)
+    st.divider()
+    _horas_rais(ano)
+    st.divider()
+    _afastamentos_rais(ano)
+    st.divider()
+    _raca_renda_rais(ano)
+    st.divider()
+    _rotatividade_rais(ano)
 
 def main() -> None:
     competencias = competencias_disponiveis()
@@ -1374,12 +1846,24 @@ def main() -> None:
         "🏢 Perfil das empresas",
         "📈 Evolução",
     ]
+    # As abas opcionais só existem se os dados delas estiverem publicados, e
+    # cada uma guarda o seu índice: usar abas[-1] quebra quando uma nova aba
+    # entra depois da última.
     datas_cofen = cofen.datas_disponiveis()
+    indice_cofen = None
     if datas_cofen:
+        indice_cofen = len(rotulos)
         rotulos.append("🩺 CNPJ × COFEN")
     competencias_cnes = cnes_publicacao.competencias_publicadas()
+    indice_cnes = None
     if competencias_cnes:
+        indice_cnes = len(rotulos)
         rotulos.append("🔗 Vínculos (CNES)")
+    anos_rais = rais_agregados.anos_publicados()
+    indice_rais = None
+    if anos_rais:
+        indice_rais = len(rotulos)
+        rotulos.append("📋 Vínculos formais (RAIS)")
     abas = st.tabs(rotulos)
     with abas[0]:
         aba_dicionario(dicionario)
@@ -1391,22 +1875,29 @@ def main() -> None:
         aba_perfil(filtrado)
     with abas[4]:
         aba_evolucao(filtrado, competencia)
-    if datas_cofen:
-        with abas[5]:
+    if indice_cofen is not None:
+        with abas[indice_cofen]:
             data_cofen = (
                 st.selectbox("Coleta do COFEN", datas_cofen,
                              key="cruzamento_data_cofen")
                 if len(datas_cofen) > 1 else datas_cofen[0]
             )
             aba_cruzamento(filtrado, competencia, data_cofen)
-    if competencias_cnes:
-        with abas[-1]:
+    if indice_cnes is not None:
+        with abas[indice_cnes]:
             competencia_cnes = (
                 st.selectbox("Competência do CNES", competencias_cnes,
                              key="cnes_competencia")
                 if len(competencias_cnes) > 1 else competencias_cnes[0]
             )
             aba_vinculos_cnes(competencia_cnes)
+    if indice_rais is not None:
+        with abas[indice_rais]:
+            ano_rais = (
+                st.selectbox("Ano da RAIS", anos_rais, key="rais_ano")
+                if len(anos_rais) > 1 else anos_rais[0]
+            )
+            aba_vinculos_rais(ano_rais)
 
 
 main()

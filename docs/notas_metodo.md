@@ -153,4 +153,134 @@ profissional que atua como PJ sem um estabelecimento declará-lo não aparece.
 Dos inscritos no COFEN, 54,71% têm vínculo no CNES — os outros 45% não estão
 necessariamente fora do mercado.
 
-Para fechar a conta faltaria RAIS, CAGED ou eSocial.
+Para fechar a conta faltaria RAIS, CAGED ou eSocial. A RAIS entrou em
+21/12/2026 — ver a seção abaixo. Ela cobre a outra metade do problema (o
+emprego formal), não o pedaço que falta aqui: quem atua como PJ continua fora
+das duas bases.
+
+---
+
+## RAIS 2025
+
+Fonte: Relação Anual de Informações Sociais, Ministério do Trabalho e Emprego.
+Microdados públicos, distribuídos por ano e UF
+(<https://pdet.mte.gov.br/microdados-rais-e-caged>). Declaração obrigatória do
+empregador, o que torna a base boa para emprego formal e cega para todo o
+resto.
+
+**Ano usado:** 2025 (a última fechada).
+
+**Filtro por CBO.** Conferido código a código na aba "ocupação" do
+`RAIS_vinculos_layout2023a2025.xlsx`, o dicionário oficial da RAIS 2023–2025,
+versionado em `docs/layouts/`:
+
+| Categoria | CBO |
+|---|---|
+| Enfermeiro | `223505` a `223565`, **sem o `223570`** (13 códigos: enfermeiro, auditor, de bordo, de centro cirúrgico, de terapia intensiva, do trabalho, nefrologista, neonatologista, obstétrico, psiquiátrico, puericultor e pediátrico, sanitarista, da Estratégia de Saúde da Família) |
+| Técnico de enfermagem | `322205`, `322210`, `322215`, `322220`, `322245` |
+| Auxiliar de enfermagem | `322230`, `322235`, `322250` |
+| Fora dos gráficos | `322225` instrumentador cirúrgico, `322240` auxiliar de saúde (navegação marítima) |
+| Fora do recorte | `223570` perfusionista (excluído antes de qualquer categoria) |
+
+Os dois últimos estão na família 3222 mas não são enfermagem. Caem em "Outros
+3222", que **fica fora de todos os gráficos e do total da aba** — 12.050
+vínculos, citados só aqui.
+
+**O caso do `223570` — resolvido em 21/12/2026.** O código é
+**Perfusionista** (opera circulação extracorpórea; formação distinta da
+enfermagem). Até essa data as duas bases discordavam: o `cnes.py` já o tinha
+em `CBOS_EXCLUIDOS`, enquanto o script da RAIS, por filtrar pelo prefixo
+`2235`, o contava como Enfermeiro.
+
+Agora **os dois excluem**, com a mesma regra e a mesma justificativa: o
+`scripts/rais_enfermagem.py` ganhou seu próprio `CBOS_EXCLUIDOS`, aplicado
+antes de qualquer categoria — o perfusionista não entra nem em "Outros 3222".
+
+Consequência prática: **os CSVs em `publicado/rais/2025/` são anteriores a
+essa mudança** e ainda incluem perfusionistas na contagem de enfermeiro. Para
+alinhar, é preciso rodar o script de novo (ver "Como refazer" abaixo). Quando
+isso for feito, o número de enfermeiros cai um pouco — não é erro de cálculo,
+é o recorte ficando igual ao do CNES.
+
+**O caso do `322240` — medido e fechado em 21/12/2026.** "Auxiliar de saúde
+(navegação marítima)" não está em `CBOS_EXCLUIDOS` do `cnes.py`, então lá ele
+**entra** no recorte como "outra ocupação de enfermagem"; na RAIS cai em
+"Outros 3222" e fica **fora** dos gráficos.
+
+A contagem no CNES 2026-08 resolveu a questão pelo tamanho: **65 vínculos e 61
+profissionais** no país inteiro.
+
+| UF | vínculos | | UF | vínculos |
+|---|---|---|---|---|
+| SP | 25 | | AP | 2 |
+| MG | 13 | | PR | 2 |
+| AM | 10 | | MA, PE, RJ, RS, TO | 1 cada |
+| PA | 4 | | | |
+| RO | 4 | | | |
+
+São 0,0036% dos 1.818.920 vínculos e 0,0042% dos 1.461.022 profissionais —
+**abaixo de 0,005%, não move nenhum número publicado**. A distribuição é
+coerente com a ocupação: portos e navegação (SP, AM, PA, AP).
+
+**Decisão:** o CNES **mantém** o código no recorte por enquanto; na RAIS ele
+continua em "Outros 3222", fora dos gráficos. A divergência fica registrada e
+conhecida, não corrigida — uniformizar daria trabalho e mudaria a quinta casa
+decimal. Se algum dia o recorte passar a ser por lista de códigos em vez de
+família, é a hora de alinhar.
+
+**Confirmação dos excluídos.** Na mesma contagem nacional, `322225`
+(instrumentador cirúrgico), `322255` (técnico em ACS) e `223570`
+(perfusionista) tiveram **zero vínculos** no recorte do CNES — ou seja,
+`e_cbo_enfermagem` os barra antes de o parquet ser gravado, como deveria. Para
+referência, no CE esses três somavam 5.026 vínculos na família 2235/3222 antes
+da exclusão (5.004 do `322255`), então o filtro está de fato segurando volume,
+não zero por ausência de casos.
+
+**Como refazer os agregados.**
+
+1. Baixar os `RAIS_VINC_PUB_*.7z` de
+   `ftp://ftp.mtps.gov.br/pdet/microdados/RAIS/2025/` para uma pasta **fora do
+   repositório** (por exemplo `C:\Users\<voce>\dados_obenf\05_rais\brutos`).
+2. Ter o 7-Zip instalado — o script lê os `.7z` por `stdout` do `7z.exe`, sem
+   descompactar no disco. O caminho padrão é
+   `C:\Program Files\7-Zip\7z.exe`; outro caminho vai em `--7z`.
+3. Rodar:
+
+   ```
+   python scripts/rais_enfermagem.py --brutos <pasta dos .7z> --saida <pasta de saída>
+   ```
+
+4. Copiar os 13 CSVs gerados para `publicado/rais/2025/`.
+
+O separador do arquivo é detectado na linha de cabeçalho: os arquivos de 2025
+vêm com vírgula, embora o layout do MTE documente ponto e vírgula na primeira
+linha. Se um ano vier com o outro, o script acompanha sozinho.
+
+Os microdados brutos **nunca entram no repositório**: o `.gitignore` cobre
+`*.7z` e `*.COMT` como rede de segurança, mas o lugar deles é fora da pasta do
+projeto. O script grava só contagens, médias e medianas — nenhuma linha
+individual.
+
+**Recortes.**
+
+- Só vínculos **ativos em 31/12/2025**. Quem foi admitido e desligado dentro
+  do ano não entra no estoque — aparece só no cálculo de rotatividade, que usa
+  `vinculos_no_ano` e `desligados_no_ano`.
+- Vínculos marcados como **abandonados** foram excluídos (6.928 no total,
+  detalhados em `00_controle.csv`).
+- Recortes com menos de 30 vínculos não foram publicados.
+
+**Vínculo não é pessoa.** A unidade da RAIS é o contrato: quem tem dois
+empregos formais aparece duas vezes. É a mesma ressalva do CNES por motivo
+diferente — lá a duplicidade é de estabelecimento, aqui é de contrato. A
+contagem de pessoas deduplicada continua vindo do CNES (1.461.022
+profissionais). Os 1.792.732 vínculos da RAIS e os 1.818.920 do CNES são
+números de coisas diferentes e **não devem ser comparados nem somados**.
+
+**Remuneração.** Valor de dezembro de 2025, nominal: sem correção pela
+inflação e sem desconto. A aba mostra mediana, não média — a distribuição é
+assimétrica e a média fica acima do que a maioria recebe.
+
+**O que a RAIS não vê.** PJ, cooperado, autônomo e informal. Toda a medida de
+pejotização continua sendo a do CNES. Juntas, as duas bases ainda não fecham o
+universo do COFEN.

@@ -9,6 +9,15 @@ dados/
 # publicado/ é justamente o que VAI para o repositório (parquet sem campo
 # sensível + dicionário em JSON), então não entra nesta lista.
 
+# Microdados brutos da RAIS: os .7z do MTE e os .COMT extraidos deles. Ficam
+# FORA do repositorio (ver "Como refazer" em docs/notas_metodo.md); estas
+# linhas sao a rede de seguranca para quando alguem baixar na pasta errada.
+# Nao cobrem publicado/rais/ (agregados, versionados) nem docs/layouts/
+# (dicionario oficial do MTE, versionado).
+*.7z
+*.COMT
+*.comt
+
 # Python
 __pycache__/
 *.py[cod]

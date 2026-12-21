@@ -292,8 +292,13 @@ cidades distintas.
 
 ### Mapa de ativos por UF (opcional)
 
-O mapa só aparece se existir `dados\geo\br_uf.geojson`. Sem o arquivo, a aba
-mostra um aviso e apenas os gráficos de barra.
+A malha está em `publicado\geo\br_uf.geojson`, versionada no repositório.
+Sem o arquivo, a aba mostra um aviso e apenas os gráficos de barra.
+
+Ela mora em `publicado\` e não em `dados\` de propósito: `dados/` está no
+`.gitignore`, e o mapa precisa ir junto para o Streamlit Cloud — foi por isso
+que o mapa não desenhava lá. A malha é geometria pública, sem nenhum dado
+pessoal, então versioná-la não tem o problema que as outras bases têm.
 
 O app detecta sozinho como o geojson identifica cada UF e aceita dois formatos:
 
@@ -305,16 +310,43 @@ O app detecta sozinho como o geojson identifica cada UF e aceita dois formatos:
 Qualquer outro formato cai num aviso explicando o que é esperado, em vez de
 desenhar um mapa vazio.
 
-**Onde baixar a malha das UFs.** A fonte é a malha territorial do IBGE, no
-portal de Downloads → Geociências → Organização do território → Malhas
-territoriais, ou pela API de malhas do IBGE (`servicodados.ibge.gov.br`,
-serviço `/api/v3/malhas`, pedindo as UFs em GeoJSON). Salve o arquivo como
-`dados\geo\br_uf.geojson`.
+**De onde veio a malha.** API de malhas do IBGE (v3), baixada em
+**21/12/2026**:
 
-Não consegui conferir essas URLs daqui (esta máquina está sem internet), então
-trate o caminho exato como indicação e não como link verificado. Se o arquivo
-que você baixar vier com a UF em outra propriedade, basta acrescentá-la a
-`CHAVES_GEOJSON` em `cnpj_layout.py` — ou me mandar o nome dela.
+```
+https://servicodados.ibge.gov.br/api/v3/malhas/paises/BR?intrarregiao=UF&qualidade=minima&formato=application/vnd.geo+json
+```
+
+O arquivo veio como `FeatureCollection` com 27 features e `properties.codarea`
+de 2 dígitos — exatamente o primeiro formato da tabela acima, sem precisar de
+ajuste na leitura. `tests/test_geojson.py` confere isso e que cada código casa
+com `UF_PARA_CODIGO_IBGE`.
+
+`qualidade=minima` dá o contorno simplificado: 96 KB em vez de alguns MB. Para
+um coroplético por UF é suficiente, e mantém o repositório leve.
+
+**Depois de baixar, rode o preparador:**
+
+```
+python scripts/preparar_geojson.py
+```
+
+Sem esse passo o mapa sai **do avesso**: um retângulo inteiro pintado de uma
+cor só, com apenas o contorno de um estado visível. O motivo é a orientação
+dos anéis. O Plotly desenha com o d3, que espera o anel externo de cada
+polígono no sentido **horário**; a malha do IBGE vem na convenção do RFC 7946,
+com o externo **anti-horário**. Para o d3, um anel invertido descreve o
+complemento do polígono — ou seja, "todo o resto do mundo".
+
+O script calcula a área com sinal (fórmula do shoelace) de cada anel e
+reordena os pontos: externo horário, buracos anti-horário. Grava por cima do
+mesmo arquivo, mudando só a ordem dos pontos — `properties.codarea` e o resto
+ficam iguais. Rodar duas vezes não faz nada na segunda; `--conferir` só
+informa, sem gravar. `tests/test_geojson.py` verifica a orientação do arquivo
+publicado e a idempotência do script.
+
+Se um dia você trocar por outra malha e ela vier com a UF em outra
+propriedade, basta acrescentá-la a `CHAVES_GEOJSON` em `cnpj_layout.py`.
 
 Estabelecimentos no exterior (UF `EX` / `FR`) não têm código do IBGE e ficam
 fora do mapa; o app avisa quando isso acontece.

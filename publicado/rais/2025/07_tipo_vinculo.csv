@@ -1,0 +1,71 @@
+﻿categoria;grupo;codigo_rais;ativos_31_12;pct_da_categoria
+Auxiliar de enfermagem;Aprendiz;55;11;0.01
+Auxiliar de enfermagem;Avulso;40;1;0.0
+Auxiliar de enfermagem;CLT prazo determinado;60;4259;2.15
+Auxiliar de enfermagem;CLT prazo determinado;65;9;0.0
+Auxiliar de enfermagem;CLT prazo determinado;70;2;0.0
+Auxiliar de enfermagem;CLT prazo indeterminado;10;85752;43.38
+Auxiliar de enfermagem;CLT prazo indeterminado;15;468;0.24
+Auxiliar de enfermagem;CLT prazo indeterminado;20;111;0.06
+Auxiliar de enfermagem;CLT prazo indeterminado;25;7;0.0
+Auxiliar de enfermagem;Contrato por prazo determinado;90;309;0.16
+Auxiliar de enfermagem;Contrato temporario do setor publico (lei federal, estadual ou municipal);96;1218;0.62
+Auxiliar de enfermagem;Contrato temporario do setor publico (lei federal, estadual ou municipal);97;7278;3.68
+Auxiliar de enfermagem;Estatutario;30;81754;41.35
+Auxiliar de enfermagem;Estatutario;31;15638;7.91
+Auxiliar de enfermagem;Estatutario;35;347;0.18
+Auxiliar de enfermagem;Outro (codigo 999);999;4;0.0
+Auxiliar de enfermagem;Temporario (Lei 6.019);50;528;0.27
+Enfermeiro;Avulso;40;84;0.02
+Enfermeiro;CLT prazo determinado;60;17610;3.44
+Enfermeiro;CLT prazo determinado;65;16;0.0
+Enfermeiro;CLT prazo determinado;70;9;0.0
+Enfermeiro;CLT prazo determinado;75;1;0.0
+Enfermeiro;CLT prazo indeterminado;10;291610;56.97
+Enfermeiro;CLT prazo indeterminado;15;405;0.08
+Enfermeiro;CLT prazo indeterminado;20;287;0.06
+Enfermeiro;CLT prazo indeterminado;25;47;0.01
+Enfermeiro;Contrato por prazo determinado;90;2183;0.43
+Enfermeiro;Contrato temporario do setor publico (lei federal, estadual ou municipal);95;1151;0.22
+Enfermeiro;Contrato temporario do setor publico (lei federal, estadual ou municipal);96;20773;4.06
+Enfermeiro;Contrato temporario do setor publico (lei federal, estadual ou municipal);97;54259;10.6
+Enfermeiro;Diretor;80;13;0.0
+Enfermeiro;Estatutario;30;96851;18.92
+Enfermeiro;Estatutario;31;22689;4.43
+Enfermeiro;Estatutario;35;2481;0.48
+Enfermeiro;Outro (codigo 999);999;64;0.01
+Enfermeiro;Temporario (Lei 6.019);50;1332;0.26
+Outros 3222 (instrumentador etc.);Aprendiz;55;1;0.01
+Outros 3222 (instrumentador etc.);CLT prazo determinado;60;423;3.51
+Outros 3222 (instrumentador etc.);CLT prazo determinado;65;4;0.03
+Outros 3222 (instrumentador etc.);CLT prazo indeterminado;10;8115;67.34
+Outros 3222 (instrumentador etc.);CLT prazo indeterminado;15;329;2.73
+Outros 3222 (instrumentador etc.);CLT prazo indeterminado;20;11;0.09
+Outros 3222 (instrumentador etc.);Contrato por prazo determinado;90;52;0.43
+Outros 3222 (instrumentador etc.);Contrato temporario do setor publico (lei federal, estadual ou municipal);96;103;0.85
+Outros 3222 (instrumentador etc.);Contrato temporario do setor publico (lei federal, estadual ou municipal);97;622;5.16
+Outros 3222 (instrumentador etc.);Estatutario;30;1355;11.24
+Outros 3222 (instrumentador etc.);Estatutario;31;982;8.15
+Outros 3222 (instrumentador etc.);Estatutario;35;24;0.2
+Outros 3222 (instrumentador etc.);Outro (codigo 999);999;1;0.01
+Outros 3222 (instrumentador etc.);Temporario (Lei 6.019);50;28;0.23
+Tecnico de enfermagem;Aprendiz;55;3;0.0
+Tecnico de enfermagem;Avulso;40;42;0.0
+Tecnico de enfermagem;CLT prazo determinado;60;39466;3.64
+Tecnico de enfermagem;CLT prazo determinado;65;29;0.0
+Tecnico de enfermagem;CLT prazo determinado;70;32;0.0
+Tecnico de enfermagem;CLT prazo determinado;75;3;0.0
+Tecnico de enfermagem;CLT prazo indeterminado;10;702528;64.88
+Tecnico de enfermagem;CLT prazo indeterminado;15;1383;0.13
+Tecnico de enfermagem;CLT prazo indeterminado;20;781;0.07
+Tecnico de enfermagem;CLT prazo indeterminado;25;68;0.01
+Tecnico de enfermagem;Contrato por prazo determinado;90;4891;0.45
+Tecnico de enfermagem;Contrato temporario do setor publico (lei federal, estadual ou municipal);95;1390;0.13
+Tecnico de enfermagem;Contrato temporario do setor publico (lei federal, estadual ou municipal);96;39848;3.68
+Tecnico de enfermagem;Contrato temporario do setor publico (lei federal, estadual ou municipal);97;95553;8.82
+Tecnico de enfermagem;Diretor;80;16;0.0
+Tecnico de enfermagem;Estatutario;30;153547;14.18
+Tecnico de enfermagem;Estatutario;31;37681;3.48
+Tecnico de enfermagem;Estatutario;35;2754;0.25
+Tecnico de enfermagem;Outro (codigo 999);999;195;0.02
+Tecnico de enfermagem;Temporario (Lei 6.019);50;2627;0.24

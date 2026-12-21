@@ -1,0 +1,31 @@
+﻿categoria;causa_principal;vinculos;pct_da_categoria;dias_afastados_total;dias_medios
+Auxiliar de enfermagem;Acidente de trabalho de trajeto;64;0.03;1378;21.5
+Auxiliar de enfermagem;Acidente de trabalho tipico;1526;0.77;47513;31.1
+Auxiliar de enfermagem;Doenca nao relacionada ao trabalho;23581;11.93;1708070;72.4
+Auxiliar de enfermagem;Doenca relacionada ao trabalho;1076;0.54;109025;101.3
+Auxiliar de enfermagem;Licenca sem vencimento;1482;0.75;379706;256.2
+Auxiliar de enfermagem;Licenca-maternidade;903;0.46;129603;143.5
+Auxiliar de enfermagem;Sem afastamento;169064;85.52;0;
+Enfermeiro;Acidente de trabalho de trajeto;393;0.08;12186;31.0
+Enfermeiro;Acidente de trabalho tipico;3108;0.61;70827;22.8
+Enfermeiro;Doenca nao relacionada ao trabalho;67901;13.27;1941926;28.6
+Enfermeiro;Doenca relacionada ao trabalho;1740;0.34;98077;56.4
+Enfermeiro;Licenca sem vencimento;2715;0.53;565714;208.4
+Enfermeiro;Licenca-maternidade;6407;1.25;875472;136.6
+Enfermeiro;Sem afastamento;429586;83.93;0;
+Enfermeiro;Servico militar;15;0.0;766;51.1
+Outros 3222 (instrumentador etc.);Acidente de trabalho de trajeto;1;0.01;5;5.0
+Outros 3222 (instrumentador etc.);Acidente de trabalho tipico;78;0.65;1541;19.8
+Outros 3222 (instrumentador etc.);Doenca nao relacionada ao trabalho;957;7.94;42442;44.3
+Outros 3222 (instrumentador etc.);Doenca relacionada ao trabalho;25;0.21;1268;50.7
+Outros 3222 (instrumentador etc.);Licenca sem vencimento;48;0.4;10432;217.3
+Outros 3222 (instrumentador etc.);Licenca-maternidade;68;0.56;6857;100.8
+Outros 3222 (instrumentador etc.);Sem afastamento;10873;90.23;0;
+Tecnico de enfermagem;Acidente de trabalho de trajeto;1483;0.14;38959;26.3
+Tecnico de enfermagem;Acidente de trabalho tipico;14885;1.37;352265;23.7
+Tecnico de enfermagem;Doenca nao relacionada ao trabalho;169665;15.67;6412687;37.8
+Tecnico de enfermagem;Doenca relacionada ao trabalho;5948;0.55;385012;64.7
+Tecnico de enfermagem;Licenca sem vencimento;4613;0.43;885413;191.9
+Tecnico de enfermagem;Licenca-maternidade;9286;0.86;1302823;140.3
+Tecnico de enfermagem;Sem afastamento;876915;80.98;0;
+Tecnico de enfermagem;Servico militar;42;0.0;164;3.9

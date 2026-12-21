@@ -1,0 +1,187 @@
+﻿categoria;recorte;grupo;n_vinculos;media_reais;mediana_reais
+Auxiliar de enfermagem;total;;151707;4152.86;3591.51
+Auxiliar de enfermagem;raca;Amarela;1770;3936.02;3566.43
+Auxiliar de enfermagem;raca;Branca;70936;4261.11;3598.19
+Auxiliar de enfermagem;raca;Indigena;444;4313.21;3757.98
+Auxiliar de enfermagem;raca;Nao identificado;7962;3673.87;3699.36
+Auxiliar de enfermagem;raca;Parda;56745;4053.43;3544.88
+Auxiliar de enfermagem;raca;Preta;13850;4303.81;3686.32
+Auxiliar de enfermagem;sexo;Feminino;129442;4123.71;3578.32
+Auxiliar de enfermagem;sexo;Masculino;22265;4322.36;3692.17
+Auxiliar de enfermagem;sexo_raca;Feminino / Amarela;1568;3947.95;3580.03
+Auxiliar de enfermagem;sexo_raca;Feminino / Branca;60620;4228.44;3586.52
+Auxiliar de enfermagem;sexo_raca;Feminino / Indigena;366;4212.6;3677.79
+Auxiliar de enfermagem;sexo_raca;Feminino / Nao identificado;6940;3629.96;3661.18
+Auxiliar de enfermagem;sexo_raca;Feminino / Parda;48306;4028.88;3528.43
+Auxiliar de enfermagem;sexo_raca;Feminino / Preta;11642;4287.06;3670.04
+Auxiliar de enfermagem;sexo_raca;Masculino / Amarela;202;3843.49;3452.06
+Auxiliar de enfermagem;sexo_raca;Masculino / Branca;10316;4453.07;3691.68
+Auxiliar de enfermagem;sexo_raca;Masculino / Indigena;78;4785.29;4434.16
+Auxiliar de enfermagem;sexo_raca;Masculino / Nao identificado;1022;3972.0;3921.73
+Auxiliar de enfermagem;sexo_raca;Masculino / Parda;8439;4193.93;3643.2
+Auxiliar de enfermagem;sexo_raca;Masculino / Preta;2208;4392.16;3779.22
+Auxiliar de enfermagem;uf;AC;669;4143.48;4069.85
+Auxiliar de enfermagem;uf;AL;2715;4624.96;3931.57
+Auxiliar de enfermagem;uf;AM;2087;3396.5;3095.82
+Auxiliar de enfermagem;uf;AP;530;6785.09;6804.48
+Auxiliar de enfermagem;uf;BA;5250;4268.2;3973.22
+Auxiliar de enfermagem;uf;CE;4667;4703.39;4111.38
+Auxiliar de enfermagem;uf;DF;742;6050.13;6051.35
+Auxiliar de enfermagem;uf;ES;1227;3539.89;2930.41
+Auxiliar de enfermagem;uf;GO;2387;3865.95;3598.18
+Auxiliar de enfermagem;uf;MA;1759;4101.14;3817.4
+Auxiliar de enfermagem;uf;MG;9914;4328.39;3479.86
+Auxiliar de enfermagem;uf;MS;1256;5495.47;4610.55
+Auxiliar de enfermagem;uf;MT;538;5338.11;5053.18
+Auxiliar de enfermagem;uf;PA;1985;3953.62;3176.65
+Auxiliar de enfermagem;uf;PB;1714;4263.57;3622.03
+Auxiliar de enfermagem;uf;PE;4429;3637.51;3043.12
+Auxiliar de enfermagem;uf;PI;2542;3257.39;2953.64
+Auxiliar de enfermagem;uf;PR;6567;5650.21;4509.85
+Auxiliar de enfermagem;uf;RJ;11699;4853.66;4588.46
+Auxiliar de enfermagem;uf;RN;1514;4464.01;3796.51
+Auxiliar de enfermagem;uf;RO;859;3832.68;3718.4
+Auxiliar de enfermagem;uf;RR;848;6464.72;6372.61
+Auxiliar de enfermagem;uf;RS;3471;6577.26;5920.57
+Auxiliar de enfermagem;uf;SC;2322;6295.93;4588.25
+Auxiliar de enfermagem;uf;SE;2907;3197.85;2842.19
+Auxiliar de enfermagem;uf;SP;75556;3671.52;3419.43
+Auxiliar de enfermagem;uf;TO;1552;5519.37;6021.74
+Enfermeiro;total;;439018;6987.54;5943.85
+Enfermeiro;raca;Amarela;4806;7139.47;6002.78
+Enfermeiro;raca;Branca;221652;7485.05;6337.54
+Enfermeiro;raca;Indigena;1402;7792.43;8633.6
+Enfermeiro;raca;Nao identificado;8241;7479.24;6391.96
+Enfermeiro;raca;Parda;177436;6359.86;5482.41
+Enfermeiro;raca;Preta;25481;6798.74;5827.11
+Enfermeiro;sexo;Feminino;370748;6981.96;5936.36
+Enfermeiro;sexo;Masculino;68270;7017.84;5984.3
+Enfermeiro;sexo_raca;Feminino / Amarela;4187;7206.86;6013.8
+Enfermeiro;sexo_raca;Feminino / Branca;190192;7484.64;6336.86
+Enfermeiro;sexo_raca;Feminino / Indigena;1028;7801.27;8633.6
+Enfermeiro;sexo_raca;Feminino / Nao identificado;7160;7480.51;6413.38
+Enfermeiro;sexo_raca;Feminino / Parda;147651;6326.14;5456.59
+Enfermeiro;sexo_raca;Feminino / Preta;20530;6780.88;5819.92
+Enfermeiro;sexo_raca;Masculino / Amarela;619;6683.66;5942.5
+Enfermeiro;sexo_raca;Masculino / Branca;31460;7487.48;6341.64
+Enfermeiro;sexo_raca;Masculino / Indigena;374;7768.13;8633.6
+Enfermeiro;sexo_raca;Masculino / Nao identificado;1081;7470.84;6300.6
+Enfermeiro;sexo_raca;Masculino / Parda;29785;6527.0;5608.79
+Enfermeiro;sexo_raca;Masculino / Preta;4951;6872.77;5860.85
+Enfermeiro;uf;AC;1642;6454.12;6394.13
+Enfermeiro;uf;AL;4434;6124.95;5082.02
+Enfermeiro;uf;AM;7605;6705.68;5132.45
+Enfermeiro;uf;AP;1579;7367.32;7149.2
+Enfermeiro;uf;BA;28187;5758.96;5286.13
+Enfermeiro;uf;CE;14516;6801.0;5892.99
+Enfermeiro;uf;DF;17738;10891.95;9392.91
+Enfermeiro;uf;ES;8966;5418.44;5029.91
+Enfermeiro;uf;GO;9542;6254.58;5465.48
+Enfermeiro;uf;MA;10262;5046.79;4019.89
+Enfermeiro;uf;MG;40273;6347.68;5650.7
+Enfermeiro;uf;MS;5584;7663.94;6543.25
+Enfermeiro;uf;MT;6672;6647.43;5415.97
+Enfermeiro;uf;PA;10364;6171.8;5141.7
+Enfermeiro;uf;PB;7558;5778.51;5399.32
+Enfermeiro;uf;PE;21353;5563.09;5048.74
+Enfermeiro;uf;PI;6195;5669.18;4969.27
+Enfermeiro;uf;PR;22706;7492.36;6107.97
+Enfermeiro;uf;RJ;37487;6048.41;4939.03
+Enfermeiro;uf;RN;4796;4950.9;4544.58
+Enfermeiro;uf;RO;2787;5834.08;5357.2
+Enfermeiro;uf;RR;1172;9439.03;9475.95
+Enfermeiro;uf;RS;22639;8715.16;7283.51
+Enfermeiro;uf;SC;16971;8172.33;6845.26
+Enfermeiro;uf;SE;4621;5755.79;4778.82
+Enfermeiro;uf;SP;119120;7608.58;6785.38
+Enfermeiro;uf;TO;4248;7479.32;5127.75
+Outros 3222 (instrumentador etc.);total;;11324;4477.88;3816.55
+Outros 3222 (instrumentador etc.);raca;Amarela;95;5088.27;4445.64
+Outros 3222 (instrumentador etc.);raca;Branca;4891;4635.21;4007.52
+Outros 3222 (instrumentador etc.);raca;Indigena;34;3831.39;3359.21
+Outros 3222 (instrumentador etc.);raca;Nao identificado;483;6435.99;5098.6
+Outros 3222 (instrumentador etc.);raca;Parda;5019;4190.7;3643.2
+Outros 3222 (instrumentador etc.);raca;Preta;802;4091.46;3624.26
+Outros 3222 (instrumentador etc.);sexo;Feminino;8193;4393.76;3794.83
+Outros 3222 (instrumentador etc.);sexo;Masculino;3131;4698.0;3911.7
+Outros 3222 (instrumentador etc.);sexo_raca;Feminino / Amarela;76;4889.91;4071.9
+Outros 3222 (instrumentador etc.);sexo_raca;Feminino / Branca;3733;4536.87;3976.44
+Outros 3222 (instrumentador etc.);sexo_raca;Feminino / Nao identificado;333;6302.61;5002.76
+Outros 3222 (instrumentador etc.);sexo_raca;Feminino / Parda;3501;4132.22;3628.6
+Outros 3222 (instrumentador etc.);sexo_raca;Feminino / Preta;530;3870.51;3469.8
+Outros 3222 (instrumentador etc.);sexo_raca;Masculino / Branca;1158;4952.21;4165.0
+Outros 3222 (instrumentador etc.);sexo_raca;Masculino / Nao identificado;150;6732.09;5488.05
+Outros 3222 (instrumentador etc.);sexo_raca;Masculino / Parda;1518;4325.57;3643.2
+Outros 3222 (instrumentador etc.);sexo_raca;Masculino / Preta;272;4522.01;3689.08
+Outros 3222 (instrumentador etc.);uf;AL;96;3419.94;3178.6
+Outros 3222 (instrumentador etc.);uf;AM;244;3510.82;3036.0
+Outros 3222 (instrumentador etc.);uf;BA;642;3251.63;2865.82
+Outros 3222 (instrumentador etc.);uf;CE;148;3509.02;3242.36
+Outros 3222 (instrumentador etc.);uf;DF;208;4197.19;3473.83
+Outros 3222 (instrumentador etc.);uf;ES;222;4110.89;3843.2
+Outros 3222 (instrumentador etc.);uf;GO;1449;5595.22;5129.75
+Outros 3222 (instrumentador etc.);uf;MA;167;3516.09;3628.6
+Outros 3222 (instrumentador etc.);uf;MG;1499;3788.79;3352.85
+Outros 3222 (instrumentador etc.);uf;MS;231;4379.61;4123.89
+Outros 3222 (instrumentador etc.);uf;MT;174;3749.19;3515.99
+Outros 3222 (instrumentador etc.);uf;PA;192;3720.16;3241.39
+Outros 3222 (instrumentador etc.);uf;PB;101;2620.89;2278.0
+Outros 3222 (instrumentador etc.);uf;PE;350;3636.81;3116.0
+Outros 3222 (instrumentador etc.);uf;PI;76;3435.32;2316.29
+Outros 3222 (instrumentador etc.);uf;PR;457;4275.02;3643.2
+Outros 3222 (instrumentador etc.);uf;RJ;855;5013.75;3388.8
+Outros 3222 (instrumentador etc.);uf;RN;34;2905.67;2964.82
+Outros 3222 (instrumentador etc.);uf;RO;94;4075.39;3730.27
+Outros 3222 (instrumentador etc.);uf;RS;509;4578.35;4037.88
+Outros 3222 (instrumentador etc.);uf;SC;289;4633.0;4048.01
+Outros 3222 (instrumentador etc.);uf;SE;181;2967.7;2689.5
+Outros 3222 (instrumentador etc.);uf;SP;2732;5159.69;4341.35
+Outros 3222 (instrumentador etc.);uf;TO;334;4174.07;4098.6
+Tecnico de enfermagem;total;;944881;3946.88;3628.6
+Tecnico de enfermagem;raca;Amarela;9060;3924.0;3629.43
+Tecnico de enfermagem;raca;Branca;391798;4198.77;3794.86
+Tecnico de enfermagem;raca;Indigena;4845;3804.84;3633.6
+Tecnico de enfermagem;raca;Nao identificado;16950;3966.29;3634.13
+Tecnico de enfermagem;raca;Parda;434516;3725.49;3465.99
+Tecnico de enfermagem;raca;Preta;87712;3924.96;3594.36
+Tecnico de enfermagem;sexo;Feminino;803799;3917.9;3621.3
+Tecnico de enfermagem;sexo;Masculino;141082;4111.98;3678.18
+Tecnico de enfermagem;sexo_raca;Feminino / Amarela;7941;3900.86;3628.6
+Tecnico de enfermagem;sexo_raca;Feminino / Branca;335946;4166.6;3781.55
+Tecnico de enfermagem;sexo_raca;Feminino / Indigena;3408;3845.94;3633.6
+Tecnico de enfermagem;sexo_raca;Feminino / Nao identificado;14889;3950.58;3635.56
+Tecnico de enfermagem;sexo_raca;Feminino / Parda;369465;3697.21;3445.83
+Tecnico de enfermagem;sexo_raca;Feminino / Preta;72150;3888.58;3571.28
+Tecnico de enfermagem;sexo_raca;Masculino / Amarela;1119;4088.18;3764.03
+Tecnico de enfermagem;sexo_raca;Masculino / Branca;55852;4392.27;3891.19
+Tecnico de enfermagem;sexo_raca;Masculino / Indigena;1437;3707.36;3633.6
+Tecnico de enfermagem;sexo_raca;Masculino / Nao identificado;2061;4079.8;3629.93
+Tecnico de enfermagem;sexo_raca;Masculino / Parda;65051;3886.09;3552.31
+Tecnico de enfermagem;sexo_raca;Masculino / Preta;15562;4093.61;3663.14
+Tecnico de enfermagem;uf;AC;1920;3627.08;3542.0
+Tecnico de enfermagem;uf;AL;7309;2941.93;2778.08
+Tecnico de enfermagem;uf;AM;18511;3407.2;3325.0
+Tecnico de enfermagem;uf;AP;3799;4866.01;4492.27
+Tecnico de enfermagem;uf;BA;58038;3560.72;3378.02
+Tecnico de enfermagem;uf;CE;28516;3732.1;3545.22
+Tecnico de enfermagem;uf;DF;35406;5283.99;4151.43
+Tecnico de enfermagem;uf;ES;21470;3600.07;3488.97
+Tecnico de enfermagem;uf;GO;26606;3780.89;3621.7
+Tecnico de enfermagem;uf;MA;21783;2797.9;2233.82
+Tecnico de enfermagem;uf;MG;98365;3936.81;3755.41
+Tecnico de enfermagem;uf;MS;11464;4059.01;3515.02
+Tecnico de enfermagem;uf;MT;16136;4245.12;3375.58
+Tecnico de enfermagem;uf;PA;27668;3541.29;3275.34
+Tecnico de enfermagem;uf;PB;11364;3835.27;3673.08
+Tecnico de enfermagem;uf;PE;46484;3523.79;3312.1
+Tecnico de enfermagem;uf;PI;12412;3372.3;3058.4
+Tecnico de enfermagem;uf;PR;53150;4070.28;3474.82
+Tecnico de enfermagem;uf;RJ;82690;3253.29;2996.84
+Tecnico de enfermagem;uf;RN;12546;2950.82;2916.24
+Tecnico de enfermagem;uf;RO;5726;3824.04;3628.6
+Tecnico de enfermagem;uf;RR;4118;4627.9;4454.05
+Tecnico de enfermagem;uf;RS;65384;4443.96;3983.11
+Tecnico de enfermagem;uf;SC;40395;5002.27;4394.16
+Tecnico de enfermagem;uf;SE;8267;3439.01;3232.75
+Tecnico de enfermagem;uf;SP;217354;4223.38;3918.34
+Tecnico de enfermagem;uf;TO;7999;3557.56;3326.33
