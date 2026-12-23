@@ -1,0 +1,36 @@
+﻿agravo;agravo_nome;ano;situacao;total_notificacoes;sem_ocupacao;pct_sem_ocupacao
+ACBI;Acidente com material biológico;2019;final;68766;8322;12.1
+ACBI;Acidente com material biológico;2020;final;55699;4302;7.72
+ACBI;Acidente com material biológico;2021;final;68097;6222;9.14
+ACBI;Acidente com material biológico;2022;final;71333;6869;9.63
+ACBI;Acidente com material biológico;2023;preliminar;80099;7890;9.85
+ACBI;Acidente com material biológico;2024;preliminar;89643;7696;8.59
+ACBI;Acidente com material biológico;2025;preliminar;100766;8736;8.67
+ACGR;Acidente de trabalho grave;2019;final;116388;5239;4.5
+ACGR;Acidente de trabalho grave;2020;final;167290;8722;5.21
+ACGR;Acidente de trabalho grave;2021;final;224051;10853;4.84
+ACGR;Acidente de trabalho grave;2022;final;311221;11352;3.65
+ACGR;Acidente de trabalho grave;2023;preliminar;453832;16517;3.64
+ACGR;Acidente de trabalho grave;2024;preliminar;526139;18517;3.52
+ACGR;Acidente de trabalho grave;2025;preliminar;647213;22925;3.54
+LERD;LER/DORT;2019;final;7632;173;2.27
+LERD;LER/DORT;2020;final;4360;139;3.19
+LERD;LER/DORT;2021;final;5853;170;2.9
+LERD;LER/DORT;2022;final;7914;320;4.04
+LERD;LER/DORT;2023;preliminar;13133;592;4.51
+LERD;LER/DORT;2024;preliminar;14124;303;2.15
+LERD;LER/DORT;2025;preliminar;15507;528;3.4
+MENT;Transtorno mental relacionado ao trabalho;2019;final;2379;91;3.83
+MENT;Transtorno mental relacionado ao trabalho;2020;final;1283;49;3.82
+MENT;Transtorno mental relacionado ao trabalho;2021;final;1894;76;4.01
+MENT;Transtorno mental relacionado ao trabalho;2022;final;2616;71;2.71
+MENT;Transtorno mental relacionado ao trabalho;2023;preliminar;4013;146;3.64
+MENT;Transtorno mental relacionado ao trabalho;2024;preliminar;5077;96;1.89
+MENT;Transtorno mental relacionado ao trabalho;2025;preliminar;6353;163;2.57
+VIOL;Violência interpessoal/autoprovocada;2019;final;4300;2356;54.79
+VIOL;Violência interpessoal/autoprovocada;2020;final;3091;1867;60.4
+VIOL;Violência interpessoal/autoprovocada;2021;final;3668;2288;62.38
+VIOL;Violência interpessoal/autoprovocada;2022;final;5100;2675;52.45
+VIOL;Violência interpessoal/autoprovocada;2023;final;8122;3842;47.3
+VIOL;Violência interpessoal/autoprovocada;2024;final;8336;3945;47.32
+VIOL;Violência interpessoal/autoprovocada;2025;preliminar;11832;5221;44.13

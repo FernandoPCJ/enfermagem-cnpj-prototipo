@@ -1,0 +1,127 @@
+﻿agravo;agravo_nome;ano;situacao;categoria;notificacoes;notificacoes_do_agravo_no_ano;pct_do_agravo_no_ano
+ACBI;Acidente com material biológico;2019;final;Auxiliar de enfermagem;4042;68766;5.88
+ACBI;Acidente com material biológico;2019;final;Enfermeiro;5388;68766;7.84
+ACBI;Acidente com material biológico;2019;final;Outros 3222 (instrumentador etc.);347;68766;0.5
+ACBI;Acidente com material biológico;2019;final;Tecnico de enfermagem;26195;68766;38.09
+ACBI;Acidente com material biológico;2020;final;Auxiliar de enfermagem;3295;55699;5.92
+ACBI;Acidente com material biológico;2020;final;Enfermeiro;5498;55699;9.87
+ACBI;Acidente com material biológico;2020;final;Outros 3222 (instrumentador etc.);218;55699;0.39
+ACBI;Acidente com material biológico;2020;final;Tecnico de enfermagem;22051;55699;39.59
+ACBI;Acidente com material biológico;2021;final;Auxiliar de enfermagem;3893;68097;5.72
+ACBI;Acidente com material biológico;2021;final;Enfermeiro;6772;68097;9.94
+ACBI;Acidente com material biológico;2021;final;Outros 3222 (instrumentador etc.);188;68097;0.28
+ACBI;Acidente com material biológico;2021;final;Tecnico de enfermagem;27419;68097;40.26
+ACBI;Acidente com material biológico;2022;final;Auxiliar de enfermagem;3488;71333;4.89
+ACBI;Acidente com material biológico;2022;final;Enfermeiro;6537;71333;9.16
+ACBI;Acidente com material biológico;2022;final;Outros 3222 (instrumentador etc.);260;71333;0.36
+ACBI;Acidente com material biológico;2022;final;Tecnico de enfermagem;28206;71333;39.54
+ACBI;Acidente com material biológico;2023;preliminar;Auxiliar de enfermagem;3602;80099;4.5
+ACBI;Acidente com material biológico;2023;preliminar;Enfermeiro;7300;80099;9.11
+ACBI;Acidente com material biológico;2023;preliminar;Outros 3222 (instrumentador etc.);350;80099;0.44
+ACBI;Acidente com material biológico;2023;preliminar;Tecnico de enfermagem;31931;80099;39.86
+ACBI;Acidente com material biológico;2024;preliminar;Auxiliar de enfermagem;4106;89643;4.58
+ACBI;Acidente com material biológico;2024;preliminar;Enfermeiro;7954;89643;8.87
+ACBI;Acidente com material biológico;2024;preliminar;Outros 3222 (instrumentador etc.);461;89643;0.51
+ACBI;Acidente com material biológico;2024;preliminar;Tecnico de enfermagem;36038;89643;40.2
+ACBI;Acidente com material biológico;2025;preliminar;Auxiliar de enfermagem;3972;100766;3.94
+ACBI;Acidente com material biológico;2025;preliminar;Enfermeiro;9306;100766;9.24
+ACBI;Acidente com material biológico;2025;preliminar;Outros 3222 (instrumentador etc.);514;100766;0.51
+ACBI;Acidente com material biológico;2025;preliminar;Tecnico de enfermagem;39741;100766;39.44
+ACGR;Acidente de trabalho grave;2019;final;Auxiliar de enfermagem;792;116388;0.68
+ACGR;Acidente de trabalho grave;2019;final;Enfermeiro;609;116388;0.52
+ACGR;Acidente de trabalho grave;2019;final;Outros 3222 (instrumentador etc.);12;116388;0.01
+ACGR;Acidente de trabalho grave;2019;final;Tecnico de enfermagem;1778;116388;1.53
+ACGR;Acidente de trabalho grave;2020;final;Auxiliar de enfermagem;1792;167290;1.07
+ACGR;Acidente de trabalho grave;2020;final;Enfermeiro;5270;167290;3.15
+ACGR;Acidente de trabalho grave;2020;final;Outros 3222 (instrumentador etc.);16;167290;0.01
+ACGR;Acidente de trabalho grave;2020;final;Tecnico de enfermagem;13143;167290;7.86
+ACGR;Acidente de trabalho grave;2021;final;Auxiliar de enfermagem;1664;224051;0.74
+ACGR;Acidente de trabalho grave;2021;final;Enfermeiro;4454;224051;1.99
+ACGR;Acidente de trabalho grave;2021;final;Outros 3222 (instrumentador etc.);21;224051;0.01
+ACGR;Acidente de trabalho grave;2021;final;Tecnico de enfermagem;12151;224051;5.42
+ACGR;Acidente de trabalho grave;2022;final;Auxiliar de enfermagem;2730;311221;0.88
+ACGR;Acidente de trabalho grave;2022;final;Enfermeiro;5118;311221;1.64
+ACGR;Acidente de trabalho grave;2022;final;Outros 3222 (instrumentador etc.);28;311221;0.01
+ACGR;Acidente de trabalho grave;2022;final;Tecnico de enfermagem;12694;311221;4.08
+ACGR;Acidente de trabalho grave;2023;preliminar;Auxiliar de enfermagem;2000;453832;0.44
+ACGR;Acidente de trabalho grave;2023;preliminar;Enfermeiro;3899;453832;0.86
+ACGR;Acidente de trabalho grave;2023;preliminar;Outros 3222 (instrumentador etc.);56;453832;0.01
+ACGR;Acidente de trabalho grave;2023;preliminar;Tecnico de enfermagem;12458;453832;2.75
+ACGR;Acidente de trabalho grave;2024;preliminar;Auxiliar de enfermagem;2607;526139;0.5
+ACGR;Acidente de trabalho grave;2024;preliminar;Enfermeiro;4505;526139;0.86
+ACGR;Acidente de trabalho grave;2024;preliminar;Outros 3222 (instrumentador etc.);51;526139;0.01
+ACGR;Acidente de trabalho grave;2024;preliminar;Tecnico de enfermagem;15286;526139;2.91
+ACGR;Acidente de trabalho grave;2025;preliminar;Auxiliar de enfermagem;2532;647213;0.39
+ACGR;Acidente de trabalho grave;2025;preliminar;Enfermeiro;5271;647213;0.81
+ACGR;Acidente de trabalho grave;2025;preliminar;Outros 3222 (instrumentador etc.);77;647213;0.01
+ACGR;Acidente de trabalho grave;2025;preliminar;Tecnico de enfermagem;18486;647213;2.86
+LERD;LER/DORT;2019;final;Auxiliar de enfermagem;27;7632;0.35
+LERD;LER/DORT;2019;final;Enfermeiro;34;7632;0.45
+LERD;LER/DORT;2019;final;Tecnico de enfermagem;147;7632;1.93
+LERD;LER/DORT;2020;final;Auxiliar de enfermagem;21;4360;0.48
+LERD;LER/DORT;2020;final;Enfermeiro;18;4360;0.41
+LERD;LER/DORT;2020;final;Tecnico de enfermagem;90;4360;2.06
+LERD;LER/DORT;2021;final;Auxiliar de enfermagem;25;5853;0.43
+LERD;LER/DORT;2021;final;Enfermeiro;20;5853;0.34
+LERD;LER/DORT;2021;final;Tecnico de enfermagem;95;5853;1.62
+LERD;LER/DORT;2022;final;Auxiliar de enfermagem;18;7914;0.23
+LERD;LER/DORT;2022;final;Enfermeiro;40;7914;0.51
+LERD;LER/DORT;2022;final;Outros 3222 (instrumentador etc.);2;7914;0.03
+LERD;LER/DORT;2022;final;Tecnico de enfermagem;128;7914;1.62
+LERD;LER/DORT;2023;preliminar;Auxiliar de enfermagem;41;13133;0.31
+LERD;LER/DORT;2023;preliminar;Enfermeiro;62;13133;0.47
+LERD;LER/DORT;2023;preliminar;Outros 3222 (instrumentador etc.);1;13133;0.01
+LERD;LER/DORT;2023;preliminar;Tecnico de enfermagem;170;13133;1.29
+LERD;LER/DORT;2024;preliminar;Auxiliar de enfermagem;48;14124;0.34
+LERD;LER/DORT;2024;preliminar;Enfermeiro;66;14124;0.47
+LERD;LER/DORT;2024;preliminar;Tecnico de enfermagem;200;14124;1.42
+LERD;LER/DORT;2025;preliminar;Auxiliar de enfermagem;32;15507;0.21
+LERD;LER/DORT;2025;preliminar;Enfermeiro;73;15507;0.47
+LERD;LER/DORT;2025;preliminar;Tecnico de enfermagem;277;15507;1.79
+MENT;Transtorno mental relacionado ao trabalho;2019;final;Auxiliar de enfermagem;25;2379;1.05
+MENT;Transtorno mental relacionado ao trabalho;2019;final;Enfermeiro;61;2379;2.56
+MENT;Transtorno mental relacionado ao trabalho;2019;final;Outros 3222 (instrumentador etc.);1;2379;0.04
+MENT;Transtorno mental relacionado ao trabalho;2019;final;Tecnico de enfermagem;181;2379;7.61
+MENT;Transtorno mental relacionado ao trabalho;2020;final;Auxiliar de enfermagem;20;1283;1.56
+MENT;Transtorno mental relacionado ao trabalho;2020;final;Enfermeiro;50;1283;3.9
+MENT;Transtorno mental relacionado ao trabalho;2020;final;Tecnico de enfermagem;58;1283;4.52
+MENT;Transtorno mental relacionado ao trabalho;2021;final;Auxiliar de enfermagem;13;1894;0.69
+MENT;Transtorno mental relacionado ao trabalho;2021;final;Enfermeiro;63;1894;3.33
+MENT;Transtorno mental relacionado ao trabalho;2021;final;Tecnico de enfermagem;108;1894;5.7
+MENT;Transtorno mental relacionado ao trabalho;2022;final;Auxiliar de enfermagem;23;2616;0.88
+MENT;Transtorno mental relacionado ao trabalho;2022;final;Enfermeiro;78;2616;2.98
+MENT;Transtorno mental relacionado ao trabalho;2022;final;Tecnico de enfermagem;124;2616;4.74
+MENT;Transtorno mental relacionado ao trabalho;2023;preliminar;Auxiliar de enfermagem;34;4013;0.85
+MENT;Transtorno mental relacionado ao trabalho;2023;preliminar;Enfermeiro;147;4013;3.66
+MENT;Transtorno mental relacionado ao trabalho;2023;preliminar;Outros 3222 (instrumentador etc.);2;4013;0.05
+MENT;Transtorno mental relacionado ao trabalho;2023;preliminar;Tecnico de enfermagem;177;4013;4.41
+MENT;Transtorno mental relacionado ao trabalho;2024;preliminar;Auxiliar de enfermagem;23;5077;0.45
+MENT;Transtorno mental relacionado ao trabalho;2024;preliminar;Enfermeiro;178;5077;3.51
+MENT;Transtorno mental relacionado ao trabalho;2024;preliminar;Tecnico de enfermagem;254;5077;5.0
+MENT;Transtorno mental relacionado ao trabalho;2025;preliminar;Auxiliar de enfermagem;39;6353;0.61
+MENT;Transtorno mental relacionado ao trabalho;2025;preliminar;Enfermeiro;262;6353;4.12
+MENT;Transtorno mental relacionado ao trabalho;2025;preliminar;Outros 3222 (instrumentador etc.);2;6353;0.03
+MENT;Transtorno mental relacionado ao trabalho;2025;preliminar;Tecnico de enfermagem;330;6353;5.19
+VIOL;Violência interpessoal/autoprovocada;2019;final;Auxiliar de enfermagem;70;4300;1.63
+VIOL;Violência interpessoal/autoprovocada;2019;final;Enfermeiro;139;4300;3.23
+VIOL;Violência interpessoal/autoprovocada;2019;final;Outros 3222 (instrumentador etc.);1;4300;0.02
+VIOL;Violência interpessoal/autoprovocada;2019;final;Tecnico de enfermagem;208;4300;4.84
+VIOL;Violência interpessoal/autoprovocada;2020;final;Auxiliar de enfermagem;60;3091;1.94
+VIOL;Violência interpessoal/autoprovocada;2020;final;Enfermeiro;84;3091;2.72
+VIOL;Violência interpessoal/autoprovocada;2020;final;Tecnico de enfermagem;116;3091;3.75
+VIOL;Violência interpessoal/autoprovocada;2021;final;Auxiliar de enfermagem;55;3668;1.5
+VIOL;Violência interpessoal/autoprovocada;2021;final;Enfermeiro;137;3668;3.74
+VIOL;Violência interpessoal/autoprovocada;2021;final;Tecnico de enfermagem;127;3668;3.46
+VIOL;Violência interpessoal/autoprovocada;2022;final;Auxiliar de enfermagem;81;5100;1.59
+VIOL;Violência interpessoal/autoprovocada;2022;final;Enfermeiro;215;5100;4.22
+VIOL;Violência interpessoal/autoprovocada;2022;final;Tecnico de enfermagem;264;5100;5.18
+VIOL;Violência interpessoal/autoprovocada;2023;final;Auxiliar de enfermagem;137;8122;1.69
+VIOL;Violência interpessoal/autoprovocada;2023;final;Enfermeiro;375;8122;4.62
+VIOL;Violência interpessoal/autoprovocada;2023;final;Tecnico de enfermagem;536;8122;6.6
+VIOL;Violência interpessoal/autoprovocada;2024;final;Auxiliar de enfermagem;136;8336;1.63
+VIOL;Violência interpessoal/autoprovocada;2024;final;Enfermeiro;394;8336;4.73
+VIOL;Violência interpessoal/autoprovocada;2024;final;Tecnico de enfermagem;569;8336;6.83
+VIOL;Violência interpessoal/autoprovocada;2025;preliminar;Auxiliar de enfermagem;198;11832;1.67
+VIOL;Violência interpessoal/autoprovocada;2025;preliminar;Enfermeiro;650;11832;5.49
+VIOL;Violência interpessoal/autoprovocada;2025;preliminar;Outros 3222 (instrumentador etc.);3;11832;0.03
+VIOL;Violência interpessoal/autoprovocada;2025;preliminar;Tecnico de enfermagem;942;11832;7.96

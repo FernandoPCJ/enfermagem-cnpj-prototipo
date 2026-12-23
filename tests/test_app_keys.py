@@ -172,7 +172,8 @@ class TestKeysEstaticas:
         """Se uma aba parar de aparecer aqui, o detector cegou."""
         chaves = {chave for _, chave, _ in keys_literais}
         for prefixo in ("visao_", "territorio_", "perfil_", "evolucao_",
-                        "dicionario_", "sidebar_", "cruzamento_", "rais_"):
+                        "dicionario_", "sidebar_", "cruzamento_", "rais_",
+                        "sinan_"):
             assert any(c.startswith(prefixo) for c in chaves), prefixo
 
     def test_o_app_tem_elementos_com_id(self, chamadas):
@@ -235,7 +236,7 @@ class TestKeysEstaticas:
     def test_key_de_grafico_tem_prefixo_da_aba(self, arvore):
         prefixos = ("visao_", "territorio_", "perfil_", "evolucao_",
                     "dicionario_", "sidebar_", "filtro_", "cruzamento_",
-                    "cnes_", "rais_")
+                    "cnes_", "rais_", "sinan_")
         fora_do_padrao = []
         for no in ast.walk(arvore):
             if (isinstance(no, ast.Call) and isinstance(no.func, ast.Name)
@@ -1559,13 +1560,14 @@ class TestCartoesDoBlocoPJ:
     def test_a_razao_tem_uma_casa_decimal(self):
         """12,5 vezes, não 13×: arredondar para inteiro perdia a proporção.
 
-        Lê o código-fonte do bloco, não o AST: o `:.1f` é format spec de uma
-        f-string e não aparece como constante de texto.
+        Desde 23/12 sai por `decimal_br`, que tem uma casa por padrão — antes
+        era `:.1f`, que mostrava 12.5 com ponto.
         """
         fonte = APP.read_text(encoding="utf-8")
         bloco = fonte[fonte.index("def _pejotizacao"):
                       fonte.index("def _pj_por_uf")]
-        assert "terceira / pj:.1f} vezes" in bloco
+        assert "decimal_br(terceira / pj)" in bloco
+        assert ":.1f" not in bloco, "voltou a montar o número com ponto"
         assert "×" not in bloco
 
 
@@ -1849,3 +1851,517 @@ class TestRotulosDosTestesNaoEnvelhecem:
         for funcao in ("_cartoes_cnes", "_cartoes_rais", "_pejotizacao"):
             rotulos = rotulos_de_cartao(funcao)
             assert len(set(rotulos)) == len(rotulos), (funcao, rotulos)
+
+
+class TestAbaSinan:
+    """A aba de saúde do trabalhador (SINAN)."""
+
+    def _funcao(self, arvore, nome: str):
+        for no in ast.walk(arvore):
+            if isinstance(no, ast.FunctionDef) and no.name == nome:
+                return no
+        return None
+
+    def _chamadas_de(self, no, nome: str) -> list[ast.Call]:
+        return [c for c in ast.walk(no)
+                if isinstance(c, ast.Call) and isinstance(c.func, ast.Name)
+                and c.func.id == nome]
+
+    def _textos(self, no) -> str:
+        return " ".join(c.value for c in ast.walk(no)
+                        if isinstance(c, ast.Constant)
+                        and isinstance(c.value, str))
+
+    def _todo_texto_do_app(self) -> str:
+        """Todas as strings do app.py montadas, com espaços normalizados.
+
+        Buscar frase no arquivo cru falha quando ela é quebrada em várias
+        linhas — foi o que aconteceu duas vezes com as notas desta aba.
+        """
+        arvore = ast.parse(APP.read_text(encoding="utf-8"))
+        textos = [no.value for no in ast.walk(arvore)
+                  if isinstance(no, ast.Constant) and isinstance(no.value, str)]
+        return " ".join(" ".join(t.split()) for t in textos)
+
+    # ---------------- cartões ----------------
+
+    def test_os_tres_cartoes_existem(self, arvore):
+        rotulos = rotulos_de_cartao("_cartoes_sinan")
+        assert len(rotulos) == 3, rotulos
+
+    def test_o_cartao_de_agravos_nao_e_numero_fixo(self, arvore):
+        """5 vem de len(AGRAVOS), não escrito à mão."""
+        fonte = ast.dump(self._funcao(arvore, "_cartoes_sinan"))
+        assert "AGRAVOS" in fonte
+
+    # ---------------- vocabulário ----------------
+
+    FUNCOES_DA_ABA = (
+        "aba_saude_do_trabalhador", "_cartoes_sinan", "_participacao_por_ano",
+        "_acbi_por_categoria", "_acbi_por_uf", "_acbi_evolucao",
+        "_doencas_por_ano", "_perfil_sinan", "_violencia_sinan",
+        "_completude_viol", "_rodape_sinan",
+    )
+
+    def test_a_aba_fala_em_notificacoes(self, arvore):
+        texto = "".join(self._textos(self._funcao(arvore, f))
+                        for f in self.FUNCOES_DA_ABA)
+        assert "notificaç" in texto.lower()
+
+    # "caso" pode aparecer de três jeitos legítimos, e só desses três:
+    #   "casos notificados"      — a unidade, dita por extenso
+    #   "não caso", "não casos"  — a negação que define a unidade
+    #   "caso não notificado"    — o que a base não enxerga
+    # Qualquer outro uso trata notificação como caso, que é o erro.
+    USOS_PERMITIDOS = (
+        r"casos? notificados?",
+        r"não\s+casos?",
+        r"caso não notificado",
+    )
+
+    def test_a_aba_nao_chama_de_caso(self, arvore):
+        """O SINAN conta notificação.
+
+        Chamar de caso afirma duas coisas erradas de uma vez: que o caso
+        existiu como notificado e que não houve outro sem notificação. As
+        frases que NEGAM isso são o contrário do erro, e por isso passam —
+        são as sentenças que cumprem a regra, não que a quebram.
+        """
+        import re
+
+        for nome in self.FUNCOES_DA_ABA:
+            texto = self._textos(self._funcao(arvore, nome))
+            for permitido in self.USOS_PERMITIDOS:
+                texto = re.sub(permitido, "", texto, flags=re.I)
+            achados = re.findall(r"\bcasos?\b", texto, flags=re.I)
+            assert not achados, f"{nome}: diz {achados}"
+
+    def test_o_detector_de_caso_pega_o_uso_errado(self):
+        """Sem isto, a lista de permitidos poderia esvaziar o teste."""
+        import re
+
+        frase = "foram 500 casos de acidente neste ano"
+        for permitido in self.USOS_PERMITIDOS:
+            frase = re.sub(permitido, "", frase, flags=re.I)
+        assert re.findall(r"\bcasos?\b", frase, flags=re.I)
+
+    def test_a_aba_define_a_unidade(self, arvore):
+        """Não basta evitar "casos": tem de dizer o que a base conta."""
+        texto = "".join(self._textos(self._funcao(arvore, f))
+                        for f in self.FUNCOES_DA_ABA).lower()
+        assert "não caso" in texto or "não casos" in texto
+
+    # ---------------- regras dos gráficos ----------------
+
+    def test_nenhum_grafico_de_pizza(self, arvore):
+        for nome in self.FUNCOES_DA_ABA:
+            funcao = self._funcao(arvore, nome)
+            for chamada in ast.walk(funcao):
+                if (isinstance(chamada, ast.Call)
+                        and isinstance(chamada.func, ast.Attribute)):
+                    assert chamada.func.attr not in ("pie", "sunburst"), nome
+
+    def test_todo_grafico_diz_que_pergunta_responde(self, arvore):
+        """Cada bloco tem a linha "Responde: Eixo 1 · P…"."""
+        blocos = ("_participacao_por_ano", "_acbi_por_categoria",
+                  "_acbi_por_uf", "_acbi_evolucao", "_doencas_por_ano",
+                  "_perfil_sinan", "_violencia_sinan", "_completude_viol")
+        for nome in blocos:
+            funcao = self._funcao(arvore, nome)
+            assert self._chamadas_de(funcao, "_responde"), (
+                f"{nome} não diz qual pergunta responde")
+
+    @pytest.mark.parametrize("bloco,pergunta", [
+        ("_participacao_por_ano", "P 4.6 e P 4.1"),
+        ("_acbi_por_categoria", "P 4.6"),
+        ("_acbi_por_uf", "P 4.6"), ("_acbi_evolucao", "P 4.6"),
+        ("_doencas_por_ano", "P 4.1"), ("_perfil_sinan", "P 4.1"),
+        ("_violencia_sinan", "P 4.8"), ("_completude_viol", "P 4.8"),
+    ])
+    def test_a_pergunta_de_cada_bloco(self, arvore, bloco, pergunta):
+        chamada = self._chamadas_de(self._funcao(arvore, bloco), "_responde")[0]
+        assert chamada.args[0].value == pergunta
+
+    def test_nao_divide_por_outra_base(self, arvore):
+        """O denominador é sempre o total do próprio agravo no SINAN."""
+        for nome in self.FUNCOES_DA_ABA:
+            fonte = ast.dump(self._funcao(arvore, nome))
+            for outra in ("rais_agregados", "cnes_publicacao", "cofen"):
+                assert outra not in fonte, f"{nome} usa {outra}"
+
+    def test_o_acgr_tem_a_nota_de_mudanca_de_patamar(self, arvore):
+        aba = ast.dump(self._funcao(arvore, "aba_saude_do_trabalhador"))
+        assert "_nota_do_acgr" in aba
+        montado = self._todo_texto_do_app()
+        assert "não interpretar como aumento real de acidentes" in montado
+
+    def test_a_nota_do_acgr_tem_os_numeros_da_base(self, arvore):
+        """Os números da nota saem dos CSV: 1.778 em 2019, 12.151 a 18.486."""
+        montado = self._todo_texto_do_app()
+        assert "cerca de 1,8 mil em 2019" in montado
+        assert "12 a 18,5 mil por ano" in montado
+
+    def test_a_nota_do_acgr_aparece_junto_do_grafico(self, arvore):
+        """Nota solta no fim da aba ninguém lê."""
+        aba = self._funcao(arvore, "aba_saude_do_trabalhador")
+        chamadas = [c.func.id for c in ast.walk(aba)
+                    if isinstance(c, ast.Call) and isinstance(c.func, ast.Name)]
+        assert chamadas.index("_nota_do_acgr") == chamadas.index(
+            "_participacao_por_ano") + 1
+
+    # ---------------- preliminares ----------------
+
+    def test_os_preliminares_sao_marcados(self, arvore):
+        aba = ast.dump(self._funcao(arvore, "aba_saude_do_trabalhador"))
+        assert "anos_preliminares" in aba
+
+    def test_os_anos_preliminares_nao_sao_fixos(self, arvore):
+        """Vêm da coluna `situacao`: o corte muda por agravo e a cada
+        atualização do DATASUS."""
+        texto = APP.read_text(encoding="utf-8")
+        assert "sinan_agregados.anos_preliminares()" in texto
+        for ano in ("2023", "2024", "2025"):
+            assert f'preliminares = {{"{ano}"' not in texto
+
+    def test_ha_legenda_de_preliminar(self, arvore):
+        funcao = self._funcao(arvore, "_legenda_preliminar")
+        assert funcao is not None
+        assert "preliminar" in self._textos(funcao).lower()
+
+    # ---------------- o card duplo da violência ----------------
+
+    def test_a_violencia_mostra_os_dois_percentuais(self, arvore):
+        """O teste que mais importa desta aba.
+
+        Metade das notificações do VIOL não tem ocupação, então os dois
+        denominadores dão números muito diferentes. Mostrar só um escolhe a
+        conclusão.
+        """
+        funcao = self._funcao(arvore, "_violencia_sinan")
+        fonte = ast.dump(funcao)
+        assert "pct_sobre_todas" in fonte
+        assert "pct_sobre_com_ocupacao" in fonte
+
+    def test_a_violencia_usa_os_dois_denominadores(self, arvore):
+        """Os dois aparecem juntos na mesma frase, não em telas separadas."""
+        funcao = self._funcao(arvore, "_violencia_sinan")
+        for chamada in ast.walk(funcao):
+            if (isinstance(chamada, ast.Call)
+                    and isinstance(chamada.func, ast.Attribute)
+                    and chamada.func.attr == "info"):
+                fonte = ast.dump(chamada)
+                assert "pct_sobre_todas" in fonte, "a frase cita só um número"
+                assert "pct_sobre_com_ocupacao" in fonte
+                return
+        pytest.fail("falta a frase com os dois percentuais")
+
+    def test_os_numeros_da_violencia_nao_sao_fixos(self, arvore):
+        """12,4% e 24,7% têm de vir dos CSV, não do código."""
+        texto = APP.read_text(encoding="utf-8")
+        for fixo in ("12,4%", "24,7%", "12.4%", "24.7%"):
+            assert fixo not in texto, f"número fixo no código: {fixo}"
+
+    def test_a_completude_do_viol_tem_a_nota(self, arvore):
+        assert "não deve ser lida como crescimento da violência" in (
+            self._todo_texto_do_app())
+
+    # ---------------- rodapé ----------------
+
+    def test_o_rodape_tem_fonte_periodo_e_cbo(self, arvore):
+        texto = self._textos(self._funcao(arvore, "_rodape_sinan"))
+        for termo in ("SINAN", "DATASUS", "ftp.datasus.gov.br", "2019",
+                      "PRELIMINAR", "223505", "223570"):
+            assert termo in texto, termo
+
+    def test_o_rodape_traz_a_completude(self, arvore):
+        fonte = ast.dump(self._funcao(arvore, "_rodape_sinan"))
+        assert "pct_sem_ocupacao" in fonte
+
+    # ---------------- aviso amigável ----------------
+
+    def test_a_aba_trata_sinan_indisponivel(self, arvore):
+        """Esquema inesperado não pode derrubar o app inteiro."""
+        main = self._funcao(arvore, "main")
+        fonte = ast.dump(main)
+        assert "SinanIndisponivel" in fonte
+
+    def test_a_aba_so_aparece_com_os_dados(self, arvore):
+        fonte = ast.dump(self._funcao(arvore, "main"))
+        assert "existe" in fonte
+
+    # As keys do perfil saem de um laço sobre uma tupla, então o detector de
+    # keys literais não as vê — mesmo caso das roscas de sexo da aba RAIS.
+    # Quem garante a unicidade é este teste.
+    KEYS_DO_PERFIL = ("sinan_perfil_sexo", "sinan_perfil_faixa",
+                      "sinan_perfil_raca")
+
+    def test_os_tres_recortes_do_perfil_tem_key_propria(self, arvore):
+        funcao = self._funcao(arvore, "_perfil_sinan")
+        literais = [c.value for c in ast.walk(funcao)
+                    if isinstance(c, ast.Constant)
+                    and isinstance(c.value, str)
+                    and c.value.startswith("sinan_")]
+        for chave in self.KEYS_DO_PERFIL:
+            assert chave in literais, f"falta a key {chave}"
+        assert len(set(literais)) == len(literais), f"key repetida: {literais}"
+
+    def test_as_keys_do_perfil_nao_colidem_com_as_outras(self, keys_literais):
+        outras = {chave for _, chave, _ in keys_literais}
+        for chave in self.KEYS_DO_PERFIL:
+            assert chave not in outras, chave
+
+    def test_o_perfil_desenha_os_tres_recortes(self, arvore):
+        """Sexo, faixa etária e raça/cor — os três do Canvas 4.1."""
+        funcao = self._funcao(arvore, "_perfil_sinan")
+        fonte = ast.dump(funcao)
+        for recorte in ("por_sexo", "por_faixa_etaria", "por_raca"):
+            assert recorte in fonte, recorte
+
+    # ---------------- formato brasileiro ----------------
+
+    def test_nenhum_percentual_da_aba_sai_com_ponto(self, arvore):
+        """52.6% é formato inglês. Na aba tem de sair 52,6%.
+
+        O `separators=",."` resolve eixo e hover do plotly; o que é montado em
+        Python precisa de `pct_br`.
+        """
+        import re
+
+        for nome in self.FUNCOES_DA_ABA:
+            funcao = self._funcao(arvore, nome)
+            # Styler.format("{:.1f}%", decimal=",") já sai em pt-BR: a
+            # vírgula vem do kwarg, não do spec, então a string é liberada.
+            liberadas = set()
+            for chamada in ast.walk(funcao):
+                if (isinstance(chamada, ast.Call)
+                        and isinstance(chamada.func, ast.Attribute)
+                        and chamada.func.attr == "format"
+                        and any(kw.arg == "decimal"
+                                and getattr(kw.value, "value", None) == ","
+                                for kw in chamada.keywords)):
+                    liberadas |= {id(a) for a in ast.walk(chamada)
+                                  if isinstance(a, ast.Constant)}
+            for no in ast.walk(funcao):
+                if not (isinstance(no, ast.Constant)
+                        and isinstance(no.value, str)):
+                    continue
+                if id(no) in liberadas:
+                    continue
+                # "%{y:.1f}%" é template do plotly, não f-string do Python: o
+                # separators=",." já o renderiza com vírgula.
+                if "%{" in no.value:
+                    continue
+                assert not re.search(r":\.\d+f\}?%", no.value), (
+                    f"{nome}: percentual com ponto em {no.value!r} — "
+                    f"use pct_br, ou decimal=\",\" no Styler")
+            # f-string: o format spec fica fora da Constant
+            for no in ast.walk(funcao):
+                if isinstance(no, ast.FormattedValue) and no.format_spec:
+                    spec = ast.unparse(no.format_spec)
+                    assert not re.search(r"\.\d+f", spec), (
+                        f"{nome}: f-string com ponto decimal — use pct_br")
+
+    def test_o_detector_de_ponto_decimal_funciona(self):
+        """Sem isto, a exceção do plotly poderia cegar o teste inteiro."""
+        import re
+
+        assert re.search(r":\.\d+f\}?%", 'f"{pct:.1f}%"')
+        assert re.search(r":\.\d+f\}?%", '{:.1f}%')
+
+    def test_a_tabela_do_rodape_sai_em_pt_br(self, arvore):
+        """O Styler do pandas não segue o separators do plotly."""
+        fonte = ast.unparse(self._funcao(arvore, "_rodape_sinan"))
+        assert "decimal=','" in fonte.replace('"', "'")
+
+    def test_o_separators_vem_do_mostra_grafico(self, arvore):
+        """Aplicado no gargalo, não figura a figura.
+
+        Antes estava em 7 funções da aba SINAN e faltava em 16 figuras das
+        outras abas. Como todo gráfico passa pelo `mostra_grafico`, aplicar
+        ali cobre o app inteiro e não depende de alguém lembrar.
+        """
+        funcao = self._funcao(arvore, "mostra_grafico")
+        assert "SEPARADORES_PT_BR" in ast.dump(funcao)
+
+    def test_nenhuma_figura_repete_o_separators(self, arvore):
+        """Uma fonte de verdade só: repetir convida a divergir."""
+        for no in ast.walk(arvore):
+            if (isinstance(no, ast.FunctionDef)
+                    and no.name != "mostra_grafico"
+                    and "SEPARADORES_PT_BR" in ast.dump(no)):
+                pytest.fail(f"{no.name} repete o separators")
+
+    # ---------------- tracejado do preliminar ----------------
+
+    def test_o_trecho_preliminar_e_tracejado(self, arvore):
+        funcao = self._funcao(arvore, "_tracejado_preliminar")
+        assert funcao is not None, "falta o tracejado do preliminar"
+        assert "'dash'" in ast.unparse(funcao).replace('"', "'")
+
+    def test_a_linha_separa_solido_de_preliminar(self, arvore):
+        """A parte sólida é só o que está fechado."""
+        fonte = ast.unparse(self._funcao(arvore, "_participacao_por_ano"))
+        assert "~dados['preliminar']" in fonte.replace('"', "'")
+        assert "_tracejado_preliminar" in fonte
+
+    def test_a_fronteira_sai_da_coluna_situacao(self, arvore):
+        """Por série, não por lista de anos: o VIOL fecha um ano depois."""
+        fonte = ast.unparse(self._funcao(arvore, "_tracejado_preliminar"))
+        assert "preliminar" in fonte
+        for ano in ("2022", "2023", "2024", "2025"):
+            assert ano not in fonte, f"ano fixo no tracejado: {ano}"
+
+    def test_o_tracejado_nao_duplica_a_legenda(self, arvore):
+        """Dois traces por agravo dariam entrada repetida na legenda."""
+        fonte = ast.unparse(self._funcao(arvore, "_tracejado_preliminar"))
+        assert "showlegend=finais.empty" in fonte
+        assert "legendgroup" in fonte
+
+    # ---------------- desfecho com seletor ----------------
+
+    def test_o_desfecho_tem_seletor_de_ano(self, arvore):
+        funcao = self._funcao(arvore, "_acbi_evolucao")
+        seletores = [c for c in ast.walk(funcao)
+                     if isinstance(c, ast.Call)
+                     and isinstance(c.func, ast.Attribute)
+                     and c.func.attr == "selectbox"]
+        assert seletores, "falta o seletor de ano do desfecho"
+
+    def test_o_desfecho_abre_no_ultimo_ano_final(self, arvore):
+        """2022, e não escrito à mão: vem de ultimo_ano_final."""
+        fonte = ast.unparse(self._funcao(arvore, "_acbi_evolucao"))
+        assert "ultimo_ano_final" in fonte
+        assert "index=inicial" in fonte
+        assert '"2022"' not in fonte and "'2022'" not in fonte
+
+    def test_o_desfecho_tem_a_nota_do_acompanhamento(self, arvore):
+        montado = self._todo_texto_do_app()
+        assert "O acompanhamento após o acidente dura meses" in montado
+
+    # ---------------- cinza para ausência de dado ----------------
+
+    def test_o_perfil_usa_mapa_de_cores_e_nao_paleta_rotativa(self, arvore):
+        """A paleta rotativa dava a mesma cor para "Branca" e "Sem informação"."""
+        fonte = ast.unparse(self._funcao(arvore, "_perfil_sinan"))
+        assert "cores_do_recorte" in fonte
+        assert "color_discrete_sequence=CORES" not in fonte
+
+    def test_as_ausencias_ficam_no_fim_da_barra(self, arvore):
+        fonte = ast.unparse(self._funcao(arvore, "_perfil_sinan"))
+        assert "ordem_do_recorte" in fonte
+
+    # ---------------- eixo y da contagem ----------------
+
+    def test_a_contagem_de_doencas_comeca_no_zero(self, arvore):
+        """Eixo cortado exagera variação que já é de poucas notificações."""
+        fonte = ast.unparse(self._funcao(arvore, "_doencas_por_ano"))
+        assert "rangemode='tozero'" in fonte.replace('"', "'")
+
+
+class TestFormatoBrasileiro:
+    """O app é em português: decimal com vírgula, milhar com ponto.
+
+    Esta classe vale para o app INTEIRO, não só para a aba SINAN. A regra
+    tem três pontas, e cada uma tem o seu dono:
+
+      - texto montado em Python  -> `pct_br` (e `percentual`, que delega)
+      - eixo e hover do plotly   -> `separators` no `mostra_grafico`
+      - tabela do pandas         -> `decimal=","` no `Styler.format`
+    """
+
+    # Quem pode trocar ponto por vírgula. `reais` entra porque também
+    # precisa inverter o separador de milhar, que é problema só dele.
+    FORMATADORES = {"decimal_br", "reais"}
+
+    def _funcoes(self, arvore):
+        return [no for no in ast.walk(arvore)
+                if isinstance(no, ast.FunctionDef)]
+
+    def test_percentual_delega_ao_formatador(self, arvore):
+        """Um formatador só: `percentual` calcula, `pct_br` formata."""
+        funcao = next(f for f in self._funcoes(arvore)
+                      if f.name == "percentual")
+        fonte = ast.unparse(funcao)
+        assert "pct_br" in fonte, "percentual formata por conta própria"
+        assert ".1f" not in fonte, "percentual ainda monta o texto sozinho"
+
+    def test_so_estes_formatam_numero(self, arvore):
+        """Dois formatadores do mesmo tipo divergem — foi o que aconteceu.
+
+        Antes desta rodada, `pct_br` e o cartão "Ativos por 1.000
+        profissionais" faziam cada um o seu `.replace`.
+        """
+        formatadores = {f.name for f in self._funcoes(arvore)
+                        if ".replace('.', ',')" in ast.unparse(f).replace(
+                            '"', "'")}
+        assert formatadores == self.FORMATADORES, formatadores
+
+    def test_pct_br_sai_do_decimal_br(self, arvore):
+        """Percentual é decimal mais o símbolo: uma implementação só."""
+        funcao = next(f for f in self._funcoes(arvore) if f.name == "pct_br")
+        assert "decimal_br" in ast.unparse(funcao)
+
+    def test_nenhuma_funcao_do_app_formata_percentual_com_ponto(self, arvore):
+        """Vale para as quatro abas, não só a do SINAN."""
+        import re
+
+        for funcao in self._funcoes(arvore):
+            # Os formatadores montam o número com ponto de propósito e
+            # trocam depois; é justamente o trabalho deles.
+            if funcao.name in self.FORMATADORES | {"pct_br"}:
+                continue
+            liberadas = set()
+            for chamada in ast.walk(funcao):
+                if (isinstance(chamada, ast.Call)
+                        and isinstance(chamada.func, ast.Attribute)
+                        and chamada.func.attr == "format"
+                        and any(kw.arg == "decimal"
+                                and getattr(kw.value, "value", None) == ","
+                                for kw in chamada.keywords)):
+                    liberadas |= {id(a) for a in ast.walk(chamada)
+                                  if isinstance(a, ast.Constant)}
+            for no in ast.walk(funcao):
+                if (isinstance(no, ast.Constant)
+                        and isinstance(no.value, str)
+                        and id(no) not in liberadas
+                        and "%{" not in no.value):
+                    assert not re.search(r":\.\d+f\}?%", no.value), (
+                        f"{funcao.name}: {no.value!r} — use pct_br")
+                if isinstance(no, ast.FormattedValue) and no.format_spec:
+                    assert not re.search(
+                        r"\.\d+f", ast.unparse(no.format_spec)), (
+                        f"{funcao.name}: f-string com ponto decimal")
+
+    def test_todo_styler_do_app_usa_virgula_decimal(self, arvore):
+        """O Styler do pandas não segue o separators do plotly."""
+        for funcao in self._funcoes(arvore):
+            for chamada in ast.walk(funcao):
+                if (isinstance(chamada, ast.Call)
+                        and isinstance(chamada.func, ast.Attribute)
+                        and chamada.func.attr == "format"
+                        and isinstance(chamada.func.value, ast.Attribute)
+                        and chamada.func.value.attr == "style"):
+                    kwargs = {kw.arg for kw in chamada.keywords}
+                    assert "decimal" in kwargs, (
+                        f"{funcao.name}: Styler.format sem decimal=\",\"")
+
+    def test_toda_figura_passa_pelo_mostra_grafico(self, arvore):
+        """O separators depende disso: figura que não passa sai com ponto."""
+        for funcao in self._funcoes(arvore):
+            cria = [c for c in ast.walk(funcao)
+                    if isinstance(c, ast.Call)
+                    and isinstance(c.func, ast.Attribute)
+                    and isinstance(c.func.value, ast.Name)
+                    and c.func.value.id == "px"]
+            if not cria:
+                continue
+            chamadas = {c.func.id for c in ast.walk(funcao)
+                        if isinstance(c, ast.Call)
+                        and isinstance(c.func, ast.Name)}
+            assert chamadas & HELPERS_DE_GRAFICO, (
+                f"{funcao.name} cria figura sem passar por mostra_grafico")
+
+    def test_numero_usa_ponto_no_milhar(self, arvore):
+        """1.234, não 1,234."""
+        funcao = next(f for f in self._funcoes(arvore) if f.name == "numero")
+        assert ".replace" in ast.unparse(funcao)

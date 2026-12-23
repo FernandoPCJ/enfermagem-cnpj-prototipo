@@ -1,0 +1,2345 @@
+﻿agravo;ano;uf_codigo;uf;categoria;notificacoes
+ACBI;2019;11;RO;Auxiliar de enfermagem;12
+ACBI;2019;11;RO;Enfermeiro;34
+ACBI;2019;11;RO;Tecnico de enfermagem;185
+ACBI;2019;12;AC;Auxiliar de enfermagem;5
+ACBI;2019;12;AC;Enfermeiro;24
+ACBI;2019;12;AC;Outros 3222 (instrumentador etc.);1
+ACBI;2019;12;AC;Tecnico de enfermagem;90
+ACBI;2019;13;AM;Auxiliar de enfermagem;6
+ACBI;2019;13;AM;Enfermeiro;80
+ACBI;2019;13;AM;Outros 3222 (instrumentador etc.);6
+ACBI;2019;13;AM;Tecnico de enfermagem;442
+ACBI;2019;14;RR;Auxiliar de enfermagem;4
+ACBI;2019;14;RR;Enfermeiro;11
+ACBI;2019;14;RR;Tecnico de enfermagem;110
+ACBI;2019;15;PA;Auxiliar de enfermagem;7
+ACBI;2019;15;PA;Enfermeiro;78
+ACBI;2019;15;PA;Outros 3222 (instrumentador etc.);5
+ACBI;2019;15;PA;Tecnico de enfermagem;508
+ACBI;2019;16;AP;Enfermeiro;13
+ACBI;2019;16;AP;Outros 3222 (instrumentador etc.);2
+ACBI;2019;16;AP;Tecnico de enfermagem;53
+ACBI;2019;17;TO;Auxiliar de enfermagem;4
+ACBI;2019;17;TO;Enfermeiro;56
+ACBI;2019;17;TO;Outros 3222 (instrumentador etc.);1
+ACBI;2019;17;TO;Tecnico de enfermagem;228
+ACBI;2019;21;MA;Auxiliar de enfermagem;13
+ACBI;2019;21;MA;Enfermeiro;112
+ACBI;2019;21;MA;Outros 3222 (instrumentador etc.);1
+ACBI;2019;21;MA;Tecnico de enfermagem;642
+ACBI;2019;22;PI;Auxiliar de enfermagem;5
+ACBI;2019;22;PI;Enfermeiro;53
+ACBI;2019;22;PI;Outros 3222 (instrumentador etc.);1
+ACBI;2019;22;PI;Tecnico de enfermagem;384
+ACBI;2019;23;CE;Auxiliar de enfermagem;78
+ACBI;2019;23;CE;Enfermeiro;143
+ACBI;2019;23;CE;Tecnico de enfermagem;899
+ACBI;2019;24;RN;Auxiliar de enfermagem;24
+ACBI;2019;24;RN;Enfermeiro;100
+ACBI;2019;24;RN;Tecnico de enfermagem;642
+ACBI;2019;25;PB;Auxiliar de enfermagem;10
+ACBI;2019;25;PB;Enfermeiro;89
+ACBI;2019;25;PB;Outros 3222 (instrumentador etc.);6
+ACBI;2019;25;PB;Tecnico de enfermagem;251
+ACBI;2019;26;PE;Auxiliar de enfermagem;26
+ACBI;2019;26;PE;Enfermeiro;247
+ACBI;2019;26;PE;Outros 3222 (instrumentador etc.);18
+ACBI;2019;26;PE;Tecnico de enfermagem;1214
+ACBI;2019;27;AL;Auxiliar de enfermagem;38
+ACBI;2019;27;AL;Enfermeiro;89
+ACBI;2019;27;AL;Outros 3222 (instrumentador etc.);4
+ACBI;2019;27;AL;Tecnico de enfermagem;326
+ACBI;2019;28;SE;Auxiliar de enfermagem;63
+ACBI;2019;28;SE;Enfermeiro;57
+ACBI;2019;28;SE;Outros 3222 (instrumentador etc.);4
+ACBI;2019;28;SE;Tecnico de enfermagem;175
+ACBI;2019;29;BA;Auxiliar de enfermagem;78
+ACBI;2019;29;BA;Enfermeiro;257
+ACBI;2019;29;BA;Outros 3222 (instrumentador etc.);17
+ACBI;2019;29;BA;Tecnico de enfermagem;1256
+ACBI;2019;31;MG;Auxiliar de enfermagem;298
+ACBI;2019;31;MG;Enfermeiro;703
+ACBI;2019;31;MG;Outros 3222 (instrumentador etc.);37
+ACBI;2019;31;MG;Tecnico de enfermagem;3286
+ACBI;2019;32;ES;Auxiliar de enfermagem;20
+ACBI;2019;32;ES;Enfermeiro;106
+ACBI;2019;32;ES;Outros 3222 (instrumentador etc.);2
+ACBI;2019;32;ES;Tecnico de enfermagem;631
+ACBI;2019;33;RJ;Auxiliar de enfermagem;117
+ACBI;2019;33;RJ;Enfermeiro;319
+ACBI;2019;33;RJ;Outros 3222 (instrumentador etc.);19
+ACBI;2019;33;RJ;Tecnico de enfermagem;1613
+ACBI;2019;35;SP;Auxiliar de enfermagem;2654
+ACBI;2019;35;SP;Enfermeiro;1175
+ACBI;2019;35;SP;Outros 3222 (instrumentador etc.);140
+ACBI;2019;35;SP;Tecnico de enfermagem;4520
+ACBI;2019;41;PR;Auxiliar de enfermagem;293
+ACBI;2019;41;PR;Enfermeiro;458
+ACBI;2019;41;PR;Outros 3222 (instrumentador etc.);45
+ACBI;2019;41;PR;Tecnico de enfermagem;2325
+ACBI;2019;42;SC;Auxiliar de enfermagem;88
+ACBI;2019;42;SC;Enfermeiro;342
+ACBI;2019;42;SC;Outros 3222 (instrumentador etc.);16
+ACBI;2019;42;SC;Tecnico de enfermagem;1593
+ACBI;2019;43;RS;Auxiliar de enfermagem;94
+ACBI;2019;43;RS;Enfermeiro;356
+ACBI;2019;43;RS;Outros 3222 (instrumentador etc.);7
+ACBI;2019;43;RS;Tecnico de enfermagem;2519
+ACBI;2019;50;MS;Auxiliar de enfermagem;27
+ACBI;2019;50;MS;Enfermeiro;95
+ACBI;2019;50;MS;Tecnico de enfermagem;378
+ACBI;2019;51;MT;Auxiliar de enfermagem;11
+ACBI;2019;51;MT;Enfermeiro;104
+ACBI;2019;51;MT;Tecnico de enfermagem;489
+ACBI;2019;52;GO;Auxiliar de enfermagem;29
+ACBI;2019;52;GO;Enfermeiro;211
+ACBI;2019;52;GO;Outros 3222 (instrumentador etc.);15
+ACBI;2019;52;GO;Tecnico de enfermagem;1151
+ACBI;2019;53;DF;Auxiliar de enfermagem;38
+ACBI;2019;53;DF;Enfermeiro;76
+ACBI;2019;53;DF;Tecnico de enfermagem;285
+ACBI;2020;11;RO;Auxiliar de enfermagem;11
+ACBI;2020;11;RO;Enfermeiro;39
+ACBI;2020;11;RO;Tecnico de enfermagem;150
+ACBI;2020;12;AC;Enfermeiro;26
+ACBI;2020;12;AC;Tecnico de enfermagem;67
+ACBI;2020;13;AM;Auxiliar de enfermagem;7
+ACBI;2020;13;AM;Enfermeiro;83
+ACBI;2020;13;AM;Outros 3222 (instrumentador etc.);4
+ACBI;2020;13;AM;Tecnico de enfermagem;235
+ACBI;2020;14;RR;Auxiliar de enfermagem;1
+ACBI;2020;14;RR;Enfermeiro;19
+ACBI;2020;14;RR;Tecnico de enfermagem;97
+ACBI;2020;15;PA;Auxiliar de enfermagem;14
+ACBI;2020;15;PA;Enfermeiro;119
+ACBI;2020;15;PA;Outros 3222 (instrumentador etc.);4
+ACBI;2020;15;PA;Tecnico de enfermagem;536
+ACBI;2020;16;AP;Auxiliar de enfermagem;1
+ACBI;2020;16;AP;Enfermeiro;10
+ACBI;2020;16;AP;Tecnico de enfermagem;44
+ACBI;2020;17;TO;Auxiliar de enfermagem;9
+ACBI;2020;17;TO;Enfermeiro;69
+ACBI;2020;17;TO;Tecnico de enfermagem;219
+ACBI;2020;21;MA;Auxiliar de enfermagem;18
+ACBI;2020;21;MA;Enfermeiro;121
+ACBI;2020;21;MA;Outros 3222 (instrumentador etc.);1
+ACBI;2020;21;MA;Tecnico de enfermagem;449
+ACBI;2020;22;PI;Auxiliar de enfermagem;3
+ACBI;2020;22;PI;Enfermeiro;47
+ACBI;2020;22;PI;Tecnico de enfermagem;288
+ACBI;2020;23;CE;Auxiliar de enfermagem;70
+ACBI;2020;23;CE;Enfermeiro;177
+ACBI;2020;23;CE;Outros 3222 (instrumentador etc.);1
+ACBI;2020;23;CE;Tecnico de enfermagem;776
+ACBI;2020;24;RN;Auxiliar de enfermagem;20
+ACBI;2020;24;RN;Enfermeiro;94
+ACBI;2020;24;RN;Tecnico de enfermagem;513
+ACBI;2020;25;PB;Auxiliar de enfermagem;8
+ACBI;2020;25;PB;Enfermeiro;77
+ACBI;2020;25;PB;Tecnico de enfermagem;177
+ACBI;2020;26;PE;Auxiliar de enfermagem;17
+ACBI;2020;26;PE;Enfermeiro;221
+ACBI;2020;26;PE;Outros 3222 (instrumentador etc.);12
+ACBI;2020;26;PE;Tecnico de enfermagem;1120
+ACBI;2020;27;AL;Auxiliar de enfermagem;21
+ACBI;2020;27;AL;Enfermeiro;69
+ACBI;2020;27;AL;Outros 3222 (instrumentador etc.);1
+ACBI;2020;27;AL;Tecnico de enfermagem;318
+ACBI;2020;28;SE;Auxiliar de enfermagem;37
+ACBI;2020;28;SE;Enfermeiro;33
+ACBI;2020;28;SE;Outros 3222 (instrumentador etc.);2
+ACBI;2020;28;SE;Tecnico de enfermagem;152
+ACBI;2020;29;BA;Auxiliar de enfermagem;46
+ACBI;2020;29;BA;Enfermeiro;224
+ACBI;2020;29;BA;Outros 3222 (instrumentador etc.);14
+ACBI;2020;29;BA;Tecnico de enfermagem;1025
+ACBI;2020;31;MG;Auxiliar de enfermagem;384
+ACBI;2020;31;MG;Enfermeiro;1215
+ACBI;2020;31;MG;Outros 3222 (instrumentador etc.);39
+ACBI;2020;31;MG;Tecnico de enfermagem;3821
+ACBI;2020;32;ES;Auxiliar de enfermagem;58
+ACBI;2020;32;ES;Enfermeiro;93
+ACBI;2020;32;ES;Outros 3222 (instrumentador etc.);5
+ACBI;2020;32;ES;Tecnico de enfermagem;448
+ACBI;2020;33;RJ;Auxiliar de enfermagem;81
+ACBI;2020;33;RJ;Enfermeiro;294
+ACBI;2020;33;RJ;Outros 3222 (instrumentador etc.);13
+ACBI;2020;33;RJ;Tecnico de enfermagem;1303
+ACBI;2020;35;SP;Auxiliar de enfermagem;2060
+ACBI;2020;35;SP;Enfermeiro;1046
+ACBI;2020;35;SP;Outros 3222 (instrumentador etc.);76
+ACBI;2020;35;SP;Tecnico de enfermagem;3732
+ACBI;2020;41;PR;Auxiliar de enfermagem;184
+ACBI;2020;41;PR;Enfermeiro;396
+ACBI;2020;41;PR;Outros 3222 (instrumentador etc.);22
+ACBI;2020;41;PR;Tecnico de enfermagem;1603
+ACBI;2020;42;SC;Auxiliar de enfermagem;104
+ACBI;2020;42;SC;Enfermeiro;280
+ACBI;2020;42;SC;Outros 3222 (instrumentador etc.);4
+ACBI;2020;42;SC;Tecnico de enfermagem;1259
+ACBI;2020;43;RS;Auxiliar de enfermagem;51
+ACBI;2020;43;RS;Enfermeiro;314
+ACBI;2020;43;RS;Outros 3222 (instrumentador etc.);8
+ACBI;2020;43;RS;Tecnico de enfermagem;1959
+ACBI;2020;50;MS;Auxiliar de enfermagem;21
+ACBI;2020;50;MS;Enfermeiro;85
+ACBI;2020;50;MS;Tecnico de enfermagem;256
+ACBI;2020;51;MT;Auxiliar de enfermagem;8
+ACBI;2020;51;MT;Enfermeiro;94
+ACBI;2020;51;MT;Outros 3222 (instrumentador etc.);2
+ACBI;2020;51;MT;Tecnico de enfermagem;379
+ACBI;2020;52;GO;Auxiliar de enfermagem;27
+ACBI;2020;52;GO;Enfermeiro;154
+ACBI;2020;52;GO;Outros 3222 (instrumentador etc.);9
+ACBI;2020;52;GO;Tecnico de enfermagem;872
+ACBI;2020;53;DF;Auxiliar de enfermagem;34
+ACBI;2020;53;DF;Enfermeiro;99
+ACBI;2020;53;DF;Outros 3222 (instrumentador etc.);1
+ACBI;2020;53;DF;Tecnico de enfermagem;253
+ACBI;2021;11;RO;Auxiliar de enfermagem;6
+ACBI;2021;11;RO;Enfermeiro;37
+ACBI;2021;11;RO;Tecnico de enfermagem;146
+ACBI;2021;12;AC;Auxiliar de enfermagem;1
+ACBI;2021;12;AC;Enfermeiro;42
+ACBI;2021;12;AC;Tecnico de enfermagem;133
+ACBI;2021;13;AM;Auxiliar de enfermagem;11
+ACBI;2021;13;AM;Enfermeiro;98
+ACBI;2021;13;AM;Outros 3222 (instrumentador etc.);3
+ACBI;2021;13;AM;Tecnico de enfermagem;322
+ACBI;2021;14;RR;Auxiliar de enfermagem;3
+ACBI;2021;14;RR;Enfermeiro;21
+ACBI;2021;14;RR;Tecnico de enfermagem;121
+ACBI;2021;15;PA;Auxiliar de enfermagem;18
+ACBI;2021;15;PA;Enfermeiro;138
+ACBI;2021;15;PA;Outros 3222 (instrumentador etc.);2
+ACBI;2021;15;PA;Tecnico de enfermagem;701
+ACBI;2021;16;AP;Auxiliar de enfermagem;2
+ACBI;2021;16;AP;Enfermeiro;22
+ACBI;2021;16;AP;Tecnico de enfermagem;74
+ACBI;2021;17;TO;Auxiliar de enfermagem;20
+ACBI;2021;17;TO;Enfermeiro;63
+ACBI;2021;17;TO;Outros 3222 (instrumentador etc.);2
+ACBI;2021;17;TO;Tecnico de enfermagem;249
+ACBI;2021;21;MA;Auxiliar de enfermagem;39
+ACBI;2021;21;MA;Enfermeiro;164
+ACBI;2021;21;MA;Outros 3222 (instrumentador etc.);1
+ACBI;2021;21;MA;Tecnico de enfermagem;656
+ACBI;2021;22;PI;Auxiliar de enfermagem;17
+ACBI;2021;22;PI;Enfermeiro;72
+ACBI;2021;22;PI;Outros 3222 (instrumentador etc.);1
+ACBI;2021;22;PI;Tecnico de enfermagem;352
+ACBI;2021;23;CE;Auxiliar de enfermagem;58
+ACBI;2021;23;CE;Enfermeiro;294
+ACBI;2021;23;CE;Outros 3222 (instrumentador etc.);1
+ACBI;2021;23;CE;Tecnico de enfermagem;1267
+ACBI;2021;24;RN;Auxiliar de enfermagem;21
+ACBI;2021;24;RN;Enfermeiro;136
+ACBI;2021;24;RN;Outros 3222 (instrumentador etc.);1
+ACBI;2021;24;RN;Tecnico de enfermagem;645
+ACBI;2021;25;PB;Auxiliar de enfermagem;6
+ACBI;2021;25;PB;Enfermeiro;82
+ACBI;2021;25;PB;Outros 3222 (instrumentador etc.);1
+ACBI;2021;25;PB;Tecnico de enfermagem;185
+ACBI;2021;26;PE;Auxiliar de enfermagem;23
+ACBI;2021;26;PE;Enfermeiro;316
+ACBI;2021;26;PE;Outros 3222 (instrumentador etc.);14
+ACBI;2021;26;PE;Tecnico de enfermagem;1594
+ACBI;2021;27;AL;Auxiliar de enfermagem;24
+ACBI;2021;27;AL;Enfermeiro;84
+ACBI;2021;27;AL;Outros 3222 (instrumentador etc.);1
+ACBI;2021;27;AL;Tecnico de enfermagem;369
+ACBI;2021;28;SE;Auxiliar de enfermagem;35
+ACBI;2021;28;SE;Enfermeiro;44
+ACBI;2021;28;SE;Outros 3222 (instrumentador etc.);1
+ACBI;2021;28;SE;Tecnico de enfermagem;141
+ACBI;2021;29;BA;Auxiliar de enfermagem;79
+ACBI;2021;29;BA;Enfermeiro;316
+ACBI;2021;29;BA;Outros 3222 (instrumentador etc.);13
+ACBI;2021;29;BA;Tecnico de enfermagem;1392
+ACBI;2021;31;MG;Auxiliar de enfermagem;471
+ACBI;2021;31;MG;Enfermeiro;1220
+ACBI;2021;31;MG;Outros 3222 (instrumentador etc.);32
+ACBI;2021;31;MG;Tecnico de enfermagem;4011
+ACBI;2021;32;ES;Auxiliar de enfermagem;132
+ACBI;2021;32;ES;Enfermeiro;89
+ACBI;2021;32;ES;Outros 3222 (instrumentador etc.);2
+ACBI;2021;32;ES;Tecnico de enfermagem;450
+ACBI;2021;33;RJ;Auxiliar de enfermagem;72
+ACBI;2021;33;RJ;Enfermeiro;304
+ACBI;2021;33;RJ;Outros 3222 (instrumentador etc.);9
+ACBI;2021;33;RJ;Tecnico de enfermagem;1729
+ACBI;2021;35;SP;Auxiliar de enfermagem;2390
+ACBI;2021;35;SP;Enfermeiro;1477
+ACBI;2021;35;SP;Outros 3222 (instrumentador etc.);66
+ACBI;2021;35;SP;Tecnico de enfermagem;4920
+ACBI;2021;41;PR;Auxiliar de enfermagem;154
+ACBI;2021;41;PR;Enfermeiro;456
+ACBI;2021;41;PR;Outros 3222 (instrumentador etc.);16
+ACBI;2021;41;PR;Tecnico de enfermagem;1817
+ACBI;2021;42;SC;Auxiliar de enfermagem;112
+ACBI;2021;42;SC;Enfermeiro;371
+ACBI;2021;42;SC;Outros 3222 (instrumentador etc.);7
+ACBI;2021;42;SC;Tecnico de enfermagem;1600
+ACBI;2021;43;RS;Auxiliar de enfermagem;72
+ACBI;2021;43;RS;Enfermeiro;321
+ACBI;2021;43;RS;Outros 3222 (instrumentador etc.);6
+ACBI;2021;43;RS;Tecnico de enfermagem;2236
+ACBI;2021;50;MS;Auxiliar de enfermagem;50
+ACBI;2021;50;MS;Enfermeiro;88
+ACBI;2021;50;MS;Tecnico de enfermagem;329
+ACBI;2021;51;MT;Auxiliar de enfermagem;12
+ACBI;2021;51;MT;Enfermeiro;127
+ACBI;2021;51;MT;Outros 3222 (instrumentador etc.);2
+ACBI;2021;51;MT;Tecnico de enfermagem;437
+ACBI;2021;52;GO;Auxiliar de enfermagem;33
+ACBI;2021;52;GO;Enfermeiro;267
+ACBI;2021;52;GO;Outros 3222 (instrumentador etc.);7
+ACBI;2021;52;GO;Tecnico de enfermagem;1238
+ACBI;2021;53;DF;Auxiliar de enfermagem;32
+ACBI;2021;53;DF;Enfermeiro;123
+ACBI;2021;53;DF;Tecnico de enfermagem;305
+ACBI;2022;11;RO;Auxiliar de enfermagem;10
+ACBI;2022;11;RO;Enfermeiro;25
+ACBI;2022;11;RO;Tecnico de enfermagem;118
+ACBI;2022;12;AC;Enfermeiro;33
+ACBI;2022;12;AC;Tecnico de enfermagem;110
+ACBI;2022;13;AM;Auxiliar de enfermagem;10
+ACBI;2022;13;AM;Enfermeiro;111
+ACBI;2022;13;AM;Outros 3222 (instrumentador etc.);6
+ACBI;2022;13;AM;Tecnico de enfermagem;434
+ACBI;2022;14;RR;Auxiliar de enfermagem;1
+ACBI;2022;14;RR;Enfermeiro;25
+ACBI;2022;14;RR;Tecnico de enfermagem;131
+ACBI;2022;15;PA;Auxiliar de enfermagem;26
+ACBI;2022;15;PA;Enfermeiro;142
+ACBI;2022;15;PA;Outros 3222 (instrumentador etc.);2
+ACBI;2022;15;PA;Tecnico de enfermagem;675
+ACBI;2022;16;AP;Enfermeiro;15
+ACBI;2022;16;AP;Tecnico de enfermagem;67
+ACBI;2022;17;TO;Auxiliar de enfermagem;16
+ACBI;2022;17;TO;Enfermeiro;78
+ACBI;2022;17;TO;Outros 3222 (instrumentador etc.);2
+ACBI;2022;17;TO;Tecnico de enfermagem;265
+ACBI;2022;21;MA;Auxiliar de enfermagem;20
+ACBI;2022;21;MA;Enfermeiro;170
+ACBI;2022;21;MA;Tecnico de enfermagem;764
+ACBI;2022;22;PI;Auxiliar de enfermagem;9
+ACBI;2022;22;PI;Enfermeiro;80
+ACBI;2022;22;PI;Outros 3222 (instrumentador etc.);3
+ACBI;2022;22;PI;Tecnico de enfermagem;375
+ACBI;2022;23;CE;Auxiliar de enfermagem;47
+ACBI;2022;23;CE;Enfermeiro;240
+ACBI;2022;23;CE;Tecnico de enfermagem;1207
+ACBI;2022;24;RN;Auxiliar de enfermagem;21
+ACBI;2022;24;RN;Enfermeiro;112
+ACBI;2022;24;RN;Tecnico de enfermagem;612
+ACBI;2022;25;PB;Auxiliar de enfermagem;9
+ACBI;2022;25;PB;Enfermeiro;103
+ACBI;2022;25;PB;Outros 3222 (instrumentador etc.);1
+ACBI;2022;25;PB;Tecnico de enfermagem;284
+ACBI;2022;26;PE;Auxiliar de enfermagem;29
+ACBI;2022;26;PE;Enfermeiro;266
+ACBI;2022;26;PE;Outros 3222 (instrumentador etc.);13
+ACBI;2022;26;PE;Tecnico de enfermagem;1370
+ACBI;2022;27;AL;Auxiliar de enfermagem;15
+ACBI;2022;27;AL;Enfermeiro;110
+ACBI;2022;27;AL;Outros 3222 (instrumentador etc.);7
+ACBI;2022;27;AL;Tecnico de enfermagem;359
+ACBI;2022;28;SE;Auxiliar de enfermagem;28
+ACBI;2022;28;SE;Enfermeiro;58
+ACBI;2022;28;SE;Outros 3222 (instrumentador etc.);3
+ACBI;2022;28;SE;Tecnico de enfermagem;248
+ACBI;2022;29;BA;Auxiliar de enfermagem;77
+ACBI;2022;29;BA;Enfermeiro;296
+ACBI;2022;29;BA;Outros 3222 (instrumentador etc.);15
+ACBI;2022;29;BA;Tecnico de enfermagem;1375
+ACBI;2022;31;MG;Auxiliar de enfermagem;353
+ACBI;2022;31;MG;Enfermeiro;1160
+ACBI;2022;31;MG;Outros 3222 (instrumentador etc.);37
+ACBI;2022;31;MG;Tecnico de enfermagem;4170
+ACBI;2022;32;ES;Auxiliar de enfermagem;65
+ACBI;2022;32;ES;Enfermeiro;95
+ACBI;2022;32;ES;Outros 3222 (instrumentador etc.);3
+ACBI;2022;32;ES;Tecnico de enfermagem;579
+ACBI;2022;33;RJ;Auxiliar de enfermagem;62
+ACBI;2022;33;RJ;Enfermeiro;358
+ACBI;2022;33;RJ;Outros 3222 (instrumentador etc.);13
+ACBI;2022;33;RJ;Tecnico de enfermagem;1686
+ACBI;2022;35;SP;Auxiliar de enfermagem;2291
+ACBI;2022;35;SP;Enfermeiro;1317
+ACBI;2022;35;SP;Outros 3222 (instrumentador etc.);85
+ACBI;2022;35;SP;Tecnico de enfermagem;5100
+ACBI;2022;41;PR;Auxiliar de enfermagem;162
+ACBI;2022;41;PR;Enfermeiro;450
+ACBI;2022;41;PR;Outros 3222 (instrumentador etc.);28
+ACBI;2022;41;PR;Tecnico de enfermagem;1885
+ACBI;2022;42;SC;Auxiliar de enfermagem;78
+ACBI;2022;42;SC;Enfermeiro;342
+ACBI;2022;42;SC;Outros 3222 (instrumentador etc.);13
+ACBI;2022;42;SC;Tecnico de enfermagem;1525
+ACBI;2022;43;RS;Auxiliar de enfermagem;61
+ACBI;2022;43;RS;Enfermeiro;357
+ACBI;2022;43;RS;Outros 3222 (instrumentador etc.);13
+ACBI;2022;43;RS;Tecnico de enfermagem;2318
+ACBI;2022;50;MS;Auxiliar de enfermagem;28
+ACBI;2022;50;MS;Enfermeiro;100
+ACBI;2022;50;MS;Outros 3222 (instrumentador etc.);3
+ACBI;2022;50;MS;Tecnico de enfermagem;367
+ACBI;2022;51;MT;Auxiliar de enfermagem;14
+ACBI;2022;51;MT;Enfermeiro;110
+ACBI;2022;51;MT;Outros 3222 (instrumentador etc.);3
+ACBI;2022;51;MT;Tecnico de enfermagem;492
+ACBI;2022;52;GO;Auxiliar de enfermagem;19
+ACBI;2022;52;GO;Enfermeiro;273
+ACBI;2022;52;GO;Outros 3222 (instrumentador etc.);9
+ACBI;2022;52;GO;Tecnico de enfermagem;1377
+ACBI;2022;53;DF;Auxiliar de enfermagem;37
+ACBI;2022;53;DF;Enfermeiro;111
+ACBI;2022;53;DF;Outros 3222 (instrumentador etc.);1
+ACBI;2022;53;DF;Tecnico de enfermagem;313
+ACBI;2023;11;RO;Auxiliar de enfermagem;4
+ACBI;2023;11;RO;Enfermeiro;47
+ACBI;2023;11;RO;Tecnico de enfermagem;171
+ACBI;2023;12;AC;Auxiliar de enfermagem;5
+ACBI;2023;12;AC;Enfermeiro;28
+ACBI;2023;12;AC;Outros 3222 (instrumentador etc.);2
+ACBI;2023;12;AC;Tecnico de enfermagem;93
+ACBI;2023;13;AM;Auxiliar de enfermagem;11
+ACBI;2023;13;AM;Enfermeiro;93
+ACBI;2023;13;AM;Outros 3222 (instrumentador etc.);6
+ACBI;2023;13;AM;Tecnico de enfermagem;372
+ACBI;2023;14;RR;Auxiliar de enfermagem;6
+ACBI;2023;14;RR;Enfermeiro;27
+ACBI;2023;14;RR;Tecnico de enfermagem;129
+ACBI;2023;15;PA;Auxiliar de enfermagem;45
+ACBI;2023;15;PA;Enfermeiro;155
+ACBI;2023;15;PA;Outros 3222 (instrumentador etc.);10
+ACBI;2023;15;PA;Tecnico de enfermagem;924
+ACBI;2023;16;AP;Auxiliar de enfermagem;5
+ACBI;2023;16;AP;Enfermeiro;23
+ACBI;2023;16;AP;Tecnico de enfermagem;72
+ACBI;2023;17;TO;Auxiliar de enfermagem;19
+ACBI;2023;17;TO;Enfermeiro;76
+ACBI;2023;17;TO;Outros 3222 (instrumentador etc.);3
+ACBI;2023;17;TO;Tecnico de enfermagem;281
+ACBI;2023;21;MA;Auxiliar de enfermagem;11
+ACBI;2023;21;MA;Enfermeiro;187
+ACBI;2023;21;MA;Tecnico de enfermagem;772
+ACBI;2023;22;PI;Auxiliar de enfermagem;21
+ACBI;2023;22;PI;Enfermeiro;99
+ACBI;2023;22;PI;Outros 3222 (instrumentador etc.);1
+ACBI;2023;22;PI;Tecnico de enfermagem;455
+ACBI;2023;23;CE;Auxiliar de enfermagem;70
+ACBI;2023;23;CE;Enfermeiro;243
+ACBI;2023;23;CE;Tecnico de enfermagem;1335
+ACBI;2023;24;RN;Auxiliar de enfermagem;20
+ACBI;2023;24;RN;Enfermeiro;106
+ACBI;2023;24;RN;Outros 3222 (instrumentador etc.);2
+ACBI;2023;24;RN;Tecnico de enfermagem;648
+ACBI;2023;25;PB;Auxiliar de enfermagem;15
+ACBI;2023;25;PB;Enfermeiro;183
+ACBI;2023;25;PB;Outros 3222 (instrumentador etc.);1
+ACBI;2023;25;PB;Tecnico de enfermagem;497
+ACBI;2023;26;PE;Auxiliar de enfermagem;39
+ACBI;2023;26;PE;Enfermeiro;290
+ACBI;2023;26;PE;Outros 3222 (instrumentador etc.);17
+ACBI;2023;26;PE;Tecnico de enfermagem;1424
+ACBI;2023;27;AL;Auxiliar de enfermagem;28
+ACBI;2023;27;AL;Enfermeiro;108
+ACBI;2023;27;AL;Outros 3222 (instrumentador etc.);5
+ACBI;2023;27;AL;Tecnico de enfermagem;398
+ACBI;2023;28;SE;Auxiliar de enfermagem;28
+ACBI;2023;28;SE;Enfermeiro;54
+ACBI;2023;28;SE;Outros 3222 (instrumentador etc.);7
+ACBI;2023;28;SE;Tecnico de enfermagem;256
+ACBI;2023;29;BA;Auxiliar de enfermagem;46
+ACBI;2023;29;BA;Enfermeiro;360
+ACBI;2023;29;BA;Outros 3222 (instrumentador etc.);21
+ACBI;2023;29;BA;Tecnico de enfermagem;1487
+ACBI;2023;31;MG;Auxiliar de enfermagem;245
+ACBI;2023;31;MG;Enfermeiro;925
+ACBI;2023;31;MG;Outros 3222 (instrumentador etc.);41
+ACBI;2023;31;MG;Tecnico de enfermagem;3957
+ACBI;2023;32;ES;Auxiliar de enfermagem;39
+ACBI;2023;32;ES;Enfermeiro;133
+ACBI;2023;32;ES;Outros 3222 (instrumentador etc.);3
+ACBI;2023;32;ES;Tecnico de enfermagem;730
+ACBI;2023;33;RJ;Auxiliar de enfermagem;90
+ACBI;2023;33;RJ;Enfermeiro;384
+ACBI;2023;33;RJ;Outros 3222 (instrumentador etc.);24
+ACBI;2023;33;RJ;Tecnico de enfermagem;1853
+ACBI;2023;35;SP;Auxiliar de enfermagem;2415
+ACBI;2023;35;SP;Enfermeiro;1717
+ACBI;2023;35;SP;Outros 3222 (instrumentador etc.);139
+ACBI;2023;35;SP;Tecnico de enfermagem;6308
+ACBI;2023;41;PR;Auxiliar de enfermagem;182
+ACBI;2023;41;PR;Enfermeiro;542
+ACBI;2023;41;PR;Outros 3222 (instrumentador etc.);20
+ACBI;2023;41;PR;Tecnico de enfermagem;2257
+ACBI;2023;42;SC;Auxiliar de enfermagem;87
+ACBI;2023;42;SC;Enfermeiro;349
+ACBI;2023;42;SC;Outros 3222 (instrumentador etc.);8
+ACBI;2023;42;SC;Tecnico de enfermagem;1852
+ACBI;2023;43;RS;Auxiliar de enfermagem;85
+ACBI;2023;43;RS;Enfermeiro;437
+ACBI;2023;43;RS;Outros 3222 (instrumentador etc.);16
+ACBI;2023;43;RS;Tecnico de enfermagem;2724
+ACBI;2023;50;MS;Auxiliar de enfermagem;22
+ACBI;2023;50;MS;Enfermeiro;133
+ACBI;2023;50;MS;Outros 3222 (instrumentador etc.);2
+ACBI;2023;50;MS;Tecnico de enfermagem;477
+ACBI;2023;51;MT;Auxiliar de enfermagem;11
+ACBI;2023;51;MT;Enfermeiro;170
+ACBI;2023;51;MT;Outros 3222 (instrumentador etc.);2
+ACBI;2023;51;MT;Tecnico de enfermagem;603
+ACBI;2023;52;GO;Auxiliar de enfermagem;27
+ACBI;2023;52;GO;Enfermeiro;262
+ACBI;2023;52;GO;Outros 3222 (instrumentador etc.);18
+ACBI;2023;52;GO;Tecnico de enfermagem;1406
+ACBI;2023;53;DF;Auxiliar de enfermagem;26
+ACBI;2023;53;DF;Enfermeiro;169
+ACBI;2023;53;DF;Outros 3222 (instrumentador etc.);2
+ACBI;2023;53;DF;Tecnico de enfermagem;450
+ACBI;2024;11;RO;Auxiliar de enfermagem;10
+ACBI;2024;11;RO;Enfermeiro;69
+ACBI;2024;11;RO;Tecnico de enfermagem;271
+ACBI;2024;12;AC;Auxiliar de enfermagem;1
+ACBI;2024;12;AC;Enfermeiro;29
+ACBI;2024;12;AC;Tecnico de enfermagem;133
+ACBI;2024;13;AM;Auxiliar de enfermagem;5
+ACBI;2024;13;AM;Enfermeiro;109
+ACBI;2024;13;AM;Outros 3222 (instrumentador etc.);4
+ACBI;2024;13;AM;Tecnico de enfermagem;346
+ACBI;2024;14;RR;Auxiliar de enfermagem;5
+ACBI;2024;14;RR;Enfermeiro;28
+ACBI;2024;14;RR;Outros 3222 (instrumentador etc.);1
+ACBI;2024;14;RR;Tecnico de enfermagem;92
+ACBI;2024;15;PA;Auxiliar de enfermagem;37
+ACBI;2024;15;PA;Enfermeiro;191
+ACBI;2024;15;PA;Outros 3222 (instrumentador etc.);12
+ACBI;2024;15;PA;Tecnico de enfermagem;973
+ACBI;2024;16;AP;Auxiliar de enfermagem;3
+ACBI;2024;16;AP;Enfermeiro;22
+ACBI;2024;16;AP;Tecnico de enfermagem;116
+ACBI;2024;17;TO;Auxiliar de enfermagem;28
+ACBI;2024;17;TO;Enfermeiro;79
+ACBI;2024;17;TO;Outros 3222 (instrumentador etc.);1
+ACBI;2024;17;TO;Tecnico de enfermagem;286
+ACBI;2024;21;MA;Auxiliar de enfermagem;7
+ACBI;2024;21;MA;Enfermeiro;159
+ACBI;2024;21;MA;Outros 3222 (instrumentador etc.);3
+ACBI;2024;21;MA;Tecnico de enfermagem;890
+ACBI;2024;22;PI;Auxiliar de enfermagem;7
+ACBI;2024;22;PI;Enfermeiro;100
+ACBI;2024;22;PI;Outros 3222 (instrumentador etc.);3
+ACBI;2024;22;PI;Tecnico de enfermagem;463
+ACBI;2024;23;CE;Auxiliar de enfermagem;42
+ACBI;2024;23;CE;Enfermeiro;295
+ACBI;2024;23;CE;Outros 3222 (instrumentador etc.);2
+ACBI;2024;23;CE;Tecnico de enfermagem;1483
+ACBI;2024;24;RN;Auxiliar de enfermagem;24
+ACBI;2024;24;RN;Enfermeiro;118
+ACBI;2024;24;RN;Outros 3222 (instrumentador etc.);2
+ACBI;2024;24;RN;Tecnico de enfermagem;652
+ACBI;2024;25;PB;Auxiliar de enfermagem;8
+ACBI;2024;25;PB;Enfermeiro;148
+ACBI;2024;25;PB;Tecnico de enfermagem;330
+ACBI;2024;26;PE;Auxiliar de enfermagem;50
+ACBI;2024;26;PE;Enfermeiro;332
+ACBI;2024;26;PE;Outros 3222 (instrumentador etc.);27
+ACBI;2024;26;PE;Tecnico de enfermagem;1508
+ACBI;2024;27;AL;Auxiliar de enfermagem;32
+ACBI;2024;27;AL;Enfermeiro;140
+ACBI;2024;27;AL;Outros 3222 (instrumentador etc.);8
+ACBI;2024;27;AL;Tecnico de enfermagem;344
+ACBI;2024;28;SE;Auxiliar de enfermagem;49
+ACBI;2024;28;SE;Enfermeiro;72
+ACBI;2024;28;SE;Outros 3222 (instrumentador etc.);9
+ACBI;2024;28;SE;Tecnico de enfermagem;318
+ACBI;2024;29;BA;Auxiliar de enfermagem;56
+ACBI;2024;29;BA;Enfermeiro;320
+ACBI;2024;29;BA;Outros 3222 (instrumentador etc.);32
+ACBI;2024;29;BA;Tecnico de enfermagem;1618
+ACBI;2024;31;MG;Auxiliar de enfermagem;226
+ACBI;2024;31;MG;Enfermeiro;919
+ACBI;2024;31;MG;Outros 3222 (instrumentador etc.);46
+ACBI;2024;31;MG;Tecnico de enfermagem;4575
+ACBI;2024;32;ES;Auxiliar de enfermagem;57
+ACBI;2024;32;ES;Enfermeiro;163
+ACBI;2024;32;ES;Outros 3222 (instrumentador etc.);8
+ACBI;2024;32;ES;Tecnico de enfermagem;897
+ACBI;2024;33;RJ;Auxiliar de enfermagem;117
+ACBI;2024;33;RJ;Enfermeiro;441
+ACBI;2024;33;RJ;Outros 3222 (instrumentador etc.);34
+ACBI;2024;33;RJ;Tecnico de enfermagem;2017
+ACBI;2024;35;SP;Auxiliar de enfermagem;2935
+ACBI;2024;35;SP;Enfermeiro;1933
+ACBI;2024;35;SP;Outros 3222 (instrumentador etc.);148
+ACBI;2024;35;SP;Tecnico de enfermagem;7459
+ACBI;2024;41;PR;Auxiliar de enfermagem;187
+ACBI;2024;41;PR;Enfermeiro;602
+ACBI;2024;41;PR;Outros 3222 (instrumentador etc.);38
+ACBI;2024;41;PR;Tecnico de enfermagem;2820
+ACBI;2024;42;SC;Auxiliar de enfermagem;60
+ACBI;2024;42;SC;Enfermeiro;444
+ACBI;2024;42;SC;Outros 3222 (instrumentador etc.);21
+ACBI;2024;42;SC;Tecnico de enfermagem;2132
+ACBI;2024;43;RS;Auxiliar de enfermagem;58
+ACBI;2024;43;RS;Enfermeiro;473
+ACBI;2024;43;RS;Outros 3222 (instrumentador etc.);23
+ACBI;2024;43;RS;Tecnico de enfermagem;3019
+ACBI;2024;50;MS;Auxiliar de enfermagem;13
+ACBI;2024;50;MS;Enfermeiro;113
+ACBI;2024;50;MS;Outros 3222 (instrumentador etc.);4
+ACBI;2024;50;MS;Tecnico de enfermagem;514
+ACBI;2024;51;MT;Auxiliar de enfermagem;8
+ACBI;2024;51;MT;Enfermeiro;143
+ACBI;2024;51;MT;Outros 3222 (instrumentador etc.);1
+ACBI;2024;51;MT;Tecnico de enfermagem;703
+ACBI;2024;52;GO;Auxiliar de enfermagem;44
+ACBI;2024;52;GO;Enfermeiro;283
+ACBI;2024;52;GO;Outros 3222 (instrumentador etc.);30
+ACBI;2024;52;GO;Tecnico de enfermagem;1504
+ACBI;2024;53;DF;Auxiliar de enfermagem;37
+ACBI;2024;53;DF;Enfermeiro;229
+ACBI;2024;53;DF;Outros 3222 (instrumentador etc.);4
+ACBI;2024;53;DF;Tecnico de enfermagem;575
+ACBI;2025;11;RO;Auxiliar de enfermagem;6
+ACBI;2025;11;RO;Enfermeiro;67
+ACBI;2025;11;RO;Outros 3222 (instrumentador etc.);1
+ACBI;2025;11;RO;Tecnico de enfermagem;239
+ACBI;2025;12;AC;Auxiliar de enfermagem;2
+ACBI;2025;12;AC;Enfermeiro;24
+ACBI;2025;12;AC;Tecnico de enfermagem;103
+ACBI;2025;13;AM;Auxiliar de enfermagem;13
+ACBI;2025;13;AM;Enfermeiro;167
+ACBI;2025;13;AM;Outros 3222 (instrumentador etc.);10
+ACBI;2025;13;AM;Tecnico de enfermagem;596
+ACBI;2025;14;RR;Auxiliar de enfermagem;3
+ACBI;2025;14;RR;Enfermeiro;37
+ACBI;2025;14;RR;Tecnico de enfermagem;122
+ACBI;2025;15;PA;Auxiliar de enfermagem;64
+ACBI;2025;15;PA;Enfermeiro;231
+ACBI;2025;15;PA;Outros 3222 (instrumentador etc.);7
+ACBI;2025;15;PA;Tecnico de enfermagem;1148
+ACBI;2025;16;AP;Auxiliar de enfermagem;1
+ACBI;2025;16;AP;Enfermeiro;26
+ACBI;2025;16;AP;Outros 3222 (instrumentador etc.);2
+ACBI;2025;16;AP;Tecnico de enfermagem;119
+ACBI;2025;17;TO;Auxiliar de enfermagem;30
+ACBI;2025;17;TO;Enfermeiro;119
+ACBI;2025;17;TO;Tecnico de enfermagem;298
+ACBI;2025;21;MA;Auxiliar de enfermagem;20
+ACBI;2025;21;MA;Enfermeiro;303
+ACBI;2025;21;MA;Outros 3222 (instrumentador etc.);5
+ACBI;2025;21;MA;Tecnico de enfermagem;1135
+ACBI;2025;22;PI;Auxiliar de enfermagem;25
+ACBI;2025;22;PI;Enfermeiro;129
+ACBI;2025;22;PI;Outros 3222 (instrumentador etc.);2
+ACBI;2025;22;PI;Tecnico de enfermagem;562
+ACBI;2025;23;CE;Auxiliar de enfermagem;39
+ACBI;2025;23;CE;Enfermeiro;352
+ACBI;2025;23;CE;Outros 3222 (instrumentador etc.);1
+ACBI;2025;23;CE;Tecnico de enfermagem;1737
+ACBI;2025;24;RN;Auxiliar de enfermagem;23
+ACBI;2025;24;RN;Enfermeiro;156
+ACBI;2025;24;RN;Outros 3222 (instrumentador etc.);2
+ACBI;2025;24;RN;Tecnico de enfermagem;773
+ACBI;2025;25;PB;Auxiliar de enfermagem;10
+ACBI;2025;25;PB;Enfermeiro;160
+ACBI;2025;25;PB;Outros 3222 (instrumentador etc.);1
+ACBI;2025;25;PB;Tecnico de enfermagem;432
+ACBI;2025;26;PE;Auxiliar de enfermagem;29
+ACBI;2025;26;PE;Enfermeiro;439
+ACBI;2025;26;PE;Outros 3222 (instrumentador etc.);34
+ACBI;2025;26;PE;Tecnico de enfermagem;1818
+ACBI;2025;27;AL;Auxiliar de enfermagem;26
+ACBI;2025;27;AL;Enfermeiro;118
+ACBI;2025;27;AL;Outros 3222 (instrumentador etc.);4
+ACBI;2025;27;AL;Tecnico de enfermagem;412
+ACBI;2025;28;SE;Auxiliar de enfermagem;38
+ACBI;2025;28;SE;Enfermeiro;87
+ACBI;2025;28;SE;Outros 3222 (instrumentador etc.);11
+ACBI;2025;28;SE;Tecnico de enfermagem;349
+ACBI;2025;29;BA;Auxiliar de enfermagem;75
+ACBI;2025;29;BA;Enfermeiro;414
+ACBI;2025;29;BA;Outros 3222 (instrumentador etc.);31
+ACBI;2025;29;BA;Tecnico de enfermagem;2000
+ACBI;2025;31;MG;Auxiliar de enfermagem;218
+ACBI;2025;31;MG;Enfermeiro;1043
+ACBI;2025;31;MG;Outros 3222 (instrumentador etc.);72
+ACBI;2025;31;MG;Tecnico de enfermagem;4947
+ACBI;2025;32;ES;Auxiliar de enfermagem;28
+ACBI;2025;32;ES;Enfermeiro;171
+ACBI;2025;32;ES;Outros 3222 (instrumentador etc.);5
+ACBI;2025;32;ES;Tecnico de enfermagem;963
+ACBI;2025;33;RJ;Auxiliar de enfermagem;117
+ACBI;2025;33;RJ;Enfermeiro;484
+ACBI;2025;33;RJ;Outros 3222 (instrumentador etc.);42
+ACBI;2025;33;RJ;Tecnico de enfermagem;2041
+ACBI;2025;35;SP;Auxiliar de enfermagem;2762
+ACBI;2025;35;SP;Enfermeiro;2181
+ACBI;2025;35;SP;Outros 3222 (instrumentador etc.);166
+ACBI;2025;35;SP;Tecnico de enfermagem;8254
+ACBI;2025;41;PR;Auxiliar de enfermagem;186
+ACBI;2025;41;PR;Enfermeiro;667
+ACBI;2025;41;PR;Outros 3222 (instrumentador etc.);40
+ACBI;2025;41;PR;Tecnico de enfermagem;2799
+ACBI;2025;42;SC;Auxiliar de enfermagem;54
+ACBI;2025;42;SC;Enfermeiro;468
+ACBI;2025;42;SC;Outros 3222 (instrumentador etc.);15
+ACBI;2025;42;SC;Tecnico de enfermagem;2262
+ACBI;2025;43;RS;Auxiliar de enfermagem;98
+ACBI;2025;43;RS;Enfermeiro;578
+ACBI;2025;43;RS;Outros 3222 (instrumentador etc.);17
+ACBI;2025;43;RS;Tecnico de enfermagem;3204
+ACBI;2025;50;MS;Auxiliar de enfermagem;22
+ACBI;2025;50;MS;Enfermeiro;143
+ACBI;2025;50;MS;Outros 3222 (instrumentador etc.);4
+ACBI;2025;50;MS;Tecnico de enfermagem;532
+ACBI;2025;51;MT;Auxiliar de enfermagem;10
+ACBI;2025;51;MT;Enfermeiro;186
+ACBI;2025;51;MT;Outros 3222 (instrumentador etc.);2
+ACBI;2025;51;MT;Tecnico de enfermagem;777
+ACBI;2025;52;GO;Auxiliar de enfermagem;32
+ACBI;2025;52;GO;Enfermeiro;325
+ACBI;2025;52;GO;Outros 3222 (instrumentador etc.);39
+ACBI;2025;52;GO;Tecnico de enfermagem;1516
+ACBI;2025;53;DF;Auxiliar de enfermagem;41
+ACBI;2025;53;DF;Enfermeiro;231
+ACBI;2025;53;DF;Outros 3222 (instrumentador etc.);1
+ACBI;2025;53;DF;Tecnico de enfermagem;603
+ACGR;2019;11;RO;Auxiliar de enfermagem;10
+ACGR;2019;11;RO;Enfermeiro;2
+ACGR;2019;11;RO;Tecnico de enfermagem;25
+ACGR;2019;12;AC;Enfermeiro;1
+ACGR;2019;12;AC;Tecnico de enfermagem;12
+ACGR;2019;13;AM;Auxiliar de enfermagem;3
+ACGR;2019;13;AM;Enfermeiro;2
+ACGR;2019;13;AM;Tecnico de enfermagem;22
+ACGR;2019;14;RR;Auxiliar de enfermagem;2
+ACGR;2019;14;RR;Enfermeiro;1
+ACGR;2019;14;RR;Tecnico de enfermagem;5
+ACGR;2019;15;PA;Auxiliar de enfermagem;3
+ACGR;2019;15;PA;Enfermeiro;4
+ACGR;2019;15;PA;Tecnico de enfermagem;20
+ACGR;2019;16;AP;Enfermeiro;1
+ACGR;2019;16;AP;Tecnico de enfermagem;6
+ACGR;2019;17;TO;Enfermeiro;4
+ACGR;2019;17;TO;Tecnico de enfermagem;17
+ACGR;2019;21;MA;Auxiliar de enfermagem;3
+ACGR;2019;21;MA;Enfermeiro;17
+ACGR;2019;21;MA;Tecnico de enfermagem;66
+ACGR;2019;22;PI;Auxiliar de enfermagem;1
+ACGR;2019;22;PI;Enfermeiro;1
+ACGR;2019;22;PI;Tecnico de enfermagem;3
+ACGR;2019;23;CE;Auxiliar de enfermagem;10
+ACGR;2019;23;CE;Enfermeiro;6
+ACGR;2019;23;CE;Tecnico de enfermagem;30
+ACGR;2019;24;RN;Auxiliar de enfermagem;2
+ACGR;2019;24;RN;Enfermeiro;6
+ACGR;2019;24;RN;Tecnico de enfermagem;32
+ACGR;2019;25;PB;Enfermeiro;13
+ACGR;2019;25;PB;Tecnico de enfermagem;27
+ACGR;2019;26;PE;Auxiliar de enfermagem;2
+ACGR;2019;26;PE;Enfermeiro;10
+ACGR;2019;26;PE;Tecnico de enfermagem;21
+ACGR;2019;27;AL;Auxiliar de enfermagem;2
+ACGR;2019;27;AL;Enfermeiro;1
+ACGR;2019;27;AL;Tecnico de enfermagem;1
+ACGR;2019;28;SE;Auxiliar de enfermagem;3
+ACGR;2019;28;SE;Tecnico de enfermagem;2
+ACGR;2019;29;BA;Auxiliar de enfermagem;7
+ACGR;2019;29;BA;Enfermeiro;28
+ACGR;2019;29;BA;Tecnico de enfermagem;85
+ACGR;2019;31;MG;Auxiliar de enfermagem;46
+ACGR;2019;31;MG;Enfermeiro;89
+ACGR;2019;31;MG;Outros 3222 (instrumentador etc.);5
+ACGR;2019;31;MG;Tecnico de enfermagem;198
+ACGR;2019;32;ES;Enfermeiro;1
+ACGR;2019;32;ES;Tecnico de enfermagem;15
+ACGR;2019;33;RJ;Auxiliar de enfermagem;5
+ACGR;2019;33;RJ;Enfermeiro;10
+ACGR;2019;33;RJ;Tecnico de enfermagem;35
+ACGR;2019;35;SP;Auxiliar de enfermagem;622
+ACGR;2019;35;SP;Enfermeiro;265
+ACGR;2019;35;SP;Outros 3222 (instrumentador etc.);5
+ACGR;2019;35;SP;Tecnico de enfermagem;413
+ACGR;2019;41;PR;Auxiliar de enfermagem;20
+ACGR;2019;41;PR;Enfermeiro;30
+ACGR;2019;41;PR;Tecnico de enfermagem;83
+ACGR;2019;42;SC;Auxiliar de enfermagem;1
+ACGR;2019;42;SC;Enfermeiro;7
+ACGR;2019;42;SC;Tecnico de enfermagem;31
+ACGR;2019;43;RS;Auxiliar de enfermagem;36
+ACGR;2019;43;RS;Enfermeiro;64
+ACGR;2019;43;RS;Tecnico de enfermagem;475
+ACGR;2019;50;MS;Auxiliar de enfermagem;5
+ACGR;2019;50;MS;Enfermeiro;9
+ACGR;2019;50;MS;Outros 3222 (instrumentador etc.);1
+ACGR;2019;50;MS;Tecnico de enfermagem;36
+ACGR;2019;51;MT;Auxiliar de enfermagem;1
+ACGR;2019;51;MT;Enfermeiro;13
+ACGR;2019;51;MT;Tecnico de enfermagem;25
+ACGR;2019;52;GO;Auxiliar de enfermagem;2
+ACGR;2019;52;GO;Enfermeiro;18
+ACGR;2019;52;GO;Outros 3222 (instrumentador etc.);1
+ACGR;2019;52;GO;Tecnico de enfermagem;86
+ACGR;2019;53;DF;Auxiliar de enfermagem;6
+ACGR;2019;53;DF;Enfermeiro;6
+ACGR;2019;53;DF;Tecnico de enfermagem;7
+ACGR;2020;11;RO;Auxiliar de enfermagem;53
+ACGR;2020;11;RO;Enfermeiro;225
+ACGR;2020;11;RO;Tecnico de enfermagem;674
+ACGR;2020;12;AC;Auxiliar de enfermagem;27
+ACGR;2020;12;AC;Enfermeiro;63
+ACGR;2020;12;AC;Tecnico de enfermagem;140
+ACGR;2020;13;AM;Auxiliar de enfermagem;1
+ACGR;2020;13;AM;Enfermeiro;26
+ACGR;2020;13;AM;Tecnico de enfermagem;71
+ACGR;2020;14;RR;Auxiliar de enfermagem;3
+ACGR;2020;14;RR;Enfermeiro;14
+ACGR;2020;14;RR;Tecnico de enfermagem;48
+ACGR;2020;15;PA;Auxiliar de enfermagem;9
+ACGR;2020;15;PA;Enfermeiro;6
+ACGR;2020;15;PA;Tecnico de enfermagem;38
+ACGR;2020;16;AP;Auxiliar de enfermagem;2
+ACGR;2020;16;AP;Enfermeiro;45
+ACGR;2020;16;AP;Tecnico de enfermagem;168
+ACGR;2020;17;TO;Auxiliar de enfermagem;67
+ACGR;2020;17;TO;Enfermeiro;208
+ACGR;2020;17;TO;Tecnico de enfermagem;446
+ACGR;2020;21;MA;Auxiliar de enfermagem;6
+ACGR;2020;21;MA;Enfermeiro;42
+ACGR;2020;21;MA;Tecnico de enfermagem;91
+ACGR;2020;22;PI;Enfermeiro;45
+ACGR;2020;22;PI;Tecnico de enfermagem;55
+ACGR;2020;23;CE;Auxiliar de enfermagem;196
+ACGR;2020;23;CE;Enfermeiro;672
+ACGR;2020;23;CE;Tecnico de enfermagem;1379
+ACGR;2020;24;RN;Auxiliar de enfermagem;11
+ACGR;2020;24;RN;Enfermeiro;19
+ACGR;2020;24;RN;Tecnico de enfermagem;89
+ACGR;2020;25;PB;Auxiliar de enfermagem;1
+ACGR;2020;25;PB;Enfermeiro;16
+ACGR;2020;25;PB;Tecnico de enfermagem;43
+ACGR;2020;26;PE;Auxiliar de enfermagem;38
+ACGR;2020;26;PE;Enfermeiro;427
+ACGR;2020;26;PE;Outros 3222 (instrumentador etc.);1
+ACGR;2020;26;PE;Tecnico de enfermagem;700
+ACGR;2020;27;AL;Auxiliar de enfermagem;6
+ACGR;2020;27;AL;Enfermeiro;30
+ACGR;2020;27;AL;Tecnico de enfermagem;66
+ACGR;2020;28;SE;Auxiliar de enfermagem;18
+ACGR;2020;28;SE;Enfermeiro;53
+ACGR;2020;28;SE;Outros 3222 (instrumentador etc.);1
+ACGR;2020;28;SE;Tecnico de enfermagem;91
+ACGR;2020;29;BA;Auxiliar de enfermagem;68
+ACGR;2020;29;BA;Enfermeiro;731
+ACGR;2020;29;BA;Outros 3222 (instrumentador etc.);3
+ACGR;2020;29;BA;Tecnico de enfermagem;1396
+ACGR;2020;31;MG;Auxiliar de enfermagem;95
+ACGR;2020;31;MG;Enfermeiro;85
+ACGR;2020;31;MG;Outros 3222 (instrumentador etc.);3
+ACGR;2020;31;MG;Tecnico de enfermagem;278
+ACGR;2020;32;ES;Auxiliar de enfermagem;5
+ACGR;2020;32;ES;Enfermeiro;12
+ACGR;2020;32;ES;Outros 3222 (instrumentador etc.);1
+ACGR;2020;32;ES;Tecnico de enfermagem;46
+ACGR;2020;33;RJ;Auxiliar de enfermagem;56
+ACGR;2020;33;RJ;Enfermeiro;519
+ACGR;2020;33;RJ;Outros 3222 (instrumentador etc.);4
+ACGR;2020;33;RJ;Tecnico de enfermagem;1136
+ACGR;2020;35;SP;Auxiliar de enfermagem;750
+ACGR;2020;35;SP;Enfermeiro;570
+ACGR;2020;35;SP;Outros 3222 (instrumentador etc.);1
+ACGR;2020;35;SP;Tecnico de enfermagem;1353
+ACGR;2020;41;PR;Auxiliar de enfermagem;112
+ACGR;2020;41;PR;Enfermeiro;293
+ACGR;2020;41;PR;Outros 3222 (instrumentador etc.);1
+ACGR;2020;41;PR;Tecnico de enfermagem;923
+ACGR;2020;42;SC;Auxiliar de enfermagem;18
+ACGR;2020;42;SC;Enfermeiro;55
+ACGR;2020;42;SC;Tecnico de enfermagem;176
+ACGR;2020;43;RS;Auxiliar de enfermagem;196
+ACGR;2020;43;RS;Enfermeiro;718
+ACGR;2020;43;RS;Outros 3222 (instrumentador etc.);1
+ACGR;2020;43;RS;Tecnico de enfermagem;2976
+ACGR;2020;50;MS;Auxiliar de enfermagem;20
+ACGR;2020;50;MS;Enfermeiro;96
+ACGR;2020;50;MS;Tecnico de enfermagem;191
+ACGR;2020;51;MT;Enfermeiro;8
+ACGR;2020;51;MT;Tecnico de enfermagem;38
+ACGR;2020;52;GO;Auxiliar de enfermagem;19
+ACGR;2020;52;GO;Enfermeiro;266
+ACGR;2020;52;GO;Tecnico de enfermagem;485
+ACGR;2020;53;DF;Auxiliar de enfermagem;15
+ACGR;2020;53;DF;Enfermeiro;26
+ACGR;2020;53;DF;Tecnico de enfermagem;46
+ACGR;2021;11;RO;Auxiliar de enfermagem;14
+ACGR;2021;11;RO;Enfermeiro;115
+ACGR;2021;11;RO;Tecnico de enfermagem;212
+ACGR;2021;12;AC;Auxiliar de enfermagem;3
+ACGR;2021;12;AC;Enfermeiro;25
+ACGR;2021;12;AC;Tecnico de enfermagem;83
+ACGR;2021;13;AM;Enfermeiro;17
+ACGR;2021;13;AM;Tecnico de enfermagem;30
+ACGR;2021;14;RR;Auxiliar de enfermagem;3
+ACGR;2021;14;RR;Enfermeiro;3
+ACGR;2021;14;RR;Tecnico de enfermagem;25
+ACGR;2021;15;PA;Auxiliar de enfermagem;7
+ACGR;2021;15;PA;Enfermeiro;7
+ACGR;2021;15;PA;Tecnico de enfermagem;53
+ACGR;2021;16;AP;Auxiliar de enfermagem;6
+ACGR;2021;16;AP;Enfermeiro;60
+ACGR;2021;16;AP;Tecnico de enfermagem;135
+ACGR;2021;17;TO;Auxiliar de enfermagem;52
+ACGR;2021;17;TO;Enfermeiro;206
+ACGR;2021;17;TO;Outros 3222 (instrumentador etc.);1
+ACGR;2021;17;TO;Tecnico de enfermagem;372
+ACGR;2021;21;MA;Auxiliar de enfermagem;8
+ACGR;2021;21;MA;Enfermeiro;65
+ACGR;2021;21;MA;Tecnico de enfermagem;144
+ACGR;2021;22;PI;Auxiliar de enfermagem;5
+ACGR;2021;22;PI;Enfermeiro;12
+ACGR;2021;22;PI;Tecnico de enfermagem;18
+ACGR;2021;23;CE;Auxiliar de enfermagem;94
+ACGR;2021;23;CE;Enfermeiro;396
+ACGR;2021;23;CE;Tecnico de enfermagem;1017
+ACGR;2021;24;RN;Auxiliar de enfermagem;4
+ACGR;2021;24;RN;Enfermeiro;41
+ACGR;2021;24;RN;Tecnico de enfermagem;147
+ACGR;2021;25;PB;Auxiliar de enfermagem;7
+ACGR;2021;25;PB;Enfermeiro;22
+ACGR;2021;25;PB;Tecnico de enfermagem;30
+ACGR;2021;26;PE;Auxiliar de enfermagem;22
+ACGR;2021;26;PE;Enfermeiro;331
+ACGR;2021;26;PE;Outros 3222 (instrumentador etc.);2
+ACGR;2021;26;PE;Tecnico de enfermagem;617
+ACGR;2021;27;AL;Auxiliar de enfermagem;5
+ACGR;2021;27;AL;Enfermeiro;11
+ACGR;2021;27;AL;Outros 3222 (instrumentador etc.);1
+ACGR;2021;27;AL;Tecnico de enfermagem;31
+ACGR;2021;28;SE;Auxiliar de enfermagem;14
+ACGR;2021;28;SE;Enfermeiro;23
+ACGR;2021;28;SE;Tecnico de enfermagem;25
+ACGR;2021;29;BA;Auxiliar de enfermagem;53
+ACGR;2021;29;BA;Enfermeiro;545
+ACGR;2021;29;BA;Outros 3222 (instrumentador etc.);1
+ACGR;2021;29;BA;Tecnico de enfermagem;1046
+ACGR;2021;31;MG;Auxiliar de enfermagem;86
+ACGR;2021;31;MG;Enfermeiro;91
+ACGR;2021;31;MG;Outros 3222 (instrumentador etc.);1
+ACGR;2021;31;MG;Tecnico de enfermagem;357
+ACGR;2021;32;ES;Auxiliar de enfermagem;11
+ACGR;2021;32;ES;Enfermeiro;12
+ACGR;2021;32;ES;Tecnico de enfermagem;64
+ACGR;2021;33;RJ;Auxiliar de enfermagem;47
+ACGR;2021;33;RJ;Enfermeiro;346
+ACGR;2021;33;RJ;Outros 3222 (instrumentador etc.);5
+ACGR;2021;33;RJ;Tecnico de enfermagem;898
+ACGR;2021;35;SP;Auxiliar de enfermagem;835
+ACGR;2021;35;SP;Enfermeiro;753
+ACGR;2021;35;SP;Outros 3222 (instrumentador etc.);6
+ACGR;2021;35;SP;Tecnico de enfermagem;1827
+ACGR;2021;41;PR;Auxiliar de enfermagem;172
+ACGR;2021;41;PR;Enfermeiro;519
+ACGR;2021;41;PR;Outros 3222 (instrumentador etc.);1
+ACGR;2021;41;PR;Tecnico de enfermagem;1542
+ACGR;2021;42;SC;Auxiliar de enfermagem;12
+ACGR;2021;42;SC;Enfermeiro;37
+ACGR;2021;42;SC;Tecnico de enfermagem;209
+ACGR;2021;43;RS;Auxiliar de enfermagem;167
+ACGR;2021;43;RS;Enfermeiro;577
+ACGR;2021;43;RS;Outros 3222 (instrumentador etc.);3
+ACGR;2021;43;RS;Tecnico de enfermagem;2702
+ACGR;2021;50;MS;Auxiliar de enfermagem;17
+ACGR;2021;50;MS;Enfermeiro;73
+ACGR;2021;50;MS;Tecnico de enfermagem;185
+ACGR;2021;51;MT;Auxiliar de enfermagem;8
+ACGR;2021;51;MT;Enfermeiro;12
+ACGR;2021;51;MT;Tecnico de enfermagem;47
+ACGR;2021;52;GO;Auxiliar de enfermagem;6
+ACGR;2021;52;GO;Enfermeiro;140
+ACGR;2021;52;GO;Tecnico de enfermagem;302
+ACGR;2021;53;DF;Auxiliar de enfermagem;6
+ACGR;2021;53;DF;Enfermeiro;15
+ACGR;2021;53;DF;Tecnico de enfermagem;33
+ACGR;2022;11;RO;Auxiliar de enfermagem;21
+ACGR;2022;11;RO;Enfermeiro;68
+ACGR;2022;11;RO;Tecnico de enfermagem;116
+ACGR;2022;12;AC;Auxiliar de enfermagem;12
+ACGR;2022;12;AC;Enfermeiro;135
+ACGR;2022;12;AC;Tecnico de enfermagem;218
+ACGR;2022;13;AM;Auxiliar de enfermagem;2
+ACGR;2022;13;AM;Enfermeiro;17
+ACGR;2022;13;AM;Tecnico de enfermagem;36
+ACGR;2022;14;RR;Auxiliar de enfermagem;3
+ACGR;2022;14;RR;Enfermeiro;15
+ACGR;2022;14;RR;Tecnico de enfermagem;59
+ACGR;2022;15;PA;Auxiliar de enfermagem;6
+ACGR;2022;15;PA;Enfermeiro;25
+ACGR;2022;15;PA;Tecnico de enfermagem;68
+ACGR;2022;16;AP;Auxiliar de enfermagem;13
+ACGR;2022;16;AP;Enfermeiro;110
+ACGR;2022;16;AP;Outros 3222 (instrumentador etc.);1
+ACGR;2022;16;AP;Tecnico de enfermagem;222
+ACGR;2022;17;TO;Auxiliar de enfermagem;46
+ACGR;2022;17;TO;Enfermeiro;150
+ACGR;2022;17;TO;Tecnico de enfermagem;278
+ACGR;2022;21;MA;Auxiliar de enfermagem;14
+ACGR;2022;21;MA;Enfermeiro;77
+ACGR;2022;21;MA;Tecnico de enfermagem;180
+ACGR;2022;22;PI;Auxiliar de enfermagem;1
+ACGR;2022;22;PI;Enfermeiro;35
+ACGR;2022;22;PI;Tecnico de enfermagem;57
+ACGR;2022;23;CE;Auxiliar de enfermagem;89
+ACGR;2022;23;CE;Enfermeiro;461
+ACGR;2022;23;CE;Outros 3222 (instrumentador etc.);2
+ACGR;2022;23;CE;Tecnico de enfermagem;947
+ACGR;2022;24;RN;Auxiliar de enfermagem;9
+ACGR;2022;24;RN;Enfermeiro;40
+ACGR;2022;24;RN;Outros 3222 (instrumentador etc.);1
+ACGR;2022;24;RN;Tecnico de enfermagem;154
+ACGR;2022;25;PB;Auxiliar de enfermagem;9
+ACGR;2022;25;PB;Enfermeiro;48
+ACGR;2022;25;PB;Tecnico de enfermagem;68
+ACGR;2022;26;PE;Auxiliar de enfermagem;26
+ACGR;2022;26;PE;Enfermeiro;239
+ACGR;2022;26;PE;Outros 3222 (instrumentador etc.);1
+ACGR;2022;26;PE;Tecnico de enfermagem;393
+ACGR;2022;27;AL;Auxiliar de enfermagem;3
+ACGR;2022;27;AL;Enfermeiro;23
+ACGR;2022;27;AL;Tecnico de enfermagem;40
+ACGR;2022;28;SE;Auxiliar de enfermagem;8
+ACGR;2022;28;SE;Enfermeiro;14
+ACGR;2022;28;SE;Tecnico de enfermagem;61
+ACGR;2022;29;BA;Auxiliar de enfermagem;36
+ACGR;2022;29;BA;Enfermeiro;310
+ACGR;2022;29;BA;Outros 3222 (instrumentador etc.);2
+ACGR;2022;29;BA;Tecnico de enfermagem;596
+ACGR;2022;31;MG;Auxiliar de enfermagem;53
+ACGR;2022;31;MG;Enfermeiro;135
+ACGR;2022;31;MG;Outros 3222 (instrumentador etc.);2
+ACGR;2022;31;MG;Tecnico de enfermagem;478
+ACGR;2022;32;ES;Auxiliar de enfermagem;11
+ACGR;2022;32;ES;Enfermeiro;39
+ACGR;2022;32;ES;Tecnico de enfermagem;179
+ACGR;2022;33;RJ;Auxiliar de enfermagem;29
+ACGR;2022;33;RJ;Enfermeiro;385
+ACGR;2022;33;RJ;Outros 3222 (instrumentador etc.);10
+ACGR;2022;33;RJ;Tecnico de enfermagem;838
+ACGR;2022;35;SP;Auxiliar de enfermagem;868
+ACGR;2022;35;SP;Enfermeiro;707
+ACGR;2022;35;SP;Outros 3222 (instrumentador etc.);2
+ACGR;2022;35;SP;Tecnico de enfermagem;1851
+ACGR;2022;41;PR;Auxiliar de enfermagem;1271
+ACGR;2022;41;PR;Enfermeiro;892
+ACGR;2022;41;PR;Outros 3222 (instrumentador etc.);1
+ACGR;2022;41;PR;Tecnico de enfermagem;1345
+ACGR;2022;42;SC;Auxiliar de enfermagem;15
+ACGR;2022;42;SC;Enfermeiro;131
+ACGR;2022;42;SC;Outros 3222 (instrumentador etc.);1
+ACGR;2022;42;SC;Tecnico de enfermagem;562
+ACGR;2022;43;RS;Auxiliar de enfermagem;149
+ACGR;2022;43;RS;Enfermeiro;666
+ACGR;2022;43;RS;Outros 3222 (instrumentador etc.);4
+ACGR;2022;43;RS;Tecnico de enfermagem;3094
+ACGR;2022;50;MS;Auxiliar de enfermagem;10
+ACGR;2022;50;MS;Enfermeiro;88
+ACGR;2022;50;MS;Tecnico de enfermagem;155
+ACGR;2022;51;MT;Enfermeiro;23
+ACGR;2022;51;MT;Tecnico de enfermagem;75
+ACGR;2022;52;GO;Auxiliar de enfermagem;13
+ACGR;2022;52;GO;Enfermeiro;251
+ACGR;2022;52;GO;Outros 3222 (instrumentador etc.);1
+ACGR;2022;52;GO;Tecnico de enfermagem;564
+ACGR;2022;53;DF;Auxiliar de enfermagem;13
+ACGR;2022;53;DF;Enfermeiro;34
+ACGR;2022;53;DF;Tecnico de enfermagem;60
+ACGR;2023;11;RO;Auxiliar de enfermagem;6
+ACGR;2023;11;RO;Enfermeiro;38
+ACGR;2023;11;RO;Outros 3222 (instrumentador etc.);1
+ACGR;2023;11;RO;Tecnico de enfermagem;67
+ACGR;2023;12;AC;Auxiliar de enfermagem;4
+ACGR;2023;12;AC;Enfermeiro;30
+ACGR;2023;12;AC;Tecnico de enfermagem;105
+ACGR;2023;13;AM;Enfermeiro;24
+ACGR;2023;13;AM;Tecnico de enfermagem;41
+ACGR;2023;14;RR;Auxiliar de enfermagem;3
+ACGR;2023;14;RR;Enfermeiro;10
+ACGR;2023;14;RR;Tecnico de enfermagem;52
+ACGR;2023;15;PA;Auxiliar de enfermagem;5
+ACGR;2023;15;PA;Enfermeiro;49
+ACGR;2023;15;PA;Outros 3222 (instrumentador etc.);2
+ACGR;2023;15;PA;Tecnico de enfermagem;194
+ACGR;2023;16;AP;Auxiliar de enfermagem;4
+ACGR;2023;16;AP;Enfermeiro;15
+ACGR;2023;16;AP;Tecnico de enfermagem;65
+ACGR;2023;17;TO;Auxiliar de enfermagem;13
+ACGR;2023;17;TO;Enfermeiro;37
+ACGR;2023;17;TO;Tecnico de enfermagem;97
+ACGR;2023;21;MA;Auxiliar de enfermagem;3
+ACGR;2023;21;MA;Enfermeiro;76
+ACGR;2023;21;MA;Tecnico de enfermagem;193
+ACGR;2023;22;PI;Auxiliar de enfermagem;4
+ACGR;2023;22;PI;Enfermeiro;7
+ACGR;2023;22;PI;Tecnico de enfermagem;39
+ACGR;2023;23;CE;Auxiliar de enfermagem;51
+ACGR;2023;23;CE;Enfermeiro;257
+ACGR;2023;23;CE;Outros 3222 (instrumentador etc.);3
+ACGR;2023;23;CE;Tecnico de enfermagem;612
+ACGR;2023;24;RN;Auxiliar de enfermagem;10
+ACGR;2023;24;RN;Enfermeiro;26
+ACGR;2023;24;RN;Tecnico de enfermagem;153
+ACGR;2023;25;PB;Auxiliar de enfermagem;6
+ACGR;2023;25;PB;Enfermeiro;80
+ACGR;2023;25;PB;Outros 3222 (instrumentador etc.);1
+ACGR;2023;25;PB;Tecnico de enfermagem;85
+ACGR;2023;26;PE;Auxiliar de enfermagem;7
+ACGR;2023;26;PE;Enfermeiro;104
+ACGR;2023;26;PE;Tecnico de enfermagem;227
+ACGR;2023;27;AL;Auxiliar de enfermagem;8
+ACGR;2023;27;AL;Enfermeiro;21
+ACGR;2023;27;AL;Tecnico de enfermagem;40
+ACGR;2023;28;SE;Auxiliar de enfermagem;10
+ACGR;2023;28;SE;Enfermeiro;25
+ACGR;2023;28;SE;Outros 3222 (instrumentador etc.);2
+ACGR;2023;28;SE;Tecnico de enfermagem;113
+ACGR;2023;29;BA;Auxiliar de enfermagem;40
+ACGR;2023;29;BA;Enfermeiro;168
+ACGR;2023;29;BA;Outros 3222 (instrumentador etc.);3
+ACGR;2023;29;BA;Tecnico de enfermagem;482
+ACGR;2023;31;MG;Auxiliar de enfermagem;102
+ACGR;2023;31;MG;Enfermeiro;286
+ACGR;2023;31;MG;Outros 3222 (instrumentador etc.);3
+ACGR;2023;31;MG;Tecnico de enfermagem;813
+ACGR;2023;32;ES;Auxiliar de enfermagem;22
+ACGR;2023;32;ES;Enfermeiro;67
+ACGR;2023;32;ES;Outros 3222 (instrumentador etc.);3
+ACGR;2023;32;ES;Tecnico de enfermagem;311
+ACGR;2023;33;RJ;Auxiliar de enfermagem;31
+ACGR;2023;33;RJ;Enfermeiro;179
+ACGR;2023;33;RJ;Outros 3222 (instrumentador etc.);5
+ACGR;2023;33;RJ;Tecnico de enfermagem;582
+ACGR;2023;35;SP;Auxiliar de enfermagem;1339
+ACGR;2023;35;SP;Enfermeiro;1206
+ACGR;2023;35;SP;Outros 3222 (instrumentador etc.);14
+ACGR;2023;35;SP;Tecnico de enfermagem;3115
+ACGR;2023;41;PR;Auxiliar de enfermagem;176
+ACGR;2023;41;PR;Enfermeiro;358
+ACGR;2023;41;PR;Outros 3222 (instrumentador etc.);3
+ACGR;2023;41;PR;Tecnico de enfermagem;1290
+ACGR;2023;42;SC;Auxiliar de enfermagem;14
+ACGR;2023;42;SC;Enfermeiro;105
+ACGR;2023;42;SC;Tecnico de enfermagem;477
+ACGR;2023;43;RS;Auxiliar de enfermagem;100
+ACGR;2023;43;RS;Enfermeiro;466
+ACGR;2023;43;RS;Outros 3222 (instrumentador etc.);7
+ACGR;2023;43;RS;Tecnico de enfermagem;2398
+ACGR;2023;50;MS;Auxiliar de enfermagem;23
+ACGR;2023;50;MS;Enfermeiro;74
+ACGR;2023;50;MS;Tecnico de enfermagem;232
+ACGR;2023;51;MT;Auxiliar de enfermagem;3
+ACGR;2023;51;MT;Enfermeiro;53
+ACGR;2023;51;MT;Outros 3222 (instrumentador etc.);2
+ACGR;2023;51;MT;Tecnico de enfermagem;127
+ACGR;2023;52;GO;Auxiliar de enfermagem;4
+ACGR;2023;52;GO;Enfermeiro;81
+ACGR;2023;52;GO;Outros 3222 (instrumentador etc.);6
+ACGR;2023;52;GO;Tecnico de enfermagem;356
+ACGR;2023;53;DF;Auxiliar de enfermagem;12
+ACGR;2023;53;DF;Enfermeiro;57
+ACGR;2023;53;DF;Outros 3222 (instrumentador etc.);1
+ACGR;2023;53;DF;Tecnico de enfermagem;192
+ACGR;2024;11;RO;Auxiliar de enfermagem;4
+ACGR;2024;11;RO;Enfermeiro;25
+ACGR;2024;11;RO;Tecnico de enfermagem;89
+ACGR;2024;12;AC;Auxiliar de enfermagem;3
+ACGR;2024;12;AC;Enfermeiro;33
+ACGR;2024;12;AC;Tecnico de enfermagem;75
+ACGR;2024;13;AM;Auxiliar de enfermagem;4
+ACGR;2024;13;AM;Enfermeiro;55
+ACGR;2024;13;AM;Tecnico de enfermagem;106
+ACGR;2024;14;RR;Auxiliar de enfermagem;3
+ACGR;2024;14;RR;Enfermeiro;7
+ACGR;2024;14;RR;Tecnico de enfermagem;71
+ACGR;2024;15;PA;Auxiliar de enfermagem;5
+ACGR;2024;15;PA;Enfermeiro;66
+ACGR;2024;15;PA;Tecnico de enfermagem;245
+ACGR;2024;16;AP;Enfermeiro;14
+ACGR;2024;16;AP;Tecnico de enfermagem;28
+ACGR;2024;17;TO;Auxiliar de enfermagem;15
+ACGR;2024;17;TO;Enfermeiro;23
+ACGR;2024;17;TO;Outros 3222 (instrumentador etc.);1
+ACGR;2024;17;TO;Tecnico de enfermagem;89
+ACGR;2024;21;MA;Auxiliar de enfermagem;6
+ACGR;2024;21;MA;Enfermeiro;63
+ACGR;2024;21;MA;Tecnico de enfermagem;206
+ACGR;2024;22;PI;Auxiliar de enfermagem;5
+ACGR;2024;22;PI;Enfermeiro;18
+ACGR;2024;22;PI;Tecnico de enfermagem;56
+ACGR;2024;23;CE;Auxiliar de enfermagem;34
+ACGR;2024;23;CE;Enfermeiro;187
+ACGR;2024;23;CE;Tecnico de enfermagem;590
+ACGR;2024;24;RN;Auxiliar de enfermagem;15
+ACGR;2024;24;RN;Enfermeiro;36
+ACGR;2024;24;RN;Tecnico de enfermagem;239
+ACGR;2024;25;PB;Auxiliar de enfermagem;16
+ACGR;2024;25;PB;Enfermeiro;88
+ACGR;2024;25;PB;Outros 3222 (instrumentador etc.);1
+ACGR;2024;25;PB;Tecnico de enfermagem;150
+ACGR;2024;26;PE;Auxiliar de enfermagem;9
+ACGR;2024;26;PE;Enfermeiro;93
+ACGR;2024;26;PE;Tecnico de enfermagem;297
+ACGR;2024;27;AL;Auxiliar de enfermagem;8
+ACGR;2024;27;AL;Enfermeiro;28
+ACGR;2024;27;AL;Tecnico de enfermagem;62
+ACGR;2024;28;SE;Auxiliar de enfermagem;25
+ACGR;2024;28;SE;Enfermeiro;22
+ACGR;2024;28;SE;Tecnico de enfermagem;121
+ACGR;2024;29;BA;Auxiliar de enfermagem;49
+ACGR;2024;29;BA;Enfermeiro;198
+ACGR;2024;29;BA;Outros 3222 (instrumentador etc.);5
+ACGR;2024;29;BA;Tecnico de enfermagem;678
+ACGR;2024;31;MG;Auxiliar de enfermagem;89
+ACGR;2024;31;MG;Enfermeiro;413
+ACGR;2024;31;MG;Outros 3222 (instrumentador etc.);2
+ACGR;2024;31;MG;Tecnico de enfermagem;1305
+ACGR;2024;32;ES;Auxiliar de enfermagem;24
+ACGR;2024;32;ES;Enfermeiro;108
+ACGR;2024;32;ES;Tecnico de enfermagem;489
+ACGR;2024;33;RJ;Auxiliar de enfermagem;51
+ACGR;2024;33;RJ;Enfermeiro;161
+ACGR;2024;33;RJ;Outros 3222 (instrumentador etc.);2
+ACGR;2024;33;RJ;Tecnico de enfermagem;534
+ACGR;2024;35;SP;Auxiliar de enfermagem;1925
+ACGR;2024;35;SP;Enfermeiro;1709
+ACGR;2024;35;SP;Outros 3222 (instrumentador etc.);21
+ACGR;2024;35;SP;Tecnico de enfermagem;4708
+ACGR;2024;41;PR;Auxiliar de enfermagem;105
+ACGR;2024;41;PR;Enfermeiro;298
+ACGR;2024;41;PR;Outros 3222 (instrumentador etc.);4
+ACGR;2024;41;PR;Tecnico de enfermagem;1180
+ACGR;2024;42;SC;Auxiliar de enfermagem;21
+ACGR;2024;42;SC;Enfermeiro;145
+ACGR;2024;42;SC;Outros 3222 (instrumentador etc.);2
+ACGR;2024;42;SC;Tecnico de enfermagem;576
+ACGR;2024;43;RS;Auxiliar de enfermagem;104
+ACGR;2024;43;RS;Enfermeiro;394
+ACGR;2024;43;RS;Outros 3222 (instrumentador etc.);8
+ACGR;2024;43;RS;Tecnico de enfermagem;2301
+ACGR;2024;50;MS;Auxiliar de enfermagem;13
+ACGR;2024;50;MS;Enfermeiro;78
+ACGR;2024;50;MS;Tecnico de enfermagem;278
+ACGR;2024;51;MT;Auxiliar de enfermagem;6
+ACGR;2024;51;MT;Enfermeiro;72
+ACGR;2024;51;MT;Outros 3222 (instrumentador etc.);1
+ACGR;2024;51;MT;Tecnico de enfermagem;205
+ACGR;2024;52;GO;Auxiliar de enfermagem;36
+ACGR;2024;52;GO;Enfermeiro;86
+ACGR;2024;52;GO;Outros 3222 (instrumentador etc.);4
+ACGR;2024;52;GO;Tecnico de enfermagem;341
+ACGR;2024;53;DF;Auxiliar de enfermagem;32
+ACGR;2024;53;DF;Enfermeiro;85
+ACGR;2024;53;DF;Tecnico de enfermagem;267
+ACGR;2025;11;RO;Auxiliar de enfermagem;3
+ACGR;2025;11;RO;Enfermeiro;33
+ACGR;2025;11;RO;Tecnico de enfermagem;97
+ACGR;2025;12;AC;Enfermeiro;26
+ACGR;2025;12;AC;Tecnico de enfermagem;63
+ACGR;2025;13;AM;Auxiliar de enfermagem;6
+ACGR;2025;13;AM;Enfermeiro;38
+ACGR;2025;13;AM;Outros 3222 (instrumentador etc.);1
+ACGR;2025;13;AM;Tecnico de enfermagem;114
+ACGR;2025;14;RR;Auxiliar de enfermagem;2
+ACGR;2025;14;RR;Enfermeiro;15
+ACGR;2025;14;RR;Tecnico de enfermagem;59
+ACGR;2025;15;PA;Auxiliar de enfermagem;7
+ACGR;2025;15;PA;Enfermeiro;81
+ACGR;2025;15;PA;Outros 3222 (instrumentador etc.);1
+ACGR;2025;15;PA;Tecnico de enfermagem;346
+ACGR;2025;16;AP;Auxiliar de enfermagem;2
+ACGR;2025;16;AP;Enfermeiro;14
+ACGR;2025;16;AP;Outros 3222 (instrumentador etc.);1
+ACGR;2025;16;AP;Tecnico de enfermagem;55
+ACGR;2025;17;TO;Auxiliar de enfermagem;12
+ACGR;2025;17;TO;Enfermeiro;28
+ACGR;2025;17;TO;Outros 3222 (instrumentador etc.);1
+ACGR;2025;17;TO;Tecnico de enfermagem;109
+ACGR;2025;21;MA;Auxiliar de enfermagem;11
+ACGR;2025;21;MA;Enfermeiro;107
+ACGR;2025;21;MA;Tecnico de enfermagem;342
+ACGR;2025;22;PI;Auxiliar de enfermagem;7
+ACGR;2025;22;PI;Enfermeiro;35
+ACGR;2025;22;PI;Outros 3222 (instrumentador etc.);1
+ACGR;2025;22;PI;Tecnico de enfermagem;121
+ACGR;2025;23;CE;Auxiliar de enfermagem;37
+ACGR;2025;23;CE;Enfermeiro;130
+ACGR;2025;23;CE;Tecnico de enfermagem;530
+ACGR;2025;24;RN;Auxiliar de enfermagem;7
+ACGR;2025;24;RN;Enfermeiro;62
+ACGR;2025;24;RN;Outros 3222 (instrumentador etc.);3
+ACGR;2025;24;RN;Tecnico de enfermagem;222
+ACGR;2025;25;PB;Auxiliar de enfermagem;9
+ACGR;2025;25;PB;Enfermeiro;80
+ACGR;2025;25;PB;Tecnico de enfermagem;147
+ACGR;2025;26;PE;Auxiliar de enfermagem;11
+ACGR;2025;26;PE;Enfermeiro;133
+ACGR;2025;26;PE;Outros 3222 (instrumentador etc.);3
+ACGR;2025;26;PE;Tecnico de enfermagem;446
+ACGR;2025;27;AL;Auxiliar de enfermagem;9
+ACGR;2025;27;AL;Enfermeiro;18
+ACGR;2025;27;AL;Outros 3222 (instrumentador etc.);2
+ACGR;2025;27;AL;Tecnico de enfermagem;62
+ACGR;2025;28;SE;Auxiliar de enfermagem;20
+ACGR;2025;28;SE;Enfermeiro;43
+ACGR;2025;28;SE;Outros 3222 (instrumentador etc.);1
+ACGR;2025;28;SE;Tecnico de enfermagem;122
+ACGR;2025;29;BA;Auxiliar de enfermagem;37
+ACGR;2025;29;BA;Enfermeiro;272
+ACGR;2025;29;BA;Outros 3222 (instrumentador etc.);5
+ACGR;2025;29;BA;Tecnico de enfermagem;894
+ACGR;2025;31;MG;Auxiliar de enfermagem;114
+ACGR;2025;31;MG;Enfermeiro;469
+ACGR;2025;31;MG;Outros 3222 (instrumentador etc.);7
+ACGR;2025;31;MG;Tecnico de enfermagem;1680
+ACGR;2025;32;ES;Auxiliar de enfermagem;18
+ACGR;2025;32;ES;Enfermeiro;108
+ACGR;2025;32;ES;Outros 3222 (instrumentador etc.);3
+ACGR;2025;32;ES;Tecnico de enfermagem;561
+ACGR;2025;33;RJ;Auxiliar de enfermagem;81
+ACGR;2025;33;RJ;Enfermeiro;261
+ACGR;2025;33;RJ;Outros 3222 (instrumentador etc.);2
+ACGR;2025;33;RJ;Tecnico de enfermagem;753
+ACGR;2025;35;SP;Auxiliar de enfermagem;1838
+ACGR;2025;35;SP;Enfermeiro;1894
+ACGR;2025;35;SP;Outros 3222 (instrumentador etc.);35
+ACGR;2025;35;SP;Tecnico de enfermagem;5508
+ACGR;2025;41;PR;Auxiliar de enfermagem;134
+ACGR;2025;41;PR;Enfermeiro;372
+ACGR;2025;41;PR;Outros 3222 (instrumentador etc.);3
+ACGR;2025;41;PR;Tecnico de enfermagem;1358
+ACGR;2025;42;SC;Auxiliar de enfermagem;16
+ACGR;2025;42;SC;Enfermeiro;148
+ACGR;2025;42;SC;Tecnico de enfermagem;799
+ACGR;2025;43;RS;Auxiliar de enfermagem;94
+ACGR;2025;43;RS;Enfermeiro;529
+ACGR;2025;43;RS;Outros 3222 (instrumentador etc.);3
+ACGR;2025;43;RS;Tecnico de enfermagem;2708
+ACGR;2025;50;MS;Auxiliar de enfermagem;21
+ACGR;2025;50;MS;Enfermeiro;87
+ACGR;2025;50;MS;Outros 3222 (instrumentador etc.);1
+ACGR;2025;50;MS;Tecnico de enfermagem;272
+ACGR;2025;51;MT;Auxiliar de enfermagem;7
+ACGR;2025;51;MT;Enfermeiro;94
+ACGR;2025;51;MT;Tecnico de enfermagem;305
+ACGR;2025;52;GO;Auxiliar de enfermagem;12
+ACGR;2025;52;GO;Enfermeiro;94
+ACGR;2025;52;GO;Outros 3222 (instrumentador etc.);4
+ACGR;2025;52;GO;Tecnico de enfermagem;500
+ACGR;2025;53;DF;Auxiliar de enfermagem;17
+ACGR;2025;53;DF;Enfermeiro;100
+ACGR;2025;53;DF;Tecnico de enfermagem;313
+LERD;2019;11;RO;Tecnico de enfermagem;2
+LERD;2019;13;AM;Enfermeiro;1
+LERD;2019;13;AM;Tecnico de enfermagem;2
+LERD;2019;14;RR;Tecnico de enfermagem;2
+LERD;2019;15;PA;Tecnico de enfermagem;1
+LERD;2019;17;TO;Enfermeiro;3
+LERD;2019;17;TO;Tecnico de enfermagem;9
+LERD;2019;23;CE;Enfermeiro;3
+LERD;2019;23;CE;Tecnico de enfermagem;3
+LERD;2019;24;RN;Auxiliar de enfermagem;1
+LERD;2019;24;RN;Tecnico de enfermagem;2
+LERD;2019;25;PB;Auxiliar de enfermagem;1
+LERD;2019;25;PB;Tecnico de enfermagem;3
+LERD;2019;26;PE;Tecnico de enfermagem;1
+LERD;2019;27;AL;Auxiliar de enfermagem;1
+LERD;2019;27;AL;Tecnico de enfermagem;3
+LERD;2019;29;BA;Auxiliar de enfermagem;3
+LERD;2019;29;BA;Enfermeiro;7
+LERD;2019;29;BA;Tecnico de enfermagem;28
+LERD;2019;31;MG;Auxiliar de enfermagem;4
+LERD;2019;31;MG;Enfermeiro;10
+LERD;2019;31;MG;Tecnico de enfermagem;23
+LERD;2019;33;RJ;Enfermeiro;1
+LERD;2019;33;RJ;Tecnico de enfermagem;4
+LERD;2019;35;SP;Auxiliar de enfermagem;9
+LERD;2019;35;SP;Enfermeiro;2
+LERD;2019;35;SP;Tecnico de enfermagem;12
+LERD;2019;41;PR;Auxiliar de enfermagem;2
+LERD;2019;41;PR;Tecnico de enfermagem;6
+LERD;2019;42;SC;Enfermeiro;1
+LERD;2019;42;SC;Tecnico de enfermagem;3
+LERD;2019;43;RS;Auxiliar de enfermagem;5
+LERD;2019;43;RS;Enfermeiro;3
+LERD;2019;43;RS;Tecnico de enfermagem;38
+LERD;2019;50;MS;Auxiliar de enfermagem;1
+LERD;2019;50;MS;Enfermeiro;3
+LERD;2019;50;MS;Tecnico de enfermagem;4
+LERD;2019;51;MT;Tecnico de enfermagem;1
+LERD;2020;11;RO;Tecnico de enfermagem;1
+LERD;2020;13;AM;Enfermeiro;1
+LERD;2020;14;RR;Enfermeiro;1
+LERD;2020;15;PA;Enfermeiro;1
+LERD;2020;17;TO;Tecnico de enfermagem;5
+LERD;2020;21;MA;Enfermeiro;1
+LERD;2020;23;CE;Auxiliar de enfermagem;1
+LERD;2020;23;CE;Enfermeiro;2
+LERD;2020;24;RN;Tecnico de enfermagem;3
+LERD;2020;25;PB;Auxiliar de enfermagem;1
+LERD;2020;25;PB;Tecnico de enfermagem;8
+LERD;2020;26;PE;Enfermeiro;1
+LERD;2020;26;PE;Tecnico de enfermagem;1
+LERD;2020;27;AL;Auxiliar de enfermagem;3
+LERD;2020;27;AL;Enfermeiro;1
+LERD;2020;27;AL;Tecnico de enfermagem;1
+LERD;2020;29;BA;Auxiliar de enfermagem;1
+LERD;2020;29;BA;Enfermeiro;1
+LERD;2020;29;BA;Tecnico de enfermagem;13
+LERD;2020;31;MG;Auxiliar de enfermagem;3
+LERD;2020;31;MG;Enfermeiro;4
+LERD;2020;31;MG;Tecnico de enfermagem;13
+LERD;2020;32;ES;Tecnico de enfermagem;2
+LERD;2020;35;SP;Auxiliar de enfermagem;6
+LERD;2020;35;SP;Enfermeiro;1
+LERD;2020;35;SP;Tecnico de enfermagem;11
+LERD;2020;41;PR;Auxiliar de enfermagem;1
+LERD;2020;41;PR;Enfermeiro;1
+LERD;2020;41;PR;Tecnico de enfermagem;4
+LERD;2020;42;SC;Tecnico de enfermagem;2
+LERD;2020;43;RS;Auxiliar de enfermagem;5
+LERD;2020;43;RS;Enfermeiro;3
+LERD;2020;43;RS;Tecnico de enfermagem;24
+LERD;2020;50;MS;Tecnico de enfermagem;2
+LERD;2021;11;RO;Tecnico de enfermagem;1
+LERD;2021;12;AC;Enfermeiro;1
+LERD;2021;13;AM;Enfermeiro;1
+LERD;2021;13;AM;Tecnico de enfermagem;3
+LERD;2021;14;RR;Tecnico de enfermagem;1
+LERD;2021;15;PA;Auxiliar de enfermagem;1
+LERD;2021;15;PA;Enfermeiro;1
+LERD;2021;15;PA;Tecnico de enfermagem;5
+LERD;2021;16;AP;Tecnico de enfermagem;1
+LERD;2021;17;TO;Tecnico de enfermagem;4
+LERD;2021;21;MA;Tecnico de enfermagem;2
+LERD;2021;23;CE;Tecnico de enfermagem;1
+LERD;2021;24;RN;Tecnico de enfermagem;2
+LERD;2021;25;PB;Auxiliar de enfermagem;1
+LERD;2021;25;PB;Enfermeiro;1
+LERD;2021;25;PB;Tecnico de enfermagem;7
+LERD;2021;26;PE;Enfermeiro;2
+LERD;2021;26;PE;Tecnico de enfermagem;3
+LERD;2021;27;AL;Tecnico de enfermagem;1
+LERD;2021;28;SE;Enfermeiro;1
+LERD;2021;28;SE;Tecnico de enfermagem;1
+LERD;2021;29;BA;Auxiliar de enfermagem;2
+LERD;2021;29;BA;Enfermeiro;3
+LERD;2021;29;BA;Tecnico de enfermagem;17
+LERD;2021;31;MG;Auxiliar de enfermagem;2
+LERD;2021;31;MG;Enfermeiro;5
+LERD;2021;31;MG;Tecnico de enfermagem;9
+LERD;2021;32;ES;Auxiliar de enfermagem;1
+LERD;2021;32;ES;Tecnico de enfermagem;1
+LERD;2021;33;RJ;Tecnico de enfermagem;4
+LERD;2021;35;SP;Auxiliar de enfermagem;9
+LERD;2021;35;SP;Tecnico de enfermagem;9
+LERD;2021;41;PR;Auxiliar de enfermagem;7
+LERD;2021;41;PR;Enfermeiro;2
+LERD;2021;41;PR;Tecnico de enfermagem;6
+LERD;2021;43;RS;Auxiliar de enfermagem;2
+LERD;2021;43;RS;Enfermeiro;1
+LERD;2021;43;RS;Tecnico de enfermagem;14
+LERD;2021;50;MS;Enfermeiro;1
+LERD;2021;50;MS;Tecnico de enfermagem;1
+LERD;2021;52;GO;Tecnico de enfermagem;1
+LERD;2021;53;DF;Enfermeiro;1
+LERD;2021;53;DF;Tecnico de enfermagem;1
+LERD;2022;11;RO;Enfermeiro;1
+LERD;2022;11;RO;Tecnico de enfermagem;1
+LERD;2022;12;AC;Enfermeiro;1
+LERD;2022;12;AC;Outros 3222 (instrumentador etc.);1
+LERD;2022;12;AC;Tecnico de enfermagem;6
+LERD;2022;13;AM;Enfermeiro;1
+LERD;2022;13;AM;Tecnico de enfermagem;4
+LERD;2022;15;PA;Tecnico de enfermagem;1
+LERD;2022;17;TO;Enfermeiro;2
+LERD;2022;17;TO;Tecnico de enfermagem;14
+LERD;2022;21;MA;Enfermeiro;1
+LERD;2022;22;PI;Tecnico de enfermagem;1
+LERD;2022;23;CE;Auxiliar de enfermagem;1
+LERD;2022;23;CE;Enfermeiro;3
+LERD;2022;23;CE;Tecnico de enfermagem;3
+LERD;2022;24;RN;Tecnico de enfermagem;1
+LERD;2022;25;PB;Auxiliar de enfermagem;1
+LERD;2022;25;PB;Tecnico de enfermagem;8
+LERD;2022;26;PE;Outros 3222 (instrumentador etc.);1
+LERD;2022;26;PE;Tecnico de enfermagem;5
+LERD;2022;27;AL;Tecnico de enfermagem;2
+LERD;2022;28;SE;Tecnico de enfermagem;1
+LERD;2022;29;BA;Enfermeiro;8
+LERD;2022;29;BA;Tecnico de enfermagem;22
+LERD;2022;31;MG;Auxiliar de enfermagem;2
+LERD;2022;31;MG;Enfermeiro;6
+LERD;2022;31;MG;Tecnico de enfermagem;7
+LERD;2022;32;ES;Auxiliar de enfermagem;1
+LERD;2022;32;ES;Enfermeiro;1
+LERD;2022;32;ES;Tecnico de enfermagem;2
+LERD;2022;33;RJ;Enfermeiro;2
+LERD;2022;33;RJ;Tecnico de enfermagem;5
+LERD;2022;35;SP;Auxiliar de enfermagem;8
+LERD;2022;35;SP;Enfermeiro;7
+LERD;2022;35;SP;Tecnico de enfermagem;12
+LERD;2022;41;PR;Auxiliar de enfermagem;3
+LERD;2022;41;PR;Enfermeiro;1
+LERD;2022;41;PR;Tecnico de enfermagem;6
+LERD;2022;42;SC;Tecnico de enfermagem;1
+LERD;2022;43;RS;Auxiliar de enfermagem;2
+LERD;2022;43;RS;Enfermeiro;3
+LERD;2022;43;RS;Tecnico de enfermagem;19
+LERD;2022;50;MS;Tecnico de enfermagem;5
+LERD;2022;51;MT;Tecnico de enfermagem;1
+LERD;2022;53;DF;Enfermeiro;3
+LERD;2022;53;DF;Tecnico de enfermagem;1
+LERD;2023;11;RO;Enfermeiro;2
+LERD;2023;11;RO;Tecnico de enfermagem;1
+LERD;2023;13;AM;Enfermeiro;6
+LERD;2023;13;AM;Tecnico de enfermagem;3
+LERD;2023;14;RR;Enfermeiro;1
+LERD;2023;14;RR;Tecnico de enfermagem;2
+LERD;2023;15;PA;Auxiliar de enfermagem;1
+LERD;2023;15;PA;Enfermeiro;3
+LERD;2023;15;PA;Tecnico de enfermagem;1
+LERD;2023;17;TO;Enfermeiro;4
+LERD;2023;17;TO;Tecnico de enfermagem;9
+LERD;2023;21;MA;Tecnico de enfermagem;1
+LERD;2023;23;CE;Auxiliar de enfermagem;1
+LERD;2023;23;CE;Enfermeiro;7
+LERD;2023;23;CE;Tecnico de enfermagem;4
+LERD;2023;24;RN;Auxiliar de enfermagem;1
+LERD;2023;24;RN;Enfermeiro;1
+LERD;2023;24;RN;Tecnico de enfermagem;2
+LERD;2023;25;PB;Auxiliar de enfermagem;2
+LERD;2023;25;PB;Enfermeiro;3
+LERD;2023;25;PB;Tecnico de enfermagem;18
+LERD;2023;26;PE;Auxiliar de enfermagem;1
+LERD;2023;27;AL;Enfermeiro;1
+LERD;2023;28;SE;Enfermeiro;1
+LERD;2023;29;BA;Enfermeiro;2
+LERD;2023;29;BA;Tecnico de enfermagem;26
+LERD;2023;31;MG;Auxiliar de enfermagem;5
+LERD;2023;31;MG;Enfermeiro;8
+LERD;2023;31;MG;Tecnico de enfermagem;13
+LERD;2023;32;ES;Auxiliar de enfermagem;1
+LERD;2023;32;ES;Tecnico de enfermagem;15
+LERD;2023;33;RJ;Enfermeiro;1
+LERD;2023;33;RJ;Tecnico de enfermagem;4
+LERD;2023;35;SP;Auxiliar de enfermagem;8
+LERD;2023;35;SP;Enfermeiro;3
+LERD;2023;35;SP;Outros 3222 (instrumentador etc.);1
+LERD;2023;35;SP;Tecnico de enfermagem;22
+LERD;2023;41;PR;Auxiliar de enfermagem;15
+LERD;2023;41;PR;Enfermeiro;3
+LERD;2023;41;PR;Tecnico de enfermagem;2
+LERD;2023;43;RS;Auxiliar de enfermagem;4
+LERD;2023;43;RS;Enfermeiro;10
+LERD;2023;43;RS;Tecnico de enfermagem;32
+LERD;2023;50;MS;Enfermeiro;2
+LERD;2023;50;MS;Tecnico de enfermagem;1
+LERD;2023;52;GO;Enfermeiro;2
+LERD;2023;52;GO;Tecnico de enfermagem;3
+LERD;2023;53;DF;Auxiliar de enfermagem;2
+LERD;2023;53;DF;Enfermeiro;2
+LERD;2023;53;DF;Tecnico de enfermagem;11
+LERD;2024;11;RO;Enfermeiro;2
+LERD;2024;11;RO;Tecnico de enfermagem;4
+LERD;2024;12;AC;Tecnico de enfermagem;1
+LERD;2024;13;AM;Auxiliar de enfermagem;1
+LERD;2024;13;AM;Enfermeiro;2
+LERD;2024;13;AM;Tecnico de enfermagem;1
+LERD;2024;14;RR;Auxiliar de enfermagem;1
+LERD;2024;14;RR;Enfermeiro;2
+LERD;2024;14;RR;Tecnico de enfermagem;10
+LERD;2024;15;PA;Enfermeiro;2
+LERD;2024;15;PA;Tecnico de enfermagem;1
+LERD;2024;16;AP;Tecnico de enfermagem;2
+LERD;2024;17;TO;Enfermeiro;7
+LERD;2024;17;TO;Tecnico de enfermagem;19
+LERD;2024;22;PI;Tecnico de enfermagem;1
+LERD;2024;23;CE;Auxiliar de enfermagem;6
+LERD;2024;23;CE;Enfermeiro;2
+LERD;2024;23;CE;Tecnico de enfermagem;12
+LERD;2024;24;RN;Enfermeiro;2
+LERD;2024;24;RN;Tecnico de enfermagem;9
+LERD;2024;25;PB;Auxiliar de enfermagem;2
+LERD;2024;25;PB;Enfermeiro;2
+LERD;2024;25;PB;Tecnico de enfermagem;17
+LERD;2024;26;PE;Enfermeiro;3
+LERD;2024;26;PE;Tecnico de enfermagem;2
+LERD;2024;27;AL;Tecnico de enfermagem;3
+LERD;2024;28;SE;Auxiliar de enfermagem;1
+LERD;2024;29;BA;Auxiliar de enfermagem;1
+LERD;2024;29;BA;Enfermeiro;5
+LERD;2024;29;BA;Tecnico de enfermagem;13
+LERD;2024;31;MG;Auxiliar de enfermagem;3
+LERD;2024;31;MG;Enfermeiro;5
+LERD;2024;31;MG;Tecnico de enfermagem;5
+LERD;2024;32;ES;Auxiliar de enfermagem;2
+LERD;2024;32;ES;Enfermeiro;3
+LERD;2024;32;ES;Tecnico de enfermagem;4
+LERD;2024;33;RJ;Auxiliar de enfermagem;1
+LERD;2024;33;RJ;Enfermeiro;2
+LERD;2024;33;RJ;Tecnico de enfermagem;3
+LERD;2024;35;SP;Auxiliar de enfermagem;16
+LERD;2024;35;SP;Enfermeiro;5
+LERD;2024;35;SP;Tecnico de enfermagem;18
+LERD;2024;41;PR;Auxiliar de enfermagem;1
+LERD;2024;41;PR;Enfermeiro;6
+LERD;2024;41;PR;Tecnico de enfermagem;9
+LERD;2024;43;RS;Auxiliar de enfermagem;6
+LERD;2024;43;RS;Enfermeiro;8
+LERD;2024;43;RS;Tecnico de enfermagem;35
+LERD;2024;51;MT;Enfermeiro;1
+LERD;2024;51;MT;Tecnico de enfermagem;4
+LERD;2024;52;GO;Tecnico de enfermagem;5
+LERD;2024;53;DF;Auxiliar de enfermagem;7
+LERD;2024;53;DF;Enfermeiro;7
+LERD;2024;53;DF;Tecnico de enfermagem;22
+LERD;2025;11;RO;Enfermeiro;4
+LERD;2025;11;RO;Tecnico de enfermagem;6
+LERD;2025;13;AM;Enfermeiro;4
+LERD;2025;13;AM;Tecnico de enfermagem;2
+LERD;2025;14;RR;Tecnico de enfermagem;5
+LERD;2025;15;PA;Tecnico de enfermagem;3
+LERD;2025;16;AP;Enfermeiro;1
+LERD;2025;17;TO;Enfermeiro;3
+LERD;2025;17;TO;Tecnico de enfermagem;5
+LERD;2025;21;MA;Tecnico de enfermagem;2
+LERD;2025;23;CE;Auxiliar de enfermagem;2
+LERD;2025;23;CE;Enfermeiro;6
+LERD;2025;23;CE;Tecnico de enfermagem;15
+LERD;2025;24;RN;Enfermeiro;2
+LERD;2025;24;RN;Tecnico de enfermagem;8
+LERD;2025;25;PB;Enfermeiro;4
+LERD;2025;25;PB;Tecnico de enfermagem;6
+LERD;2025;26;PE;Enfermeiro;2
+LERD;2025;26;PE;Tecnico de enfermagem;9
+LERD;2025;27;AL;Tecnico de enfermagem;4
+LERD;2025;29;BA;Auxiliar de enfermagem;1
+LERD;2025;29;BA;Enfermeiro;8
+LERD;2025;29;BA;Tecnico de enfermagem;21
+LERD;2025;31;MG;Enfermeiro;8
+LERD;2025;31;MG;Tecnico de enfermagem;12
+LERD;2025;32;ES;Enfermeiro;2
+LERD;2025;32;ES;Tecnico de enfermagem;1
+LERD;2025;33;RJ;Auxiliar de enfermagem;2
+LERD;2025;33;RJ;Tecnico de enfermagem;5
+LERD;2025;35;SP;Auxiliar de enfermagem;15
+LERD;2025;35;SP;Enfermeiro;7
+LERD;2025;35;SP;Tecnico de enfermagem;41
+LERD;2025;41;PR;Auxiliar de enfermagem;3
+LERD;2025;41;PR;Enfermeiro;3
+LERD;2025;41;PR;Tecnico de enfermagem;13
+LERD;2025;42;SC;Tecnico de enfermagem;3
+LERD;2025;43;RS;Auxiliar de enfermagem;2
+LERD;2025;43;RS;Enfermeiro;10
+LERD;2025;43;RS;Tecnico de enfermagem;54
+LERD;2025;50;MS;Enfermeiro;1
+LERD;2025;50;MS;Tecnico de enfermagem;5
+LERD;2025;51;MT;Enfermeiro;1
+LERD;2025;51;MT;Tecnico de enfermagem;1
+LERD;2025;52;GO;Tecnico de enfermagem;6
+LERD;2025;53;DF;Auxiliar de enfermagem;7
+LERD;2025;53;DF;Enfermeiro;7
+LERD;2025;53;DF;Tecnico de enfermagem;50
+MENT;2019;13;AM;Enfermeiro;1
+MENT;2019;13;AM;Tecnico de enfermagem;3
+MENT;2019;14;RR;Enfermeiro;1
+MENT;2019;14;RR;Tecnico de enfermagem;1
+MENT;2019;17;TO;Enfermeiro;1
+MENT;2019;17;TO;Tecnico de enfermagem;1
+MENT;2019;24;RN;Enfermeiro;2
+MENT;2019;24;RN;Tecnico de enfermagem;12
+MENT;2019;25;PB;Tecnico de enfermagem;3
+MENT;2019;26;PE;Enfermeiro;1
+MENT;2019;26;PE;Tecnico de enfermagem;3
+MENT;2019;27;AL;Auxiliar de enfermagem;2
+MENT;2019;27;AL;Enfermeiro;2
+MENT;2019;27;AL;Tecnico de enfermagem;5
+MENT;2019;28;SE;Auxiliar de enfermagem;1
+MENT;2019;28;SE;Enfermeiro;2
+MENT;2019;28;SE;Tecnico de enfermagem;1
+MENT;2019;29;BA;Auxiliar de enfermagem;1
+MENT;2019;29;BA;Enfermeiro;1
+MENT;2019;29;BA;Tecnico de enfermagem;4
+MENT;2019;31;MG;Auxiliar de enfermagem;3
+MENT;2019;31;MG;Enfermeiro;16
+MENT;2019;31;MG;Tecnico de enfermagem;16
+MENT;2019;33;RJ;Auxiliar de enfermagem;1
+MENT;2019;33;RJ;Enfermeiro;1
+MENT;2019;33;RJ;Tecnico de enfermagem;2
+MENT;2019;35;SP;Auxiliar de enfermagem;10
+MENT;2019;35;SP;Enfermeiro;6
+MENT;2019;35;SP;Tecnico de enfermagem;7
+MENT;2019;41;PR;Auxiliar de enfermagem;2
+MENT;2019;41;PR;Enfermeiro;2
+MENT;2019;41;PR;Outros 3222 (instrumentador etc.);1
+MENT;2019;41;PR;Tecnico de enfermagem;2
+MENT;2019;42;SC;Enfermeiro;1
+MENT;2019;42;SC;Tecnico de enfermagem;2
+MENT;2019;43;RS;Auxiliar de enfermagem;4
+MENT;2019;43;RS;Enfermeiro;17
+MENT;2019;43;RS;Tecnico de enfermagem;111
+MENT;2019;50;MS;Auxiliar de enfermagem;1
+MENT;2019;50;MS;Enfermeiro;7
+MENT;2019;50;MS;Tecnico de enfermagem;8
+MENT;2020;11;RO;Enfermeiro;1
+MENT;2020;14;RR;Enfermeiro;1
+MENT;2020;15;PA;Enfermeiro;1
+MENT;2020;15;PA;Tecnico de enfermagem;2
+MENT;2020;17;TO;Enfermeiro;1
+MENT;2020;17;TO;Tecnico de enfermagem;1
+MENT;2020;21;MA;Enfermeiro;2
+MENT;2020;21;MA;Tecnico de enfermagem;2
+MENT;2020;23;CE;Enfermeiro;1
+MENT;2020;24;RN;Enfermeiro;5
+MENT;2020;24;RN;Tecnico de enfermagem;6
+MENT;2020;25;PB;Enfermeiro;1
+MENT;2020;25;PB;Tecnico de enfermagem;2
+MENT;2020;26;PE;Enfermeiro;1
+MENT;2020;26;PE;Tecnico de enfermagem;2
+MENT;2020;27;AL;Auxiliar de enfermagem;2
+MENT;2020;27;AL;Enfermeiro;4
+MENT;2020;27;AL;Tecnico de enfermagem;1
+MENT;2020;28;SE;Enfermeiro;1
+MENT;2020;28;SE;Tecnico de enfermagem;4
+MENT;2020;29;BA;Enfermeiro;2
+MENT;2020;29;BA;Tecnico de enfermagem;3
+MENT;2020;31;MG;Auxiliar de enfermagem;3
+MENT;2020;31;MG;Enfermeiro;9
+MENT;2020;31;MG;Tecnico de enfermagem;11
+MENT;2020;33;RJ;Enfermeiro;1
+MENT;2020;33;RJ;Tecnico de enfermagem;1
+MENT;2020;35;SP;Auxiliar de enfermagem;12
+MENT;2020;35;SP;Enfermeiro;10
+MENT;2020;35;SP;Tecnico de enfermagem;5
+MENT;2020;41;PR;Enfermeiro;1
+MENT;2020;41;PR;Tecnico de enfermagem;2
+MENT;2020;42;SC;Tecnico de enfermagem;1
+MENT;2020;43;RS;Auxiliar de enfermagem;3
+MENT;2020;43;RS;Enfermeiro;2
+MENT;2020;43;RS;Tecnico de enfermagem;9
+MENT;2020;50;MS;Enfermeiro;2
+MENT;2020;50;MS;Tecnico de enfermagem;2
+MENT;2020;52;GO;Enfermeiro;4
+MENT;2020;52;GO;Tecnico de enfermagem;4
+MENT;2021;11;RO;Enfermeiro;1
+MENT;2021;11;RO;Tecnico de enfermagem;1
+MENT;2021;13;AM;Tecnico de enfermagem;1
+MENT;2021;14;RR;Enfermeiro;1
+MENT;2021;14;RR;Tecnico de enfermagem;1
+MENT;2021;15;PA;Enfermeiro;2
+MENT;2021;15;PA;Tecnico de enfermagem;4
+MENT;2021;21;MA;Tecnico de enfermagem;1
+MENT;2021;23;CE;Enfermeiro;5
+MENT;2021;23;CE;Tecnico de enfermagem;6
+MENT;2021;24;RN;Enfermeiro;8
+MENT;2021;24;RN;Tecnico de enfermagem;8
+MENT;2021;25;PB;Enfermeiro;3
+MENT;2021;25;PB;Tecnico de enfermagem;3
+MENT;2021;26;PE;Auxiliar de enfermagem;2
+MENT;2021;26;PE;Enfermeiro;2
+MENT;2021;26;PE;Tecnico de enfermagem;3
+MENT;2021;27;AL;Auxiliar de enfermagem;1
+MENT;2021;27;AL;Enfermeiro;2
+MENT;2021;27;AL;Tecnico de enfermagem;2
+MENT;2021;28;SE;Enfermeiro;1
+MENT;2021;28;SE;Tecnico de enfermagem;1
+MENT;2021;29;BA;Auxiliar de enfermagem;1
+MENT;2021;29;BA;Enfermeiro;3
+MENT;2021;29;BA;Tecnico de enfermagem;5
+MENT;2021;31;MG;Enfermeiro;14
+MENT;2021;31;MG;Tecnico de enfermagem;14
+MENT;2021;32;ES;Tecnico de enfermagem;1
+MENT;2021;33;RJ;Auxiliar de enfermagem;2
+MENT;2021;33;RJ;Enfermeiro;1
+MENT;2021;33;RJ;Tecnico de enfermagem;5
+MENT;2021;35;SP;Auxiliar de enfermagem;4
+MENT;2021;35;SP;Enfermeiro;10
+MENT;2021;35;SP;Tecnico de enfermagem;22
+MENT;2021;41;PR;Auxiliar de enfermagem;2
+MENT;2021;41;PR;Enfermeiro;1
+MENT;2021;41;PR;Tecnico de enfermagem;6
+MENT;2021;42;SC;Enfermeiro;1
+MENT;2021;42;SC;Tecnico de enfermagem;1
+MENT;2021;43;RS;Auxiliar de enfermagem;1
+MENT;2021;43;RS;Enfermeiro;1
+MENT;2021;43;RS;Tecnico de enfermagem;20
+MENT;2021;50;MS;Enfermeiro;4
+MENT;2021;50;MS;Tecnico de enfermagem;2
+MENT;2021;52;GO;Enfermeiro;3
+MENT;2021;52;GO;Tecnico de enfermagem;1
+MENT;2022;11;RO;Enfermeiro;1
+MENT;2022;11;RO;Tecnico de enfermagem;1
+MENT;2022;12;AC;Enfermeiro;2
+MENT;2022;12;AC;Tecnico de enfermagem;2
+MENT;2022;13;AM;Enfermeiro;1
+MENT;2022;13;AM;Tecnico de enfermagem;1
+MENT;2022;15;PA;Tecnico de enfermagem;5
+MENT;2022;17;TO;Enfermeiro;2
+MENT;2022;17;TO;Tecnico de enfermagem;1
+MENT;2022;21;MA;Enfermeiro;1
+MENT;2022;23;CE;Auxiliar de enfermagem;1
+MENT;2022;23;CE;Enfermeiro;3
+MENT;2022;23;CE;Tecnico de enfermagem;5
+MENT;2022;24;RN;Enfermeiro;4
+MENT;2022;24;RN;Tecnico de enfermagem;7
+MENT;2022;25;PB;Auxiliar de enfermagem;1
+MENT;2022;25;PB;Enfermeiro;1
+MENT;2022;25;PB;Tecnico de enfermagem;5
+MENT;2022;26;PE;Enfermeiro;1
+MENT;2022;28;SE;Auxiliar de enfermagem;1
+MENT;2022;29;BA;Auxiliar de enfermagem;2
+MENT;2022;29;BA;Enfermeiro;3
+MENT;2022;29;BA;Tecnico de enfermagem;7
+MENT;2022;31;MG;Auxiliar de enfermagem;2
+MENT;2022;31;MG;Enfermeiro;24
+MENT;2022;31;MG;Tecnico de enfermagem;45
+MENT;2022;32;ES;Enfermeiro;1
+MENT;2022;32;ES;Tecnico de enfermagem;3
+MENT;2022;33;RJ;Auxiliar de enfermagem;2
+MENT;2022;33;RJ;Enfermeiro;1
+MENT;2022;33;RJ;Tecnico de enfermagem;1
+MENT;2022;35;SP;Auxiliar de enfermagem;10
+MENT;2022;35;SP;Enfermeiro;9
+MENT;2022;35;SP;Tecnico de enfermagem;14
+MENT;2022;41;PR;Auxiliar de enfermagem;2
+MENT;2022;41;PR;Enfermeiro;4
+MENT;2022;41;PR;Tecnico de enfermagem;9
+MENT;2022;42;SC;Enfermeiro;2
+MENT;2022;42;SC;Tecnico de enfermagem;1
+MENT;2022;43;RS;Auxiliar de enfermagem;1
+MENT;2022;43;RS;Enfermeiro;10
+MENT;2022;43;RS;Tecnico de enfermagem;11
+MENT;2022;50;MS;Enfermeiro;7
+MENT;2022;50;MS;Tecnico de enfermagem;4
+MENT;2022;51;MT;Tecnico de enfermagem;1
+MENT;2022;52;GO;Enfermeiro;1
+MENT;2022;52;GO;Tecnico de enfermagem;1
+MENT;2022;53;DF;Auxiliar de enfermagem;1
+MENT;2023;11;RO;Enfermeiro;1
+MENT;2023;11;RO;Tecnico de enfermagem;1
+MENT;2023;12;AC;Enfermeiro;3
+MENT;2023;12;AC;Tecnico de enfermagem;1
+MENT;2023;13;AM;Enfermeiro;5
+MENT;2023;13;AM;Tecnico de enfermagem;1
+MENT;2023;14;RR;Enfermeiro;1
+MENT;2023;14;RR;Outros 3222 (instrumentador etc.);1
+MENT;2023;14;RR;Tecnico de enfermagem;5
+MENT;2023;15;PA;Enfermeiro;4
+MENT;2023;15;PA;Tecnico de enfermagem;5
+MENT;2023;17;TO;Enfermeiro;1
+MENT;2023;17;TO;Tecnico de enfermagem;2
+MENT;2023;21;MA;Enfermeiro;3
+MENT;2023;21;MA;Tecnico de enfermagem;1
+MENT;2023;22;PI;Tecnico de enfermagem;2
+MENT;2023;23;CE;Auxiliar de enfermagem;1
+MENT;2023;23;CE;Enfermeiro;8
+MENT;2023;23;CE;Tecnico de enfermagem;11
+MENT;2023;24;RN;Enfermeiro;9
+MENT;2023;24;RN;Tecnico de enfermagem;14
+MENT;2023;25;PB;Enfermeiro;7
+MENT;2023;25;PB;Tecnico de enfermagem;6
+MENT;2023;26;PE;Tecnico de enfermagem;1
+MENT;2023;27;AL;Enfermeiro;6
+MENT;2023;27;AL;Outros 3222 (instrumentador etc.);1
+MENT;2023;27;AL;Tecnico de enfermagem;1
+MENT;2023;28;SE;Auxiliar de enfermagem;1
+MENT;2023;28;SE;Enfermeiro;1
+MENT;2023;28;SE;Tecnico de enfermagem;1
+MENT;2023;29;BA;Enfermeiro;5
+MENT;2023;29;BA;Tecnico de enfermagem;11
+MENT;2023;31;MG;Auxiliar de enfermagem;2
+MENT;2023;31;MG;Enfermeiro;18
+MENT;2023;31;MG;Tecnico de enfermagem;39
+MENT;2023;32;ES;Auxiliar de enfermagem;4
+MENT;2023;32;ES;Enfermeiro;6
+MENT;2023;32;ES;Tecnico de enfermagem;4
+MENT;2023;33;RJ;Enfermeiro;1
+MENT;2023;33;RJ;Tecnico de enfermagem;7
+MENT;2023;35;SP;Auxiliar de enfermagem;13
+MENT;2023;35;SP;Enfermeiro;19
+MENT;2023;35;SP;Tecnico de enfermagem;13
+MENT;2023;41;PR;Auxiliar de enfermagem;7
+MENT;2023;41;PR;Enfermeiro;4
+MENT;2023;41;PR;Tecnico de enfermagem;9
+MENT;2023;42;SC;Enfermeiro;2
+MENT;2023;42;SC;Tecnico de enfermagem;2
+MENT;2023;43;RS;Auxiliar de enfermagem;4
+MENT;2023;43;RS;Enfermeiro;24
+MENT;2023;43;RS;Tecnico de enfermagem;20
+MENT;2023;50;MS;Auxiliar de enfermagem;2
+MENT;2023;50;MS;Enfermeiro;13
+MENT;2023;50;MS;Tecnico de enfermagem;8
+MENT;2023;51;MT;Enfermeiro;2
+MENT;2023;51;MT;Tecnico de enfermagem;1
+MENT;2023;52;GO;Enfermeiro;1
+MENT;2023;52;GO;Tecnico de enfermagem;5
+MENT;2023;53;DF;Enfermeiro;3
+MENT;2023;53;DF;Tecnico de enfermagem;6
+MENT;2024;11;RO;Enfermeiro;6
+MENT;2024;11;RO;Tecnico de enfermagem;2
+MENT;2024;12;AC;Enfermeiro;4
+MENT;2024;12;AC;Tecnico de enfermagem;1
+MENT;2024;13;AM;Enfermeiro;5
+MENT;2024;13;AM;Tecnico de enfermagem;2
+MENT;2024;14;RR;Auxiliar de enfermagem;3
+MENT;2024;14;RR;Enfermeiro;7
+MENT;2024;14;RR;Tecnico de enfermagem;15
+MENT;2024;15;PA;Auxiliar de enfermagem;1
+MENT;2024;15;PA;Enfermeiro;6
+MENT;2024;15;PA;Tecnico de enfermagem;5
+MENT;2024;16;AP;Tecnico de enfermagem;1
+MENT;2024;17;TO;Auxiliar de enfermagem;1
+MENT;2024;17;TO;Enfermeiro;3
+MENT;2024;17;TO;Tecnico de enfermagem;6
+MENT;2024;21;MA;Enfermeiro;3
+MENT;2024;21;MA;Tecnico de enfermagem;1
+MENT;2024;22;PI;Auxiliar de enfermagem;1
+MENT;2024;22;PI;Tecnico de enfermagem;1
+MENT;2024;23;CE;Enfermeiro;11
+MENT;2024;23;CE;Tecnico de enfermagem;11
+MENT;2024;24;RN;Enfermeiro;6
+MENT;2024;24;RN;Tecnico de enfermagem;17
+MENT;2024;25;PB;Enfermeiro;4
+MENT;2024;25;PB;Tecnico de enfermagem;5
+MENT;2024;26;PE;Enfermeiro;1
+MENT;2024;27;AL;Enfermeiro;4
+MENT;2024;27;AL;Tecnico de enfermagem;2
+MENT;2024;28;SE;Enfermeiro;3
+MENT;2024;28;SE;Tecnico de enfermagem;1
+MENT;2024;29;BA;Enfermeiro;11
+MENT;2024;29;BA;Tecnico de enfermagem;8
+MENT;2024;31;MG;Auxiliar de enfermagem;3
+MENT;2024;31;MG;Enfermeiro;22
+MENT;2024;31;MG;Tecnico de enfermagem;59
+MENT;2024;32;ES;Enfermeiro;14
+MENT;2024;32;ES;Tecnico de enfermagem;14
+MENT;2024;33;RJ;Enfermeiro;5
+MENT;2024;33;RJ;Tecnico de enfermagem;7
+MENT;2024;35;SP;Auxiliar de enfermagem;7
+MENT;2024;35;SP;Enfermeiro;22
+MENT;2024;35;SP;Tecnico de enfermagem;27
+MENT;2024;41;PR;Enfermeiro;6
+MENT;2024;41;PR;Tecnico de enfermagem;11
+MENT;2024;42;SC;Enfermeiro;6
+MENT;2024;42;SC;Tecnico de enfermagem;4
+MENT;2024;43;RS;Auxiliar de enfermagem;6
+MENT;2024;43;RS;Enfermeiro;14
+MENT;2024;43;RS;Tecnico de enfermagem;34
+MENT;2024;50;MS;Auxiliar de enfermagem;1
+MENT;2024;50;MS;Enfermeiro;11
+MENT;2024;50;MS;Tecnico de enfermagem;16
+MENT;2024;51;MT;Tecnico de enfermagem;2
+MENT;2024;52;GO;Enfermeiro;1
+MENT;2024;52;GO;Tecnico de enfermagem;1
+MENT;2024;53;DF;Enfermeiro;3
+MENT;2024;53;DF;Tecnico de enfermagem;1
+MENT;2025;11;RO;Tecnico de enfermagem;2
+MENT;2025;12;AC;Enfermeiro;3
+MENT;2025;12;AC;Tecnico de enfermagem;5
+MENT;2025;13;AM;Enfermeiro;2
+MENT;2025;13;AM;Tecnico de enfermagem;5
+MENT;2025;14;RR;Enfermeiro;1
+MENT;2025;14;RR;Tecnico de enfermagem;5
+MENT;2025;15;PA;Enfermeiro;4
+MENT;2025;15;PA;Tecnico de enfermagem;8
+MENT;2025;16;AP;Enfermeiro;3
+MENT;2025;16;AP;Tecnico de enfermagem;1
+MENT;2025;17;TO;Enfermeiro;4
+MENT;2025;17;TO;Tecnico de enfermagem;5
+MENT;2025;21;MA;Enfermeiro;4
+MENT;2025;21;MA;Tecnico de enfermagem;5
+MENT;2025;23;CE;Enfermeiro;4
+MENT;2025;23;CE;Tecnico de enfermagem;14
+MENT;2025;24;RN;Enfermeiro;17
+MENT;2025;24;RN;Tecnico de enfermagem;22
+MENT;2025;25;PB;Enfermeiro;9
+MENT;2025;25;PB;Tecnico de enfermagem;8
+MENT;2025;26;PE;Auxiliar de enfermagem;1
+MENT;2025;26;PE;Enfermeiro;5
+MENT;2025;26;PE;Tecnico de enfermagem;10
+MENT;2025;27;AL;Enfermeiro;2
+MENT;2025;27;AL;Tecnico de enfermagem;5
+MENT;2025;28;SE;Enfermeiro;1
+MENT;2025;28;SE;Tecnico de enfermagem;1
+MENT;2025;29;BA;Enfermeiro;12
+MENT;2025;29;BA;Tecnico de enfermagem;14
+MENT;2025;31;MG;Auxiliar de enfermagem;3
+MENT;2025;31;MG;Enfermeiro;34
+MENT;2025;31;MG;Tecnico de enfermagem;36
+MENT;2025;32;ES;Auxiliar de enfermagem;1
+MENT;2025;32;ES;Enfermeiro;7
+MENT;2025;32;ES;Tecnico de enfermagem;4
+MENT;2025;33;RJ;Auxiliar de enfermagem;2
+MENT;2025;33;RJ;Enfermeiro;15
+MENT;2025;33;RJ;Tecnico de enfermagem;8
+MENT;2025;35;SP;Auxiliar de enfermagem;20
+MENT;2025;35;SP;Enfermeiro;46
+MENT;2025;35;SP;Outros 3222 (instrumentador etc.);1
+MENT;2025;35;SP;Tecnico de enfermagem;34
+MENT;2025;41;PR;Auxiliar de enfermagem;3
+MENT;2025;41;PR;Enfermeiro;13
+MENT;2025;41;PR;Tecnico de enfermagem;14
+MENT;2025;42;SC;Enfermeiro;6
+MENT;2025;42;SC;Tecnico de enfermagem;4
+MENT;2025;43;RS;Auxiliar de enfermagem;3
+MENT;2025;43;RS;Enfermeiro;46
+MENT;2025;43;RS;Tecnico de enfermagem;79
+MENT;2025;50;MS;Auxiliar de enfermagem;5
+MENT;2025;50;MS;Enfermeiro;20
+MENT;2025;50;MS;Outros 3222 (instrumentador etc.);1
+MENT;2025;50;MS;Tecnico de enfermagem;21
+MENT;2025;51;MT;Enfermeiro;2
+MENT;2025;51;MT;Tecnico de enfermagem;1
+MENT;2025;52;GO;Tecnico de enfermagem;4
+MENT;2025;53;DF;Auxiliar de enfermagem;1
+MENT;2025;53;DF;Enfermeiro;2
+MENT;2025;53;DF;Tecnico de enfermagem;15
+VIOL;2019;12;AC;Enfermeiro;1
+VIOL;2019;13;AM;Enfermeiro;2
+VIOL;2019;13;AM;Tecnico de enfermagem;1
+VIOL;2019;14;RR;Tecnico de enfermagem;1
+VIOL;2019;16;AP;Tecnico de enfermagem;1
+VIOL;2019;17;TO;Tecnico de enfermagem;1
+VIOL;2019;21;MA;Tecnico de enfermagem;2
+VIOL;2019;23;CE;Tecnico de enfermagem;3
+VIOL;2019;24;RN;Tecnico de enfermagem;4
+VIOL;2019;25;PB;Tecnico de enfermagem;1
+VIOL;2019;26;PE;Tecnico de enfermagem;1
+VIOL;2019;27;AL;Enfermeiro;1
+VIOL;2019;29;BA;Auxiliar de enfermagem;1
+VIOL;2019;29;BA;Tecnico de enfermagem;2
+VIOL;2019;31;MG;Auxiliar de enfermagem;2
+VIOL;2019;31;MG;Enfermeiro;20
+VIOL;2019;31;MG;Tecnico de enfermagem;29
+VIOL;2019;32;ES;Enfermeiro;2
+VIOL;2019;32;ES;Tecnico de enfermagem;3
+VIOL;2019;33;RJ;Enfermeiro;5
+VIOL;2019;33;RJ;Tecnico de enfermagem;2
+VIOL;2019;35;SP;Auxiliar de enfermagem;61
+VIOL;2019;35;SP;Enfermeiro;64
+VIOL;2019;35;SP;Outros 3222 (instrumentador etc.);1
+VIOL;2019;35;SP;Tecnico de enfermagem;67
+VIOL;2019;41;PR;Auxiliar de enfermagem;3
+VIOL;2019;41;PR;Enfermeiro;2
+VIOL;2019;41;PR;Tecnico de enfermagem;8
+VIOL;2019;42;SC;Enfermeiro;6
+VIOL;2019;42;SC;Tecnico de enfermagem;4
+VIOL;2019;43;RS;Auxiliar de enfermagem;3
+VIOL;2019;43;RS;Enfermeiro;31
+VIOL;2019;43;RS;Tecnico de enfermagem;65
+VIOL;2019;50;MS;Enfermeiro;2
+VIOL;2019;50;MS;Tecnico de enfermagem;2
+VIOL;2019;51;MT;Enfermeiro;1
+VIOL;2019;51;MT;Tecnico de enfermagem;6
+VIOL;2019;52;GO;Enfermeiro;2
+VIOL;2019;52;GO;Tecnico de enfermagem;3
+VIOL;2019;53;DF;Tecnico de enfermagem;2
+VIOL;2020;11;RO;Tecnico de enfermagem;1
+VIOL;2020;13;AM;Enfermeiro;1
+VIOL;2020;14;RR;Tecnico de enfermagem;1
+VIOL;2020;15;PA;Tecnico de enfermagem;3
+VIOL;2020;17;TO;Auxiliar de enfermagem;1
+VIOL;2020;17;TO;Enfermeiro;1
+VIOL;2020;17;TO;Tecnico de enfermagem;1
+VIOL;2020;21;MA;Enfermeiro;3
+VIOL;2020;21;MA;Tecnico de enfermagem;1
+VIOL;2020;23;CE;Auxiliar de enfermagem;1
+VIOL;2020;23;CE;Tecnico de enfermagem;1
+VIOL;2020;24;RN;Tecnico de enfermagem;2
+VIOL;2020;26;PE;Tecnico de enfermagem;3
+VIOL;2020;29;BA;Enfermeiro;1
+VIOL;2020;29;BA;Tecnico de enfermagem;3
+VIOL;2020;31;MG;Auxiliar de enfermagem;1
+VIOL;2020;31;MG;Enfermeiro;18
+VIOL;2020;31;MG;Tecnico de enfermagem;18
+VIOL;2020;32;ES;Enfermeiro;1
+VIOL;2020;33;RJ;Enfermeiro;2
+VIOL;2020;33;RJ;Tecnico de enfermagem;3
+VIOL;2020;35;SP;Auxiliar de enfermagem;54
+VIOL;2020;35;SP;Enfermeiro;45
+VIOL;2020;35;SP;Tecnico de enfermagem;50
+VIOL;2020;41;PR;Auxiliar de enfermagem;1
+VIOL;2020;41;PR;Enfermeiro;5
+VIOL;2020;41;PR;Tecnico de enfermagem;8
+VIOL;2020;42;SC;Auxiliar de enfermagem;1
+VIOL;2020;42;SC;Enfermeiro;1
+VIOL;2020;42;SC;Tecnico de enfermagem;8
+VIOL;2020;43;RS;Auxiliar de enfermagem;1
+VIOL;2020;43;RS;Enfermeiro;4
+VIOL;2020;43;RS;Tecnico de enfermagem;9
+VIOL;2020;51;MT;Enfermeiro;1
+VIOL;2020;51;MT;Tecnico de enfermagem;2
+VIOL;2020;52;GO;Tecnico de enfermagem;1
+VIOL;2020;53;DF;Enfermeiro;1
+VIOL;2020;53;DF;Tecnico de enfermagem;1
+VIOL;2021;11;RO;Enfermeiro;1
+VIOL;2021;11;RO;Tecnico de enfermagem;1
+VIOL;2021;13;AM;Enfermeiro;1
+VIOL;2021;13;AM;Tecnico de enfermagem;1
+VIOL;2021;14;RR;Tecnico de enfermagem;1
+VIOL;2021;15;PA;Enfermeiro;1
+VIOL;2021;17;TO;Enfermeiro;1
+VIOL;2021;17;TO;Tecnico de enfermagem;2
+VIOL;2021;21;MA;Enfermeiro;2
+VIOL;2021;21;MA;Tecnico de enfermagem;2
+VIOL;2021;22;PI;Tecnico de enfermagem;1
+VIOL;2021;23;CE;Enfermeiro;2
+VIOL;2021;23;CE;Tecnico de enfermagem;2
+VIOL;2021;24;RN;Enfermeiro;1
+VIOL;2021;26;PE;Enfermeiro;1
+VIOL;2021;26;PE;Tecnico de enfermagem;1
+VIOL;2021;27;AL;Auxiliar de enfermagem;2
+VIOL;2021;27;AL;Tecnico de enfermagem;2
+VIOL;2021;29;BA;Tecnico de enfermagem;3
+VIOL;2021;31;MG;Auxiliar de enfermagem;1
+VIOL;2021;31;MG;Enfermeiro;10
+VIOL;2021;31;MG;Tecnico de enfermagem;8
+VIOL;2021;33;RJ;Enfermeiro;4
+VIOL;2021;33;RJ;Tecnico de enfermagem;4
+VIOL;2021;35;SP;Auxiliar de enfermagem;46
+VIOL;2021;35;SP;Enfermeiro;90
+VIOL;2021;35;SP;Tecnico de enfermagem;72
+VIOL;2021;41;PR;Auxiliar de enfermagem;1
+VIOL;2021;41;PR;Enfermeiro;4
+VIOL;2021;41;PR;Tecnico de enfermagem;8
+VIOL;2021;42;SC;Enfermeiro;1
+VIOL;2021;42;SC;Tecnico de enfermagem;2
+VIOL;2021;43;RS;Auxiliar de enfermagem;1
+VIOL;2021;43;RS;Enfermeiro;11
+VIOL;2021;43;RS;Tecnico de enfermagem;10
+VIOL;2021;50;MS;Auxiliar de enfermagem;2
+VIOL;2021;50;MS;Enfermeiro;1
+VIOL;2021;50;MS;Tecnico de enfermagem;2
+VIOL;2021;51;MT;Enfermeiro;1
+VIOL;2021;51;MT;Tecnico de enfermagem;2
+VIOL;2021;52;GO;Enfermeiro;3
+VIOL;2021;52;GO;Tecnico de enfermagem;2
+VIOL;2021;53;DF;Auxiliar de enfermagem;2
+VIOL;2021;53;DF;Enfermeiro;2
+VIOL;2021;53;DF;Tecnico de enfermagem;1
+VIOL;2022;11;RO;Auxiliar de enfermagem;1
+VIOL;2022;11;RO;Enfermeiro;1
+VIOL;2022;12;AC;Enfermeiro;11
+VIOL;2022;12;AC;Tecnico de enfermagem;23
+VIOL;2022;14;RR;Auxiliar de enfermagem;2
+VIOL;2022;14;RR;Tecnico de enfermagem;2
+VIOL;2022;15;PA;Enfermeiro;1
+VIOL;2022;15;PA;Tecnico de enfermagem;1
+VIOL;2022;17;TO;Tecnico de enfermagem;1
+VIOL;2022;21;MA;Enfermeiro;5
+VIOL;2022;21;MA;Tecnico de enfermagem;3
+VIOL;2022;23;CE;Enfermeiro;2
+VIOL;2022;23;CE;Tecnico de enfermagem;1
+VIOL;2022;24;RN;Enfermeiro;1
+VIOL;2022;25;PB;Tecnico de enfermagem;1
+VIOL;2022;26;PE;Enfermeiro;3
+VIOL;2022;27;AL;Enfermeiro;2
+VIOL;2022;27;AL;Tecnico de enfermagem;3
+VIOL;2022;29;BA;Enfermeiro;3
+VIOL;2022;29;BA;Tecnico de enfermagem;7
+VIOL;2022;31;MG;Auxiliar de enfermagem;1
+VIOL;2022;31;MG;Enfermeiro;13
+VIOL;2022;31;MG;Tecnico de enfermagem;24
+VIOL;2022;32;ES;Enfermeiro;3
+VIOL;2022;32;ES;Tecnico de enfermagem;4
+VIOL;2022;33;RJ;Enfermeiro;9
+VIOL;2022;33;RJ;Tecnico de enfermagem;17
+VIOL;2022;35;SP;Auxiliar de enfermagem;73
+VIOL;2022;35;SP;Enfermeiro;130
+VIOL;2022;35;SP;Tecnico de enfermagem;135
+VIOL;2022;41;PR;Auxiliar de enfermagem;2
+VIOL;2022;41;PR;Enfermeiro;11
+VIOL;2022;41;PR;Tecnico de enfermagem;9
+VIOL;2022;42;SC;Enfermeiro;3
+VIOL;2022;42;SC;Tecnico de enfermagem;16
+VIOL;2022;43;RS;Auxiliar de enfermagem;2
+VIOL;2022;43;RS;Enfermeiro;8
+VIOL;2022;43;RS;Tecnico de enfermagem;9
+VIOL;2022;50;MS;Enfermeiro;5
+VIOL;2022;50;MS;Tecnico de enfermagem;4
+VIOL;2022;51;MT;Enfermeiro;1
+VIOL;2022;52;GO;Enfermeiro;2
+VIOL;2022;52;GO;Tecnico de enfermagem;4
+VIOL;2022;53;DF;Enfermeiro;1
+VIOL;2023;11;RO;Auxiliar de enfermagem;1
+VIOL;2023;11;RO;Enfermeiro;5
+VIOL;2023;12;AC;Enfermeiro;12
+VIOL;2023;12;AC;Tecnico de enfermagem;30
+VIOL;2023;13;AM;Enfermeiro;4
+VIOL;2023;14;RR;Enfermeiro;2
+VIOL;2023;14;RR;Tecnico de enfermagem;1
+VIOL;2023;15;PA;Enfermeiro;4
+VIOL;2023;15;PA;Tecnico de enfermagem;4
+VIOL;2023;17;TO;Auxiliar de enfermagem;1
+VIOL;2023;17;TO;Enfermeiro;4
+VIOL;2023;21;MA;Enfermeiro;1
+VIOL;2023;21;MA;Tecnico de enfermagem;3
+VIOL;2023;22;PI;Enfermeiro;1
+VIOL;2023;23;CE;Enfermeiro;1
+VIOL;2023;23;CE;Tecnico de enfermagem;7
+VIOL;2023;24;RN;Tecnico de enfermagem;2
+VIOL;2023;25;PB;Auxiliar de enfermagem;1
+VIOL;2023;25;PB;Enfermeiro;1
+VIOL;2023;26;PE;Enfermeiro;2
+VIOL;2023;26;PE;Tecnico de enfermagem;1
+VIOL;2023;27;AL;Auxiliar de enfermagem;5
+VIOL;2023;27;AL;Enfermeiro;1
+VIOL;2023;27;AL;Tecnico de enfermagem;3
+VIOL;2023;29;BA;Auxiliar de enfermagem;1
+VIOL;2023;29;BA;Enfermeiro;4
+VIOL;2023;29;BA;Tecnico de enfermagem;5
+VIOL;2023;31;MG;Auxiliar de enfermagem;3
+VIOL;2023;31;MG;Enfermeiro;21
+VIOL;2023;31;MG;Tecnico de enfermagem;39
+VIOL;2023;32;ES;Auxiliar de enfermagem;5
+VIOL;2023;32;ES;Enfermeiro;7
+VIOL;2023;32;ES;Tecnico de enfermagem;12
+VIOL;2023;33;RJ;Enfermeiro;15
+VIOL;2023;33;RJ;Tecnico de enfermagem;19
+VIOL;2023;35;SP;Auxiliar de enfermagem;116
+VIOL;2023;35;SP;Enfermeiro;249
+VIOL;2023;35;SP;Tecnico de enfermagem;311
+VIOL;2023;41;PR;Auxiliar de enfermagem;3
+VIOL;2023;41;PR;Enfermeiro;13
+VIOL;2023;41;PR;Tecnico de enfermagem;30
+VIOL;2023;42;SC;Enfermeiro;5
+VIOL;2023;42;SC;Tecnico de enfermagem;23
+VIOL;2023;43;RS;Auxiliar de enfermagem;1
+VIOL;2023;43;RS;Enfermeiro;8
+VIOL;2023;43;RS;Tecnico de enfermagem;25
+VIOL;2023;50;MS;Enfermeiro;8
+VIOL;2023;50;MS;Tecnico de enfermagem;10
+VIOL;2023;51;MT;Enfermeiro;2
+VIOL;2023;51;MT;Tecnico de enfermagem;1
+VIOL;2023;52;GO;Enfermeiro;4
+VIOL;2023;52;GO;Tecnico de enfermagem;4
+VIOL;2023;53;DF;Enfermeiro;1
+VIOL;2023;53;DF;Tecnico de enfermagem;6
+VIOL;2024;11;RO;Enfermeiro;2
+VIOL;2024;11;RO;Tecnico de enfermagem;1
+VIOL;2024;12;AC;Auxiliar de enfermagem;2
+VIOL;2024;12;AC;Enfermeiro;10
+VIOL;2024;12;AC;Tecnico de enfermagem;21
+VIOL;2024;14;RR;Tecnico de enfermagem;1
+VIOL;2024;15;PA;Enfermeiro;8
+VIOL;2024;15;PA;Tecnico de enfermagem;4
+VIOL;2024;17;TO;Tecnico de enfermagem;5
+VIOL;2024;21;MA;Enfermeiro;1
+VIOL;2024;22;PI;Tecnico de enfermagem;1
+VIOL;2024;23;CE;Auxiliar de enfermagem;1
+VIOL;2024;23;CE;Enfermeiro;7
+VIOL;2024;23;CE;Tecnico de enfermagem;8
+VIOL;2024;24;RN;Enfermeiro;1
+VIOL;2024;24;RN;Tecnico de enfermagem;6
+VIOL;2024;25;PB;Enfermeiro;3
+VIOL;2024;25;PB;Tecnico de enfermagem;4
+VIOL;2024;26;PE;Tecnico de enfermagem;2
+VIOL;2024;27;AL;Auxiliar de enfermagem;1
+VIOL;2024;27;AL;Enfermeiro;1
+VIOL;2024;27;AL;Tecnico de enfermagem;6
+VIOL;2024;28;SE;Tecnico de enfermagem;1
+VIOL;2024;29;BA;Auxiliar de enfermagem;3
+VIOL;2024;29;BA;Enfermeiro;8
+VIOL;2024;29;BA;Tecnico de enfermagem;8
+VIOL;2024;31;MG;Enfermeiro;10
+VIOL;2024;31;MG;Tecnico de enfermagem;35
+VIOL;2024;32;ES;Auxiliar de enfermagem;3
+VIOL;2024;32;ES;Enfermeiro;12
+VIOL;2024;32;ES;Tecnico de enfermagem;25
+VIOL;2024;33;RJ;Auxiliar de enfermagem;2
+VIOL;2024;33;RJ;Enfermeiro;19
+VIOL;2024;33;RJ;Tecnico de enfermagem;28
+VIOL;2024;35;SP;Auxiliar de enfermagem;121
+VIOL;2024;35;SP;Enfermeiro;256
+VIOL;2024;35;SP;Tecnico de enfermagem;308
+VIOL;2024;41;PR;Enfermeiro;7
+VIOL;2024;41;PR;Tecnico de enfermagem;23
+VIOL;2024;42;SC;Enfermeiro;6
+VIOL;2024;42;SC;Tecnico de enfermagem;18
+VIOL;2024;43;RS;Auxiliar de enfermagem;1
+VIOL;2024;43;RS;Enfermeiro;17
+VIOL;2024;43;RS;Tecnico de enfermagem;38
+VIOL;2024;50;MS;Auxiliar de enfermagem;1
+VIOL;2024;50;MS;Enfermeiro;6
+VIOL;2024;50;MS;Tecnico de enfermagem;11
+VIOL;2024;51;MT;Enfermeiro;12
+VIOL;2024;51;MT;Tecnico de enfermagem;6
+VIOL;2024;52;GO;Enfermeiro;3
+VIOL;2024;52;GO;Tecnico de enfermagem;5
+VIOL;2024;53;DF;Auxiliar de enfermagem;1
+VIOL;2024;53;DF;Enfermeiro;5
+VIOL;2024;53;DF;Tecnico de enfermagem;4
+VIOL;2025;11;RO;Auxiliar de enfermagem;1
+VIOL;2025;12;AC;Enfermeiro;1
+VIOL;2025;12;AC;Tecnico de enfermagem;14
+VIOL;2025;13;AM;Enfermeiro;4
+VIOL;2025;13;AM;Tecnico de enfermagem;5
+VIOL;2025;14;RR;Tecnico de enfermagem;4
+VIOL;2025;15;PA;Auxiliar de enfermagem;1
+VIOL;2025;15;PA;Enfermeiro;5
+VIOL;2025;15;PA;Tecnico de enfermagem;15
+VIOL;2025;17;TO;Enfermeiro;2
+VIOL;2025;21;MA;Enfermeiro;4
+VIOL;2025;21;MA;Tecnico de enfermagem;8
+VIOL;2025;22;PI;Enfermeiro;1
+VIOL;2025;23;CE;Enfermeiro;19
+VIOL;2025;23;CE;Outros 3222 (instrumentador etc.);1
+VIOL;2025;23;CE;Tecnico de enfermagem;28
+VIOL;2025;24;RN;Enfermeiro;4
+VIOL;2025;24;RN;Tecnico de enfermagem;10
+VIOL;2025;25;PB;Enfermeiro;2
+VIOL;2025;25;PB;Tecnico de enfermagem;3
+VIOL;2025;26;PE;Enfermeiro;5
+VIOL;2025;26;PE;Tecnico de enfermagem;4
+VIOL;2025;27;AL;Enfermeiro;1
+VIOL;2025;27;AL;Tecnico de enfermagem;2
+VIOL;2025;28;SE;Enfermeiro;1
+VIOL;2025;28;SE;Tecnico de enfermagem;1
+VIOL;2025;29;BA;Enfermeiro;12
+VIOL;2025;29;BA;Tecnico de enfermagem;18
+VIOL;2025;31;MG;Auxiliar de enfermagem;8
+VIOL;2025;31;MG;Enfermeiro;36
+VIOL;2025;31;MG;Tecnico de enfermagem;69
+VIOL;2025;32;ES;Auxiliar de enfermagem;11
+VIOL;2025;32;ES;Enfermeiro;21
+VIOL;2025;32;ES;Tecnico de enfermagem;14
+VIOL;2025;33;RJ;Auxiliar de enfermagem;2
+VIOL;2025;33;RJ;Enfermeiro;35
+VIOL;2025;33;RJ;Tecnico de enfermagem;34
+VIOL;2025;35;SP;Auxiliar de enfermagem;171
+VIOL;2025;35;SP;Enfermeiro;384
+VIOL;2025;35;SP;Outros 3222 (instrumentador etc.);1
+VIOL;2025;35;SP;Tecnico de enfermagem;541
+VIOL;2025;41;PR;Auxiliar de enfermagem;1
+VIOL;2025;41;PR;Enfermeiro;32
+VIOL;2025;41;PR;Tecnico de enfermagem;21
+VIOL;2025;42;SC;Enfermeiro;13
+VIOL;2025;42;SC;Tecnico de enfermagem;26
+VIOL;2025;43;RS;Auxiliar de enfermagem;1
+VIOL;2025;43;RS;Enfermeiro;37
+VIOL;2025;43;RS;Outros 3222 (instrumentador etc.);1
+VIOL;2025;43;RS;Tecnico de enfermagem;81
+VIOL;2025;50;MS;Enfermeiro;15
+VIOL;2025;50;MS;Tecnico de enfermagem;21
+VIOL;2025;51;MT;Auxiliar de enfermagem;1
+VIOL;2025;51;MT;Enfermeiro;3
+VIOL;2025;51;MT;Tecnico de enfermagem;4
+VIOL;2025;52;GO;Enfermeiro;8
+VIOL;2025;52;GO;Tecnico de enfermagem;9
+VIOL;2025;53;DF;Auxiliar de enfermagem;1
+VIOL;2025;53;DF;Enfermeiro;5
+VIOL;2025;53;DF;Tecnico de enfermagem;10

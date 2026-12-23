@@ -1,0 +1,704 @@
+﻿agravo;ano;categoria;grupo;notificacoes
+ACBI;2019;Auxiliar de enfermagem;Amarela;24
+ACBI;2019;Auxiliar de enfermagem;Branca;2415
+ACBI;2019;Auxiliar de enfermagem;Ignorado;212
+ACBI;2019;Auxiliar de enfermagem;Indígena;10
+ACBI;2019;Auxiliar de enfermagem;Parda;1079
+ACBI;2019;Auxiliar de enfermagem;Preta;299
+ACBI;2019;Auxiliar de enfermagem;Sem informação;3
+ACBI;2019;Enfermeiro;Amarela;42
+ACBI;2019;Enfermeiro;Branca;3184
+ACBI;2019;Enfermeiro;Ignorado;278
+ACBI;2019;Enfermeiro;Indígena;4
+ACBI;2019;Enfermeiro;Parda;1630
+ACBI;2019;Enfermeiro;Preta;240
+ACBI;2019;Enfermeiro;Sem informação;10
+ACBI;2019;Outros 3222 (instrumentador etc.);Amarela;2
+ACBI;2019;Outros 3222 (instrumentador etc.);Branca;214
+ACBI;2019;Outros 3222 (instrumentador etc.);Ignorado;34
+ACBI;2019;Outros 3222 (instrumentador etc.);Parda;81
+ACBI;2019;Outros 3222 (instrumentador etc.);Preta;16
+ACBI;2019;Tecnico de enfermagem;Amarela;148
+ACBI;2019;Tecnico de enfermagem;Branca;12711
+ACBI;2019;Tecnico de enfermagem;Ignorado;1618
+ACBI;2019;Tecnico de enfermagem;Indígena;53
+ACBI;2019;Tecnico de enfermagem;Parda;9698
+ACBI;2019;Tecnico de enfermagem;Preta;1912
+ACBI;2019;Tecnico de enfermagem;Sem informação;55
+ACBI;2020;Auxiliar de enfermagem;Amarela;16
+ACBI;2020;Auxiliar de enfermagem;Branca;1933
+ACBI;2020;Auxiliar de enfermagem;Ignorado;177
+ACBI;2020;Auxiliar de enfermagem;Indígena;2
+ACBI;2020;Auxiliar de enfermagem;Parda;910
+ACBI;2020;Auxiliar de enfermagem;Preta;252
+ACBI;2020;Auxiliar de enfermagem;Sem informação;5
+ACBI;2020;Enfermeiro;Amarela;51
+ACBI;2020;Enfermeiro;Branca;3044
+ACBI;2020;Enfermeiro;Ignorado;284
+ACBI;2020;Enfermeiro;Indígena;10
+ACBI;2020;Enfermeiro;Parda;1866
+ACBI;2020;Enfermeiro;Preta;238
+ACBI;2020;Enfermeiro;Sem informação;5
+ACBI;2020;Outros 3222 (instrumentador etc.);Amarela;3
+ACBI;2020;Outros 3222 (instrumentador etc.);Branca;114
+ACBI;2020;Outros 3222 (instrumentador etc.);Ignorado;19
+ACBI;2020;Outros 3222 (instrumentador etc.);Parda;61
+ACBI;2020;Outros 3222 (instrumentador etc.);Preta;21
+ACBI;2020;Tecnico de enfermagem;Amarela;183
+ACBI;2020;Tecnico de enfermagem;Branca;10384
+ACBI;2020;Tecnico de enfermagem;Ignorado;1211
+ACBI;2020;Tecnico de enfermagem;Indígena;51
+ACBI;2020;Tecnico de enfermagem;Parda;8440
+ACBI;2020;Tecnico de enfermagem;Preta;1751
+ACBI;2020;Tecnico de enfermagem;Sem informação;31
+ACBI;2021;Auxiliar de enfermagem;Amarela;35
+ACBI;2021;Auxiliar de enfermagem;Branca;2119
+ACBI;2021;Auxiliar de enfermagem;Ignorado;234
+ACBI;2021;Auxiliar de enfermagem;Indígena;11
+ACBI;2021;Auxiliar de enfermagem;Parda;1159
+ACBI;2021;Auxiliar de enfermagem;Preta;332
+ACBI;2021;Auxiliar de enfermagem;Sem informação;3
+ACBI;2021;Enfermeiro;Amarela;66
+ACBI;2021;Enfermeiro;Branca;3574
+ACBI;2021;Enfermeiro;Ignorado;392
+ACBI;2021;Enfermeiro;Indígena;17
+ACBI;2021;Enfermeiro;Parda;2355
+ACBI;2021;Enfermeiro;Preta;355
+ACBI;2021;Enfermeiro;Sem informação;13
+ACBI;2021;Outros 3222 (instrumentador etc.);Branca;89
+ACBI;2021;Outros 3222 (instrumentador etc.);Ignorado;14
+ACBI;2021;Outros 3222 (instrumentador etc.);Parda;68
+ACBI;2021;Outros 3222 (instrumentador etc.);Preta;17
+ACBI;2021;Tecnico de enfermagem;Amarela;216
+ACBI;2021;Tecnico de enfermagem;Branca;12191
+ACBI;2021;Tecnico de enfermagem;Ignorado;1785
+ACBI;2021;Tecnico de enfermagem;Indígena;59
+ACBI;2021;Tecnico de enfermagem;Parda;10991
+ACBI;2021;Tecnico de enfermagem;Preta;2128
+ACBI;2021;Tecnico de enfermagem;Sem informação;49
+ACBI;2022;Auxiliar de enfermagem;Amarela;19
+ACBI;2022;Auxiliar de enfermagem;Branca;1872
+ACBI;2022;Auxiliar de enfermagem;Ignorado;226
+ACBI;2022;Auxiliar de enfermagem;Indígena;8
+ACBI;2022;Auxiliar de enfermagem;Parda;1046
+ACBI;2022;Auxiliar de enfermagem;Preta;315
+ACBI;2022;Auxiliar de enfermagem;Sem informação;2
+ACBI;2022;Enfermeiro;Amarela;57
+ACBI;2022;Enfermeiro;Branca;3318
+ACBI;2022;Enfermeiro;Ignorado;432
+ACBI;2022;Enfermeiro;Indígena;8
+ACBI;2022;Enfermeiro;Parda;2368
+ACBI;2022;Enfermeiro;Preta;351
+ACBI;2022;Enfermeiro;Sem informação;3
+ACBI;2022;Outros 3222 (instrumentador etc.);Amarela;1
+ACBI;2022;Outros 3222 (instrumentador etc.);Branca;144
+ACBI;2022;Outros 3222 (instrumentador etc.);Ignorado;20
+ACBI;2022;Outros 3222 (instrumentador etc.);Parda;80
+ACBI;2022;Outros 3222 (instrumentador etc.);Preta;13
+ACBI;2022;Outros 3222 (instrumentador etc.);Sem informação;2
+ACBI;2022;Tecnico de enfermagem;Amarela;215
+ACBI;2022;Tecnico de enfermagem;Branca;12212
+ACBI;2022;Tecnico de enfermagem;Ignorado;2040
+ACBI;2022;Tecnico de enfermagem;Indígena;71
+ACBI;2022;Tecnico de enfermagem;Parda;11344
+ACBI;2022;Tecnico de enfermagem;Preta;2302
+ACBI;2022;Tecnico de enfermagem;Sem informação;22
+ACBI;2023;Auxiliar de enfermagem;Amarela;17
+ACBI;2023;Auxiliar de enfermagem;Branca;1891
+ACBI;2023;Auxiliar de enfermagem;Ignorado;198
+ACBI;2023;Auxiliar de enfermagem;Indígena;8
+ACBI;2023;Auxiliar de enfermagem;Parda;1173
+ACBI;2023;Auxiliar de enfermagem;Preta;315
+ACBI;2023;Enfermeiro;Amarela;61
+ACBI;2023;Enfermeiro;Branca;3873
+ACBI;2023;Enfermeiro;Ignorado;385
+ACBI;2023;Enfermeiro;Indígena;12
+ACBI;2023;Enfermeiro;Parda;2521
+ACBI;2023;Enfermeiro;Preta;446
+ACBI;2023;Enfermeiro;Sem informação;2
+ACBI;2023;Outros 3222 (instrumentador etc.);Amarela;3
+ACBI;2023;Outros 3222 (instrumentador etc.);Branca;186
+ACBI;2023;Outros 3222 (instrumentador etc.);Ignorado;30
+ACBI;2023;Outros 3222 (instrumentador etc.);Indígena;2
+ACBI;2023;Outros 3222 (instrumentador etc.);Parda;114
+ACBI;2023;Outros 3222 (instrumentador etc.);Preta;15
+ACBI;2023;Tecnico de enfermagem;Amarela;229
+ACBI;2023;Tecnico de enfermagem;Branca;14232
+ACBI;2023;Tecnico de enfermagem;Ignorado;1758
+ACBI;2023;Tecnico de enfermagem;Indígena;80
+ACBI;2023;Tecnico de enfermagem;Parda;12968
+ACBI;2023;Tecnico de enfermagem;Preta;2651
+ACBI;2023;Tecnico de enfermagem;Sem informação;13
+ACBI;2024;Auxiliar de enfermagem;Amarela;22
+ACBI;2024;Auxiliar de enfermagem;Branca;2158
+ACBI;2024;Auxiliar de enfermagem;Ignorado;198
+ACBI;2024;Auxiliar de enfermagem;Indígena;5
+ACBI;2024;Auxiliar de enfermagem;Parda;1342
+ACBI;2024;Auxiliar de enfermagem;Preta;381
+ACBI;2024;Enfermeiro;Amarela;72
+ACBI;2024;Enfermeiro;Branca;4318
+ACBI;2024;Enfermeiro;Ignorado;291
+ACBI;2024;Enfermeiro;Indígena;20
+ACBI;2024;Enfermeiro;Parda;2786
+ACBI;2024;Enfermeiro;Preta;464
+ACBI;2024;Enfermeiro;Sem informação;3
+ACBI;2024;Outros 3222 (instrumentador etc.);Amarela;3
+ACBI;2024;Outros 3222 (instrumentador etc.);Branca;230
+ACBI;2024;Outros 3222 (instrumentador etc.);Ignorado;28
+ACBI;2024;Outros 3222 (instrumentador etc.);Indígena;1
+ACBI;2024;Outros 3222 (instrumentador etc.);Parda;177
+ACBI;2024;Outros 3222 (instrumentador etc.);Preta;21
+ACBI;2024;Outros 3222 (instrumentador etc.);Sem informação;1
+ACBI;2024;Tecnico de enfermagem;Amarela;361
+ACBI;2024;Tecnico de enfermagem;Branca;16108
+ACBI;2024;Tecnico de enfermagem;Ignorado;1733
+ACBI;2024;Tecnico de enfermagem;Indígena;73
+ACBI;2024;Tecnico de enfermagem;Parda;14753
+ACBI;2024;Tecnico de enfermagem;Preta;3002
+ACBI;2024;Tecnico de enfermagem;Sem informação;8
+ACBI;2025;Auxiliar de enfermagem;Amarela;29
+ACBI;2025;Auxiliar de enfermagem;Branca;2067
+ACBI;2025;Auxiliar de enfermagem;Ignorado;151
+ACBI;2025;Auxiliar de enfermagem;Indígena;8
+ACBI;2025;Auxiliar de enfermagem;Parda;1361
+ACBI;2025;Auxiliar de enfermagem;Preta;352
+ACBI;2025;Auxiliar de enfermagem;Sem informação;4
+ACBI;2025;Enfermeiro;Amarela;87
+ACBI;2025;Enfermeiro;Branca;4889
+ACBI;2025;Enfermeiro;Ignorado;333
+ACBI;2025;Enfermeiro;Indígena;16
+ACBI;2025;Enfermeiro;Parda;3430
+ACBI;2025;Enfermeiro;Preta;548
+ACBI;2025;Enfermeiro;Sem informação;3
+ACBI;2025;Outros 3222 (instrumentador etc.);Amarela;4
+ACBI;2025;Outros 3222 (instrumentador etc.);Branca;241
+ACBI;2025;Outros 3222 (instrumentador etc.);Ignorado;19
+ACBI;2025;Outros 3222 (instrumentador etc.);Indígena;1
+ACBI;2025;Outros 3222 (instrumentador etc.);Parda;206
+ACBI;2025;Outros 3222 (instrumentador etc.);Preta;43
+ACBI;2025;Tecnico de enfermagem;Amarela;385
+ACBI;2025;Tecnico de enfermagem;Branca;17372
+ACBI;2025;Tecnico de enfermagem;Ignorado;1505
+ACBI;2025;Tecnico de enfermagem;Indígena;116
+ACBI;2025;Tecnico de enfermagem;Parda;16903
+ACBI;2025;Tecnico de enfermagem;Preta;3446
+ACBI;2025;Tecnico de enfermagem;Sem informação;14
+ACGR;2019;Auxiliar de enfermagem;Amarela;1
+ACGR;2019;Auxiliar de enfermagem;Branca;401
+ACGR;2019;Auxiliar de enfermagem;Ignorado;60
+ACGR;2019;Auxiliar de enfermagem;Parda;246
+ACGR;2019;Auxiliar de enfermagem;Preta;80
+ACGR;2019;Auxiliar de enfermagem;Sem informação;4
+ACGR;2019;Enfermeiro;Amarela;4
+ACGR;2019;Enfermeiro;Branca;336
+ACGR;2019;Enfermeiro;Ignorado;51
+ACGR;2019;Enfermeiro;Parda;174
+ACGR;2019;Enfermeiro;Preta;35
+ACGR;2019;Enfermeiro;Sem informação;9
+ACGR;2019;Outros 3222 (instrumentador etc.);Branca;5
+ACGR;2019;Outros 3222 (instrumentador etc.);Ignorado;2
+ACGR;2019;Outros 3222 (instrumentador etc.);Parda;5
+ACGR;2019;Tecnico de enfermagem;Amarela;7
+ACGR;2019;Tecnico de enfermagem;Branca;946
+ACGR;2019;Tecnico de enfermagem;Ignorado;175
+ACGR;2019;Tecnico de enfermagem;Indígena;2
+ACGR;2019;Tecnico de enfermagem;Parda;510
+ACGR;2019;Tecnico de enfermagem;Preta;122
+ACGR;2019;Tecnico de enfermagem;Sem informação;16
+ACGR;2020;Auxiliar de enfermagem;Amarela;26
+ACGR;2020;Auxiliar de enfermagem;Branca;731
+ACGR;2020;Auxiliar de enfermagem;Ignorado;304
+ACGR;2020;Auxiliar de enfermagem;Indígena;3
+ACGR;2020;Auxiliar de enfermagem;Parda;599
+ACGR;2020;Auxiliar de enfermagem;Preta;108
+ACGR;2020;Auxiliar de enfermagem;Sem informação;21
+ACGR;2020;Enfermeiro;Amarela;94
+ACGR;2020;Enfermeiro;Branca;2085
+ACGR;2020;Enfermeiro;Ignorado;765
+ACGR;2020;Enfermeiro;Indígena;17
+ACGR;2020;Enfermeiro;Parda;2010
+ACGR;2020;Enfermeiro;Preta;223
+ACGR;2020;Enfermeiro;Sem informação;76
+ACGR;2020;Outros 3222 (instrumentador etc.);Branca;3
+ACGR;2020;Outros 3222 (instrumentador etc.);Ignorado;2
+ACGR;2020;Outros 3222 (instrumentador etc.);Indígena;1
+ACGR;2020;Outros 3222 (instrumentador etc.);Parda;9
+ACGR;2020;Outros 3222 (instrumentador etc.);Preta;1
+ACGR;2020;Tecnico de enfermagem;Amarela;332
+ACGR;2020;Tecnico de enfermagem;Branca;4770
+ACGR;2020;Tecnico de enfermagem;Ignorado;2214
+ACGR;2020;Tecnico de enfermagem;Indígena;34
+ACGR;2020;Tecnico de enfermagem;Parda;4761
+ACGR;2020;Tecnico de enfermagem;Preta;814
+ACGR;2020;Tecnico de enfermagem;Sem informação;218
+ACGR;2021;Auxiliar de enfermagem;Amarela;27
+ACGR;2021;Auxiliar de enfermagem;Branca;764
+ACGR;2021;Auxiliar de enfermagem;Ignorado;257
+ACGR;2021;Auxiliar de enfermagem;Indígena;3
+ACGR;2021;Auxiliar de enfermagem;Parda;447
+ACGR;2021;Auxiliar de enfermagem;Preta;123
+ACGR;2021;Auxiliar de enfermagem;Sem informação;43
+ACGR;2021;Enfermeiro;Amarela;67
+ACGR;2021;Enfermeiro;Branca;1828
+ACGR;2021;Enfermeiro;Ignorado;834
+ACGR;2021;Enfermeiro;Indígena;11
+ACGR;2021;Enfermeiro;Parda;1370
+ACGR;2021;Enfermeiro;Preta;227
+ACGR;2021;Enfermeiro;Sem informação;117
+ACGR;2021;Outros 3222 (instrumentador etc.);Branca;10
+ACGR;2021;Outros 3222 (instrumentador etc.);Ignorado;4
+ACGR;2021;Outros 3222 (instrumentador etc.);Parda;7
+ACGR;2021;Tecnico de enfermagem;Amarela;152
+ACGR;2021;Tecnico de enfermagem;Branca;4875
+ACGR;2021;Tecnico de enfermagem;Ignorado;2410
+ACGR;2021;Tecnico de enfermagem;Indígena;20
+ACGR;2021;Tecnico de enfermagem;Parda;3656
+ACGR;2021;Tecnico de enfermagem;Preta;785
+ACGR;2021;Tecnico de enfermagem;Sem informação;253
+ACGR;2022;Auxiliar de enfermagem;Amarela;22
+ACGR;2022;Auxiliar de enfermagem;Branca;1080
+ACGR;2022;Auxiliar de enfermagem;Ignorado;963
+ACGR;2022;Auxiliar de enfermagem;Indígena;4
+ACGR;2022;Auxiliar de enfermagem;Parda;496
+ACGR;2022;Auxiliar de enfermagem;Preta;147
+ACGR;2022;Auxiliar de enfermagem;Sem informação;18
+ACGR;2022;Enfermeiro;Amarela;34
+ACGR;2022;Enfermeiro;Branca;2210
+ACGR;2022;Enfermeiro;Ignorado;883
+ACGR;2022;Enfermeiro;Indígena;17
+ACGR;2022;Enfermeiro;Parda;1646
+ACGR;2022;Enfermeiro;Preta;256
+ACGR;2022;Enfermeiro;Sem informação;72
+ACGR;2022;Outros 3222 (instrumentador etc.);Branca;14
+ACGR;2022;Outros 3222 (instrumentador etc.);Ignorado;6
+ACGR;2022;Outros 3222 (instrumentador etc.);Parda;7
+ACGR;2022;Outros 3222 (instrumentador etc.);Sem informação;1
+ACGR;2022;Tecnico de enfermagem;Amarela;109
+ACGR;2022;Tecnico de enfermagem;Branca;5534
+ACGR;2022;Tecnico de enfermagem;Ignorado;1915
+ACGR;2022;Tecnico de enfermagem;Indígena;34
+ACGR;2022;Tecnico de enfermagem;Parda;3986
+ACGR;2022;Tecnico de enfermagem;Preta;921
+ACGR;2022;Tecnico de enfermagem;Sem informação;195
+ACGR;2023;Auxiliar de enfermagem;Amarela;8
+ACGR;2023;Auxiliar de enfermagem;Branca;933
+ACGR;2023;Auxiliar de enfermagem;Ignorado;187
+ACGR;2023;Auxiliar de enfermagem;Indígena;2
+ACGR;2023;Auxiliar de enfermagem;Parda;569
+ACGR;2023;Auxiliar de enfermagem;Preta;183
+ACGR;2023;Auxiliar de enfermagem;Sem informação;118
+ACGR;2023;Enfermeiro;Amarela;30
+ACGR;2023;Enfermeiro;Branca;1966
+ACGR;2023;Enfermeiro;Ignorado;303
+ACGR;2023;Enfermeiro;Indígena;6
+ACGR;2023;Enfermeiro;Parda;1222
+ACGR;2023;Enfermeiro;Preta;210
+ACGR;2023;Enfermeiro;Sem informação;162
+ACGR;2023;Outros 3222 (instrumentador etc.);Amarela;1
+ACGR;2023;Outros 3222 (instrumentador etc.);Branca;27
+ACGR;2023;Outros 3222 (instrumentador etc.);Ignorado;4
+ACGR;2023;Outros 3222 (instrumentador etc.);Parda;17
+ACGR;2023;Outros 3222 (instrumentador etc.);Preta;5
+ACGR;2023;Outros 3222 (instrumentador etc.);Sem informação;2
+ACGR;2023;Tecnico de enfermagem;Amarela;85
+ACGR;2023;Tecnico de enfermagem;Branca;6083
+ACGR;2023;Tecnico de enfermagem;Ignorado;1007
+ACGR;2023;Tecnico de enfermagem;Indígena;15
+ACGR;2023;Tecnico de enfermagem;Parda;3898
+ACGR;2023;Tecnico de enfermagem;Preta;912
+ACGR;2023;Tecnico de enfermagem;Sem informação;458
+ACGR;2024;Auxiliar de enfermagem;Amarela;21
+ACGR;2024;Auxiliar de enfermagem;Branca;1246
+ACGR;2024;Auxiliar de enfermagem;Ignorado;239
+ACGR;2024;Auxiliar de enfermagem;Indígena;5
+ACGR;2024;Auxiliar de enfermagem;Parda;809
+ACGR;2024;Auxiliar de enfermagem;Preta;231
+ACGR;2024;Auxiliar de enfermagem;Sem informação;56
+ACGR;2024;Enfermeiro;Amarela;37
+ACGR;2024;Enfermeiro;Branca;2393
+ACGR;2024;Enfermeiro;Ignorado;340
+ACGR;2024;Enfermeiro;Indígena;11
+ACGR;2024;Enfermeiro;Parda;1400
+ACGR;2024;Enfermeiro;Preta;268
+ACGR;2024;Enfermeiro;Sem informação;56
+ACGR;2024;Outros 3222 (instrumentador etc.);Branca;33
+ACGR;2024;Outros 3222 (instrumentador etc.);Ignorado;4
+ACGR;2024;Outros 3222 (instrumentador etc.);Parda;11
+ACGR;2024;Outros 3222 (instrumentador etc.);Preta;3
+ACGR;2024;Tecnico de enfermagem;Amarela;151
+ACGR;2024;Tecnico de enfermagem;Branca;7351
+ACGR;2024;Tecnico de enfermagem;Ignorado;1230
+ACGR;2024;Tecnico de enfermagem;Indígena;46
+ACGR;2024;Tecnico de enfermagem;Parda;5106
+ACGR;2024;Tecnico de enfermagem;Preta;1215
+ACGR;2024;Tecnico de enfermagem;Sem informação;187
+ACGR;2025;Auxiliar de enfermagem;Amarela;16
+ACGR;2025;Auxiliar de enfermagem;Branca;1241
+ACGR;2025;Auxiliar de enfermagem;Ignorado;162
+ACGR;2025;Auxiliar de enfermagem;Indígena;4
+ACGR;2025;Auxiliar de enfermagem;Parda;833
+ACGR;2025;Auxiliar de enfermagem;Preta;229
+ACGR;2025;Auxiliar de enfermagem;Sem informação;47
+ACGR;2025;Enfermeiro;Amarela;54
+ACGR;2025;Enfermeiro;Branca;2787
+ACGR;2025;Enfermeiro;Ignorado;277
+ACGR;2025;Enfermeiro;Indígena;12
+ACGR;2025;Enfermeiro;Parda;1746
+ACGR;2025;Enfermeiro;Preta;342
+ACGR;2025;Enfermeiro;Sem informação;53
+ACGR;2025;Outros 3222 (instrumentador etc.);Branca;35
+ACGR;2025;Outros 3222 (instrumentador etc.);Ignorado;2
+ACGR;2025;Outros 3222 (instrumentador etc.);Parda;35
+ACGR;2025;Outros 3222 (instrumentador etc.);Preta;5
+ACGR;2025;Tecnico de enfermagem;Amarela;172
+ACGR;2025;Tecnico de enfermagem;Branca;8793
+ACGR;2025;Tecnico de enfermagem;Ignorado;1117
+ACGR;2025;Tecnico de enfermagem;Indígena;52
+ACGR;2025;Tecnico de enfermagem;Parda;6548
+ACGR;2025;Tecnico de enfermagem;Preta;1588
+ACGR;2025;Tecnico de enfermagem;Sem informação;216
+LERD;2019;Auxiliar de enfermagem;Branca;14
+LERD;2019;Auxiliar de enfermagem;Ignorado;2
+LERD;2019;Auxiliar de enfermagem;Parda;4
+LERD;2019;Auxiliar de enfermagem;Preta;6
+LERD;2019;Auxiliar de enfermagem;Sem informação;1
+LERD;2019;Enfermeiro;Branca;17
+LERD;2019;Enfermeiro;Ignorado;1
+LERD;2019;Enfermeiro;Parda;14
+LERD;2019;Enfermeiro;Preta;1
+LERD;2019;Enfermeiro;Sem informação;1
+LERD;2019;Tecnico de enfermagem;Amarela;2
+LERD;2019;Tecnico de enfermagem;Branca;55
+LERD;2019;Tecnico de enfermagem;Ignorado;16
+LERD;2019;Tecnico de enfermagem;Parda;50
+LERD;2019;Tecnico de enfermagem;Preta;18
+LERD;2019;Tecnico de enfermagem;Sem informação;6
+LERD;2020;Auxiliar de enfermagem;Branca;11
+LERD;2020;Auxiliar de enfermagem;Ignorado;1
+LERD;2020;Auxiliar de enfermagem;Parda;4
+LERD;2020;Auxiliar de enfermagem;Preta;4
+LERD;2020;Auxiliar de enfermagem;Sem informação;1
+LERD;2020;Enfermeiro;Branca;8
+LERD;2020;Enfermeiro;Ignorado;1
+LERD;2020;Enfermeiro;Parda;8
+LERD;2020;Enfermeiro;Preta;1
+LERD;2020;Tecnico de enfermagem;Branca;38
+LERD;2020;Tecnico de enfermagem;Ignorado;8
+LERD;2020;Tecnico de enfermagem;Parda;26
+LERD;2020;Tecnico de enfermagem;Preta;12
+LERD;2020;Tecnico de enfermagem;Sem informação;6
+LERD;2021;Auxiliar de enfermagem;Amarela;1
+LERD;2021;Auxiliar de enfermagem;Branca;11
+LERD;2021;Auxiliar de enfermagem;Ignorado;3
+LERD;2021;Auxiliar de enfermagem;Parda;7
+LERD;2021;Auxiliar de enfermagem;Preta;3
+LERD;2021;Enfermeiro;Branca;8
+LERD;2021;Enfermeiro;Parda;11
+LERD;2021;Enfermeiro;Preta;1
+LERD;2021;Tecnico de enfermagem;Branca;36
+LERD;2021;Tecnico de enfermagem;Ignorado;15
+LERD;2021;Tecnico de enfermagem;Indígena;1
+LERD;2021;Tecnico de enfermagem;Parda;36
+LERD;2021;Tecnico de enfermagem;Preta;6
+LERD;2021;Tecnico de enfermagem;Sem informação;1
+LERD;2022;Auxiliar de enfermagem;Branca;13
+LERD;2022;Auxiliar de enfermagem;Parda;5
+LERD;2022;Enfermeiro;Amarela;2
+LERD;2022;Enfermeiro;Branca;15
+LERD;2022;Enfermeiro;Ignorado;3
+LERD;2022;Enfermeiro;Indígena;2
+LERD;2022;Enfermeiro;Parda;16
+LERD;2022;Enfermeiro;Preta;1
+LERD;2022;Enfermeiro;Sem informação;1
+LERD;2022;Outros 3222 (instrumentador etc.);Branca;1
+LERD;2022;Outros 3222 (instrumentador etc.);Preta;1
+LERD;2022;Tecnico de enfermagem;Amarela;3
+LERD;2022;Tecnico de enfermagem;Branca;50
+LERD;2022;Tecnico de enfermagem;Ignorado;13
+LERD;2022;Tecnico de enfermagem;Indígena;1
+LERD;2022;Tecnico de enfermagem;Parda;48
+LERD;2022;Tecnico de enfermagem;Preta;10
+LERD;2022;Tecnico de enfermagem;Sem informação;3
+LERD;2023;Auxiliar de enfermagem;Branca;25
+LERD;2023;Auxiliar de enfermagem;Ignorado;1
+LERD;2023;Auxiliar de enfermagem;Parda;15
+LERD;2023;Enfermeiro;Branca;22
+LERD;2023;Enfermeiro;Ignorado;1
+LERD;2023;Enfermeiro;Parda;33
+LERD;2023;Enfermeiro;Preta;5
+LERD;2023;Enfermeiro;Sem informação;1
+LERD;2023;Outros 3222 (instrumentador etc.);Branca;1
+LERD;2023;Tecnico de enfermagem;Amarela;4
+LERD;2023;Tecnico de enfermagem;Branca;65
+LERD;2023;Tecnico de enfermagem;Ignorado;14
+LERD;2023;Tecnico de enfermagem;Parda;66
+LERD;2023;Tecnico de enfermagem;Preta;21
+LERD;2024;Auxiliar de enfermagem;Branca;22
+LERD;2024;Auxiliar de enfermagem;Ignorado;1
+LERD;2024;Auxiliar de enfermagem;Parda;22
+LERD;2024;Auxiliar de enfermagem;Preta;2
+LERD;2024;Auxiliar de enfermagem;Sem informação;1
+LERD;2024;Enfermeiro;Amarela;1
+LERD;2024;Enfermeiro;Branca;31
+LERD;2024;Enfermeiro;Ignorado;3
+LERD;2024;Enfermeiro;Parda;27
+LERD;2024;Enfermeiro;Preta;4
+LERD;2024;Tecnico de enfermagem;Amarela;4
+LERD;2024;Tecnico de enfermagem;Branca;81
+LERD;2024;Tecnico de enfermagem;Ignorado;6
+LERD;2024;Tecnico de enfermagem;Parda;92
+LERD;2024;Tecnico de enfermagem;Preta;16
+LERD;2024;Tecnico de enfermagem;Sem informação;1
+LERD;2025;Auxiliar de enfermagem;Amarela;2
+LERD;2025;Auxiliar de enfermagem;Branca;17
+LERD;2025;Auxiliar de enfermagem;Parda;9
+LERD;2025;Auxiliar de enfermagem;Preta;4
+LERD;2025;Enfermeiro;Amarela;1
+LERD;2025;Enfermeiro;Branca;38
+LERD;2025;Enfermeiro;Ignorado;1
+LERD;2025;Enfermeiro;Indígena;1
+LERD;2025;Enfermeiro;Parda;24
+LERD;2025;Enfermeiro;Preta;8
+LERD;2025;Tecnico de enfermagem;Amarela;2
+LERD;2025;Tecnico de enfermagem;Branca;122
+LERD;2025;Tecnico de enfermagem;Ignorado;18
+LERD;2025;Tecnico de enfermagem;Parda;106
+LERD;2025;Tecnico de enfermagem;Preta;28
+LERD;2025;Tecnico de enfermagem;Sem informação;1
+MENT;2019;Auxiliar de enfermagem;Branca;11
+MENT;2019;Auxiliar de enfermagem;Ignorado;3
+MENT;2019;Auxiliar de enfermagem;Parda;6
+MENT;2019;Auxiliar de enfermagem;Preta;5
+MENT;2019;Enfermeiro;Amarela;2
+MENT;2019;Enfermeiro;Branca;36
+MENT;2019;Enfermeiro;Ignorado;3
+MENT;2019;Enfermeiro;Parda;13
+MENT;2019;Enfermeiro;Preta;6
+MENT;2019;Enfermeiro;Sem informação;1
+MENT;2019;Outros 3222 (instrumentador etc.);Branca;1
+MENT;2019;Tecnico de enfermagem;Branca;95
+MENT;2019;Tecnico de enfermagem;Ignorado;33
+MENT;2019;Tecnico de enfermagem;Indígena;3
+MENT;2019;Tecnico de enfermagem;Parda;39
+MENT;2019;Tecnico de enfermagem;Preta;11
+MENT;2020;Auxiliar de enfermagem;Branca;12
+MENT;2020;Auxiliar de enfermagem;Ignorado;2
+MENT;2020;Auxiliar de enfermagem;Parda;3
+MENT;2020;Auxiliar de enfermagem;Preta;3
+MENT;2020;Enfermeiro;Branca;30
+MENT;2020;Enfermeiro;Ignorado;5
+MENT;2020;Enfermeiro;Parda;9
+MENT;2020;Enfermeiro;Preta;5
+MENT;2020;Enfermeiro;Sem informação;1
+MENT;2020;Tecnico de enfermagem;Branca;34
+MENT;2020;Tecnico de enfermagem;Ignorado;4
+MENT;2020;Tecnico de enfermagem;Parda;14
+MENT;2020;Tecnico de enfermagem;Preta;5
+MENT;2020;Tecnico de enfermagem;Sem informação;1
+MENT;2021;Auxiliar de enfermagem;Branca;7
+MENT;2021;Auxiliar de enfermagem;Ignorado;1
+MENT;2021;Auxiliar de enfermagem;Parda;4
+MENT;2021;Auxiliar de enfermagem;Preta;1
+MENT;2021;Enfermeiro;Branca;28
+MENT;2021;Enfermeiro;Ignorado;6
+MENT;2021;Enfermeiro;Parda;23
+MENT;2021;Enfermeiro;Preta;6
+MENT;2021;Tecnico de enfermagem;Amarela;1
+MENT;2021;Tecnico de enfermagem;Branca;49
+MENT;2021;Tecnico de enfermagem;Ignorado;10
+MENT;2021;Tecnico de enfermagem;Parda;32
+MENT;2021;Tecnico de enfermagem;Preta;8
+MENT;2021;Tecnico de enfermagem;Sem informação;8
+MENT;2022;Auxiliar de enfermagem;Branca;12
+MENT;2022;Auxiliar de enfermagem;Ignorado;1
+MENT;2022;Auxiliar de enfermagem;Parda;6
+MENT;2022;Auxiliar de enfermagem;Preta;4
+MENT;2022;Enfermeiro;Branca;50
+MENT;2022;Enfermeiro;Ignorado;4
+MENT;2022;Enfermeiro;Parda;17
+MENT;2022;Enfermeiro;Preta;5
+MENT;2022;Enfermeiro;Sem informação;2
+MENT;2022;Tecnico de enfermagem;Branca;55
+MENT;2022;Tecnico de enfermagem;Ignorado;5
+MENT;2022;Tecnico de enfermagem;Parda;48
+MENT;2022;Tecnico de enfermagem;Preta;13
+MENT;2022;Tecnico de enfermagem;Sem informação;3
+MENT;2023;Auxiliar de enfermagem;Branca;19
+MENT;2023;Auxiliar de enfermagem;Ignorado;3
+MENT;2023;Auxiliar de enfermagem;Parda;10
+MENT;2023;Auxiliar de enfermagem;Preta;2
+MENT;2023;Enfermeiro;Branca;89
+MENT;2023;Enfermeiro;Ignorado;4
+MENT;2023;Enfermeiro;Indígena;4
+MENT;2023;Enfermeiro;Parda;42
+MENT;2023;Enfermeiro;Preta;5
+MENT;2023;Enfermeiro;Sem informação;3
+MENT;2023;Outros 3222 (instrumentador etc.);Parda;1
+MENT;2023;Outros 3222 (instrumentador etc.);Preta;1
+MENT;2023;Tecnico de enfermagem;Branca;77
+MENT;2023;Tecnico de enfermagem;Ignorado;10
+MENT;2023;Tecnico de enfermagem;Indígena;4
+MENT;2023;Tecnico de enfermagem;Parda;65
+MENT;2023;Tecnico de enfermagem;Preta;19
+MENT;2023;Tecnico de enfermagem;Sem informação;2
+MENT;2024;Auxiliar de enfermagem;Branca;10
+MENT;2024;Auxiliar de enfermagem;Parda;11
+MENT;2024;Auxiliar de enfermagem;Preta;1
+MENT;2024;Auxiliar de enfermagem;Sem informação;1
+MENT;2024;Enfermeiro;Amarela;4
+MENT;2024;Enfermeiro;Branca;98
+MENT;2024;Enfermeiro;Ignorado;1
+MENT;2024;Enfermeiro;Indígena;4
+MENT;2024;Enfermeiro;Parda;60
+MENT;2024;Enfermeiro;Preta;10
+MENT;2024;Enfermeiro;Sem informação;1
+MENT;2024;Tecnico de enfermagem;Amarela;3
+MENT;2024;Tecnico de enfermagem;Branca;118
+MENT;2024;Tecnico de enfermagem;Ignorado;9
+MENT;2024;Tecnico de enfermagem;Indígena;3
+MENT;2024;Tecnico de enfermagem;Parda;97
+MENT;2024;Tecnico de enfermagem;Preta;21
+MENT;2024;Tecnico de enfermagem;Sem informação;3
+MENT;2025;Auxiliar de enfermagem;Amarela;1
+MENT;2025;Auxiliar de enfermagem;Branca;23
+MENT;2025;Auxiliar de enfermagem;Parda;13
+MENT;2025;Auxiliar de enfermagem;Preta;2
+MENT;2025;Enfermeiro;Amarela;6
+MENT;2025;Enfermeiro;Branca;158
+MENT;2025;Enfermeiro;Ignorado;8
+MENT;2025;Enfermeiro;Indígena;2
+MENT;2025;Enfermeiro;Parda;71
+MENT;2025;Enfermeiro;Preta;16
+MENT;2025;Enfermeiro;Sem informação;1
+MENT;2025;Outros 3222 (instrumentador etc.);Branca;1
+MENT;2025;Outros 3222 (instrumentador etc.);Parda;1
+MENT;2025;Tecnico de enfermagem;Amarela;1
+MENT;2025;Tecnico de enfermagem;Branca;152
+MENT;2025;Tecnico de enfermagem;Ignorado;15
+MENT;2025;Tecnico de enfermagem;Indígena;3
+MENT;2025;Tecnico de enfermagem;Parda;124
+MENT;2025;Tecnico de enfermagem;Preta;32
+MENT;2025;Tecnico de enfermagem;Sem informação;3
+VIOL;2019;Auxiliar de enfermagem;Branca;26
+VIOL;2019;Auxiliar de enfermagem;Ignorado;9
+VIOL;2019;Auxiliar de enfermagem;Parda;26
+VIOL;2019;Auxiliar de enfermagem;Preta;8
+VIOL;2019;Auxiliar de enfermagem;Sem informação;1
+VIOL;2019;Enfermeiro;Amarela;3
+VIOL;2019;Enfermeiro;Branca;81
+VIOL;2019;Enfermeiro;Ignorado;7
+VIOL;2019;Enfermeiro;Indígena;1
+VIOL;2019;Enfermeiro;Parda;34
+VIOL;2019;Enfermeiro;Preta;11
+VIOL;2019;Enfermeiro;Sem informação;2
+VIOL;2019;Outros 3222 (instrumentador etc.);Branca;1
+VIOL;2019;Tecnico de enfermagem;Branca;119
+VIOL;2019;Tecnico de enfermagem;Ignorado;6
+VIOL;2019;Tecnico de enfermagem;Indígena;1
+VIOL;2019;Tecnico de enfermagem;Parda;63
+VIOL;2019;Tecnico de enfermagem;Preta;17
+VIOL;2019;Tecnico de enfermagem;Sem informação;2
+VIOL;2020;Auxiliar de enfermagem;Branca;42
+VIOL;2020;Auxiliar de enfermagem;Ignorado;1
+VIOL;2020;Auxiliar de enfermagem;Parda;14
+VIOL;2020;Auxiliar de enfermagem;Preta;3
+VIOL;2020;Enfermeiro;Amarela;1
+VIOL;2020;Enfermeiro;Branca;53
+VIOL;2020;Enfermeiro;Ignorado;2
+VIOL;2020;Enfermeiro;Parda;17
+VIOL;2020;Enfermeiro;Preta;11
+VIOL;2020;Tecnico de enfermagem;Amarela;2
+VIOL;2020;Tecnico de enfermagem;Branca;61
+VIOL;2020;Tecnico de enfermagem;Ignorado;5
+VIOL;2020;Tecnico de enfermagem;Parda;35
+VIOL;2020;Tecnico de enfermagem;Preta;12
+VIOL;2020;Tecnico de enfermagem;Sem informação;1
+VIOL;2021;Auxiliar de enfermagem;Branca;23
+VIOL;2021;Auxiliar de enfermagem;Ignorado;2
+VIOL;2021;Auxiliar de enfermagem;Parda;24
+VIOL;2021;Auxiliar de enfermagem;Preta;6
+VIOL;2021;Enfermeiro;Branca;95
+VIOL;2021;Enfermeiro;Ignorado;1
+VIOL;2021;Enfermeiro;Parda;31
+VIOL;2021;Enfermeiro;Preta;9
+VIOL;2021;Enfermeiro;Sem informação;1
+VIOL;2021;Tecnico de enfermagem;Amarela;1
+VIOL;2021;Tecnico de enfermagem;Branca;64
+VIOL;2021;Tecnico de enfermagem;Ignorado;9
+VIOL;2021;Tecnico de enfermagem;Indígena;1
+VIOL;2021;Tecnico de enfermagem;Parda;33
+VIOL;2021;Tecnico de enfermagem;Preta;19
+VIOL;2022;Auxiliar de enfermagem;Branca;41
+VIOL;2022;Auxiliar de enfermagem;Ignorado;1
+VIOL;2022;Auxiliar de enfermagem;Parda;22
+VIOL;2022;Auxiliar de enfermagem;Preta;16
+VIOL;2022;Auxiliar de enfermagem;Sem informação;1
+VIOL;2022;Enfermeiro;Amarela;2
+VIOL;2022;Enfermeiro;Branca;112
+VIOL;2022;Enfermeiro;Ignorado;5
+VIOL;2022;Enfermeiro;Parda;75
+VIOL;2022;Enfermeiro;Preta;20
+VIOL;2022;Enfermeiro;Sem informação;1
+VIOL;2022;Tecnico de enfermagem;Amarela;2
+VIOL;2022;Tecnico de enfermagem;Branca;131
+VIOL;2022;Tecnico de enfermagem;Ignorado;7
+VIOL;2022;Tecnico de enfermagem;Parda;93
+VIOL;2022;Tecnico de enfermagem;Preta;31
+VIOL;2023;Auxiliar de enfermagem;Branca;64
+VIOL;2023;Auxiliar de enfermagem;Indígena;1
+VIOL;2023;Auxiliar de enfermagem;Parda;51
+VIOL;2023;Auxiliar de enfermagem;Preta;21
+VIOL;2023;Enfermeiro;Amarela;4
+VIOL;2023;Enfermeiro;Branca;193
+VIOL;2023;Enfermeiro;Ignorado;2
+VIOL;2023;Enfermeiro;Indígena;1
+VIOL;2023;Enfermeiro;Parda;137
+VIOL;2023;Enfermeiro;Preta;38
+VIOL;2023;Tecnico de enfermagem;Amarela;2
+VIOL;2023;Tecnico de enfermagem;Branca;279
+VIOL;2023;Tecnico de enfermagem;Ignorado;9
+VIOL;2023;Tecnico de enfermagem;Indígena;1
+VIOL;2023;Tecnico de enfermagem;Parda;186
+VIOL;2023;Tecnico de enfermagem;Preta;58
+VIOL;2023;Tecnico de enfermagem;Sem informação;1
+VIOL;2024;Auxiliar de enfermagem;Amarela;1
+VIOL;2024;Auxiliar de enfermagem;Branca;70
+VIOL;2024;Auxiliar de enfermagem;Ignorado;1
+VIOL;2024;Auxiliar de enfermagem;Indígena;1
+VIOL;2024;Auxiliar de enfermagem;Parda;46
+VIOL;2024;Auxiliar de enfermagem;Preta;17
+VIOL;2024;Enfermeiro;Amarela;5
+VIOL;2024;Enfermeiro;Branca;222
+VIOL;2024;Enfermeiro;Ignorado;4
+VIOL;2024;Enfermeiro;Indígena;2
+VIOL;2024;Enfermeiro;Parda;130
+VIOL;2024;Enfermeiro;Preta;30
+VIOL;2024;Enfermeiro;Sem informação;1
+VIOL;2024;Tecnico de enfermagem;Amarela;5
+VIOL;2024;Tecnico de enfermagem;Branca;283
+VIOL;2024;Tecnico de enfermagem;Ignorado;16
+VIOL;2024;Tecnico de enfermagem;Indígena;1
+VIOL;2024;Tecnico de enfermagem;Parda;193
+VIOL;2024;Tecnico de enfermagem;Preta;70
+VIOL;2024;Tecnico de enfermagem;Sem informação;1
+VIOL;2025;Auxiliar de enfermagem;Amarela;2
+VIOL;2025;Auxiliar de enfermagem;Branca;103
+VIOL;2025;Auxiliar de enfermagem;Ignorado;1
+VIOL;2025;Auxiliar de enfermagem;Parda;62
+VIOL;2025;Auxiliar de enfermagem;Preta;30
+VIOL;2025;Enfermeiro;Amarela;6
+VIOL;2025;Enfermeiro;Branca;385
+VIOL;2025;Enfermeiro;Ignorado;4
+VIOL;2025;Enfermeiro;Indígena;1
+VIOL;2025;Enfermeiro;Parda;202
+VIOL;2025;Enfermeiro;Preta;52
+VIOL;2025;Outros 3222 (instrumentador etc.);Branca;1
+VIOL;2025;Outros 3222 (instrumentador etc.);Parda;1
+VIOL;2025;Outros 3222 (instrumentador etc.);Preta;1
+VIOL;2025;Tecnico de enfermagem;Amarela;7
+VIOL;2025;Tecnico de enfermagem;Branca;476
+VIOL;2025;Tecnico de enfermagem;Ignorado;16
+VIOL;2025;Tecnico de enfermagem;Indígena;5
+VIOL;2025;Tecnico de enfermagem;Parda;330
+VIOL;2025;Tecnico de enfermagem;Preta;105
+VIOL;2025;Tecnico de enfermagem;Sem informação;3

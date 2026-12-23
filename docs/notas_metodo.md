@@ -284,3 +284,168 @@ assimétrica e a média fica acima do que a maioria recebe.
 **O que a RAIS não vê.** PJ, cooperado, autônomo e informal. Toda a medida de
 pejotização continua sendo a do CNES. Juntas, as duas bases ainda não fecham o
 universo do COFEN.
+
+---
+
+## SINAN — agravos relacionados ao trabalho
+
+Fonte: Sistema de Informação de Agravos de Notificação, Ministério da Saúde.
+Arquivos `.dbc` por agravo e ano, lidos com o mesmo `cnes_dbc` do CNES
+(`datasus-dbc` + `dbfread`).
+
+**Agravos e anos.** Cinco fichas, de 2019 a 2025:
+
+| Sigla | Agravo |
+|---|---|
+| `ACBI` | Acidente de trabalho com exposição a material biológico |
+| `ACGR` | Acidente de trabalho grave |
+| `LERD` | LER/DORT |
+| `MENT` | Transtorno mental relacionado ao trabalho |
+| `VIOL` | Violência interpessoal/autoprovocada |
+
+**Final × preliminar.** Base **final** até 2022; de **2023 em diante é
+preliminar**. O `VIOL` fecha um ano depois: final até 2024. A coluna
+`situacao` marca isso em `sinan_por_ano.csv`, linha a linha — misturar as
+duas numa série temporal faz os anos recentes parecerem menores do que são,
+porque ainda estão sendo digitados.
+
+**Filtro de enfermagem.** Pelo campo `ID_OCUPA_N` (CBO de 6 dígitos), com a
+mesma regra da RAIS — o script **importa** as listas de
+`scripts/rais_enfermagem.py` em vez de copiá-las, para as duas bases não
+divergirem de novo (ver o caso do `223570` acima). Enfermeiro `223505`–`223565`,
+técnico e auxiliar pelas listas, demais `3222` em "Outros 3222" (fora dos
+gráficos), `223570` perfusionista excluído.
+
+**`REL_TRAB` no VIOL.** A ficha de violência cobre qualquer violência, não só
+a do trabalho, então ali só entram as notificações com `REL_TRAB = 1` (sim).
+O código vem do dicionário do SINAN NET: 1-Sim, 2-Não, 9-Ignorado. **O
+denominador também é filtrado**: o total do agravo no ano conta só violência
+relacionada ao trabalho, senão a participação da enfermagem sairia diluída
+por um fator enorme. Sem a coluna `REL_TRAB` no arquivo, nada é contado — não
+dá para adivinhar o que é do trabalho.
+
+**Ocupação.** `ID_OCUPA_N` tem seis dígitos, confirmado na inspeção.
+
+**Idade.** `NU_IDADE_N` vem codificado: o primeiro dígito é a unidade
+(4 = ano), os três seguintes a quantidade — `4035` são 35 anos. Unidades
+abaixo de ano (hora, dia, mês) viram 0. Valor fora de 4 dígitos ou com
+unidade desconhecida vira "Ignorada", sem completar com zero à esquerda, o
+que inventaria uma unidade inexistente. Faixas: até 24, 25–34, 35–44, 45–54,
+55+.
+
+**Rótulos.** Conferidos no dicionário de dados do SINAN NET (Notificação
+Individual, revisão de novembro/2018, `portalsinan.saude.gov.br`) em
+22/12/2026:
+
+- `CS_SEXO`: M masculino, F feminino, I ignorado.
+- `CS_RACA`: 1 branca, 2 preta, 3 amarela, 4 parda, 5 indígena, 9 ignorado.
+- `EVOLUCAO` **muda de agravo para agravo** — é o campo mais fácil de errar.
+  No `ACBI` são altas com/sem conversão sorológica, paciente fonte negativo,
+  abandono e dois tipos de óbito; no `ACGR`, cura, três graus de incapacidade,
+  óbito pelo acidente e por outras causas; `LERD` e `MENT` compartilham uma
+  terceira escala (cura, cura não confirmada, três incapacidades, dois
+  óbitos, outro).
+As escalas acima foram **confirmadas contra os 35 arquivos reais** na
+inspeção de 22/12/2026: ACBI usa 1–6 e 9, ACGR 1–7 e 9, LERD e MENT 1–9.
+Nenhum código fora da tabela.
+
+- **O `VIOL` não gera tabela de evolução.** Na inspeção, `EVOLUCAO` estava
+  vazio em **99,9%** das notificações — 616.466 vazios em 616.548 no ano de
+  2024. Não é código a conferir: é campo que a base não preenche. Uma
+  distribuição tirada de 0,1% das linhas pareceria dado e não seria. O
+  `sinan_resumo.txt` registra isso como "campo não preenchido na base".
+
+Qualquer código fora das tabelas acima sai como `código <n>` e aparece na
+seção "A conferir" do resumo.
+
+**UF.** `SG_UF_NOT` traz o **código IBGE de dois dígitos**, apesar do nome
+(35 = SP, 31 = MG, 23 = CE). A saída leva as duas colunas, `uf_codigo` e
+`uf`: a sigla é o que se lê, o código é o que está no arquivo, e quem for
+conferir precisa dos dois. O mapa é o que o projeto já tinha
+(`cnes_agregados.CODIGO_IBGE_PARA_UF`, invertido de
+`cnpj_layout.UF_PARA_CODIGO_IBGE`) — nenhuma tabela nova. Código fora da
+tabela do IBGE é contado e listado no resumo.
+
+**Completude da ocupação — a ressalva mais importante desta base.**
+
+O recorte de enfermagem depende de `ID_OCUPA_N` estar preenchido, e muitas
+vezes não está. Contam como ocupação não informada: o campo vazio, as
+sentinelas de seis dígitos que a base usa (`999991`, `999992`, `999993`,
+`999994`, `998999`), lixo como `XXX` e `9999.9`, e **qualquer valor que não
+sejam seis dígitos numéricos**. O script não completa com zero à esquerda:
+`23505` não vira `023505`, porque isso inventaria um código que a base não
+trouxe.
+
+O `sinan_completude.csv` traz, por agravo e ano, o total de notificações, o
+quanto está sem ocupação e o percentual. Medido na rodada de 22/12/2026 sobre
+os 35 arquivos:
+
+| Agravo | sem ocupação (2019–2025) | por ano |
+|---|---|---|
+| `VIOL` | **49,9%** | de 62,4% (2021) a 44,1% (2025) |
+| `ACBI` | 9,4% | 7,7% a 12,1% |
+| `ACGR` | 3,8% | 3,5% a 5,2% |
+| `LERD` | 3,2% | 2,2% a 4,5% |
+| `MENT` | 2,9% | 1,9% a 4,0% |
+
+No VIOL, **metade das notificações relacionadas ao trabalho não diz qual era
+a ocupação da pessoa**. O percentual é calculado sobre o mesmo denominador do
+resto do VIOL (só `REL_TRAB = 1`), para ser comparável.
+
+Consequência prática: **onde a completude é baixa, o número de enfermagem é
+piso, não total.** Não dá para dizer quantos casos de enfermagem houve, só
+quantos foram notificados *com a ocupação registrada*. No VIOL a diferença
+entre as duas leituras é grande: a enfermagem é **12,4%** de toda violência
+relacionada ao trabalho, mas **24,7%** das notificações em que a ocupação foi
+registrada. O número verdadeiro está entre os dois, e onde exatamente depende
+de a ausência de ocupação ser ou não aleatória — o que não dá para saber
+daqui. Apresente os dois, nunca só um.
+
+A comparação **entre agravos** fica distorcida pelo mesmo motivo: o `VIOL`
+tem 50% sem ocupação e o `MENT` tem 3%. Nenhuma série do SINAN deve ser
+comparada entre agravos sem olhar essa tabela antes.
+
+**A completude do VIOL está melhorando, e isso contamina a série temporal.**
+Caiu de 54,8% (2019) para 44,1% (2025) sem ocupação. Então o crescimento das
+notificações de enfermagem no VIOL — de 418 em 2019 para 1.793 em 2025 — é em
+parte mais notificação e em parte **melhor registro da ocupação**. A série do
+VIOL não é comparável nem consigo mesma ao longo do tempo sem essa ressalva.
+Nos outros quatro agravos a completude é estável, então ali a série se
+compara consigo mesma.
+
+**No app.** Os agregados ficam em `publicado/sinan/` (os sete CSV, sem dado
+pessoal) e alimentam a aba **"Saúde do trabalhador (SINAN)"**, carregados por
+`sinan_agregados.py`. A aba conta notificações, marca os anos preliminares,
+deixa "Outros 3222" fora de todo gráfico e **não divide por nenhuma outra
+base** — o denominador é sempre o total do próprio agravo no SINAN. Se a pasta
+sumir ou um CSV vier com esquema diferente, a aba mostra um aviso e o resto do
+app continua funcionando.
+
+A aba exibe duas ressalvas de propósito, porque sem elas o número engana: a
+mudança de patamar do acidente grave em 2020 (prática de notificação, não
+acidente a mais) e o par de percentuais da violência, com os dois
+denominadores lado a lado.
+
+**Como rodar.**
+
+1. Baixar os `.dbc` do SINAN para uma pasta **fora do repositório**.
+2. `python scripts/sinan_enfermagem.py --inspecionar <pasta>` descreve os
+   arquivos (linhas, colunas, categorias mais frequentes) sem gravar nada.
+3. `python scripts/sinan_enfermagem.py --entrada <pasta> --saida <pasta>`
+   grava as seis tabelas agregadas.
+
+Saída: `sinan_por_ano.csv` (com o total do agravo no ano ao lado, para mostrar
+a participação da enfermagem **dentro do próprio SINAN**), `sinan_por_uf.csv`,
+`sinan_por_sexo.csv`, `sinan_por_faixa_etaria.csv`, `sinan_por_raca.csv`,
+`sinan_completude.csv`, `sinan_evolucao.csv` (sem o VIOL) e
+`sinan_resumo.txt`. Só contagens; nenhuma linha individual, em nenhum modo —
+nem no `--inspecionar`.
+
+**Aviso de leitura, o mais importante desta seção.** **Aumento de notificações
+não significa necessariamente aumento de casos.** O SINAN mede notificação, e
+notificação depende de quantos serviços notificam, de treinamento, de
+campanha e de fiscalização. Uma série que sobe pode ser mais vigilância sobre
+o mesmo número de acidentes — e uma que cai pode ser subnotificação, não
+melhora. Some a isso o fato de 2023 em diante ser preliminar: os anos
+recentes tendem a aparecer menores. Nenhum número desta base deve ser
+apresentado como "aumento de acidentes" sem essa ressalva junto.

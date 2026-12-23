@@ -29,6 +29,7 @@ import cnes
 import cnes_agregados
 import cnes_publicacao
 import rais_agregados
+import sinan_agregados
 import cnpj_agregados as agregados
 import cofen
 import cruzamento
@@ -197,9 +198,20 @@ def carrega_geojson() -> dict | None:
 # --------------------------------------------------------------------------
 
 
+# decimal, milhar — na ordem que o plotly espera em `separators`
+SEPARADORES_PT_BR = ",."
+
+
 def mostra_grafico(fig, key: str, altura: int = ALTURA_GRAFICO) -> None:
-    """Único ponto que chama st.plotly_chart. `key` é obrigatória."""
-    fig.update_layout(height=altura, margin=dict(l=10, r=10, t=50, b=10))
+    """Único ponto que chama st.plotly_chart. `key` é obrigatória.
+
+    Aplica `separators` aqui, e não em cada figura: todo gráfico do app passa
+    por esta função, então o eixo e o hover saem em pt-BR sem depender de
+    alguém lembrar de pedir. Antes disso, 16 das 23 figuras mostravam ponto
+    decimal.
+    """
+    fig.update_layout(height=altura, margin=dict(l=10, r=10, t=50, b=10),
+                      separators=SEPARADORES_PT_BR)
     st.plotly_chart(fig, width="stretch", key=key)
 
 
@@ -238,8 +250,31 @@ def grafico_barras(contagem: pd.Series, titulo: str, rotulo: str, *, key: str,
     mostra_grafico(fig, key=key, altura=altura)
 
 
+def decimal_br(valor, casas: int = 1) -> str:
+    """Número decimal no formato brasileiro: 52,6.
+
+    Único lugar que troca o ponto pela vírgula. `pct_br` e os cartões com
+    razão (Ativos / 1.000 profissionais) saem daqui — antes cada um fazia o
+    seu `.replace`, que é como dois formatos acabam divergindo.
+    """
+    if valor is None or valor != valor:
+        return "—"
+    return f"{float(valor):.{casas}f}".replace(".", ",")
+
+
+def pct_br(valor, casas: int = 1) -> str:
+    """Percentual no formato brasileiro: 52,6%.
+
+    O `separators` do plotly cuida de eixo e hover dos gráficos; tudo que é
+    montado em Python passa por aqui.
+    """
+    formatado = decimal_br(valor, casas)
+    return formatado if formatado == "—" else formatado + "%"
+
+
 def percentual(parte: int, total: int) -> str:
-    return f"{(parte / total * 100):.1f}%" if total else "—"
+    """Parte sobre total, já formatado. Delega a formatação ao `pct_br`."""
+    return pct_br(parte / total * 100) if total else "—"
 
 
 def numero(valor) -> str:
@@ -713,8 +748,7 @@ def aba_cruzamento(df: pd.DataFrame, competencia: str, data_cofen: str) -> None:
     linha2[0].metric("Estabelecimentos ativos (CNPJ)",
                      numero(cards["estabelecimentos_ativos"]))
     linha2[1].metric("Ativos por 1.000 profissionais",
-                     f"{cards['ativos_por_mil_prof']:.2f}".replace(".", ",")
-                     if cards["ativos_por_mil_prof"] is not None else "—")
+                     decimal_br(cards["ativos_por_mil_prof"], 2))
     linha2[2].metric("Profissionais sem UF no COFEN",
                      numero(cards["nao_localizados"]))
     linha2[3].metric("Municípios no COFEN", numero(len(df_mun_cofen)))
@@ -786,7 +820,8 @@ def aba_cruzamento(df: pd.DataFrame, competencia: str, data_cofen: str) -> None:
             st.caption(
                 "Escala logarítmica nos dois eixos. Marcados como fora do "
                 f"padrão os municípios com 200 profissionais ou mais e razão "
-                f"4 vezes acima da do conjunto ({referencia:.2f} ativos por "
+                f"4 vezes acima da do conjunto ({decimal_br(referencia, 2)} "
+                f"ativos por "
                 "1.000 profissionais)."
                 + (f" {len(destaques)} município(s) marcado(s)."
                    if not destaques.empty else " Nenhum marcado neste recorte.")
@@ -1143,7 +1178,8 @@ def _pejotizacao(dados: dict) -> None:
 
     if terceira and pj:
         st.info(
-            f"A terceirização na enfermagem é **{terceira / pj:.1f} vezes "
+            f"A terceirização na enfermagem é **{decimal_br(terceira / pj)} "
+            f"vezes "
             "maior** que a pejotização — e é contratação **com** vínculo de "
             "emprego. A família 08 do CNES mistura as duas: usá-la inteira "
             "como medida de pejotização superestima em mais de dez vezes.",
@@ -1195,7 +1231,7 @@ def _pj_por_uf(dados: dict) -> None:
                       "vínculos<extra></extra>")
     media = quadro["pj"].sum() / quadro["vinculos"].sum() * 100
     fig.add_vline(x=media, line_dash="dash", line_color="#8E3E52",
-                  annotation_text=f"Brasil {media:.2f}%",
+                  annotation_text=f"Brasil {pct_br(media, 2)}",
                   annotation_position="top")
     mostra_grafico(fig, key="cnes_pj_uf", altura=720)
 
@@ -1371,12 +1407,10 @@ def reais(valor) -> str:
 # avaliado por ponto — uma lista de textos casaria errado quando o px.bar
 # cria um trace por categoria.
 EIXO_REAIS = dict(tickprefix="R$ ", tickformat=",.0f")
-SEPARADORES_PT_BR = ",."   # decimal, milhar
 
 
 def formata_eixo_de_reais(fig, eixo: str = "y") -> None:
     """Prefixo R$ e ponto no milhar no eixo dos valores."""
-    fig.update_layout(separators=SEPARADORES_PT_BR)
     (fig.update_yaxes if eixo == "y" else fig.update_xaxes)(**EIXO_REAIS)
 
 
@@ -1493,7 +1527,6 @@ def _rosca(tabela: pd.DataFrame, nomes: str, valores: str, titulo: str, *,
                       sort=False,
                       hovertemplate="%{label}<br>%{value:,} vínculos"
                                     "<br>%{percent}<extra></extra>")
-    fig.update_layout(separators=SEPARADORES_PT_BR)
     mostra_grafico(fig, key=key, altura=altura)
 
 
@@ -1511,14 +1544,14 @@ def _cartoes_rais(ano: str) -> None:
         st.metric("Vínculos formais ativos", numero(total))
         st.caption("Enfermeiro, técnico e auxiliar somados")
     with colunas[1]:
-        st.metric("São de mulheres", f"{mulheres:.1f}%")
+        st.metric("São de mulheres", pct_br(mulheres))
         st.caption("Dos vínculos das três categorias")
     with colunas[2]:
         st.metric("Mediana do enfermeiro", reais(mediana))
         st.caption("Remuneração de dezembro de 2025")
     with colunas[3]:
         st.metric("Enfermeiros em contrato temporário público",
-                  f"{temporario:.1f}%")
+                  pct_br(temporario))
         st.caption("Contrato temporário do setor público")
     st.caption(LEGENDA_RAIS)
 
@@ -1533,7 +1566,8 @@ def _faixa_etaria_rais(ano: str) -> None:
                       ordem_x=rais_agregados.FAIXAS_ETARIAS)
     resumo = rais_agregados.idade_resumo(ano)
     if not resumo.empty:
-        partes = [f"{linha['rotulo']}: {float(linha['idade_media']):.1f} anos"
+        partes = [f"{linha['rotulo']}: "
+                  f"{decimal_br(linha['idade_media'])} anos"
                   for _, linha in resumo.iterrows()]
         st.caption("Idade média — " + " · ".join(partes)
                    + ". A faixa até 17 anos fica de fora do gráfico: são "
@@ -1630,10 +1664,11 @@ def _tipo_vinculo_rais(ano: str) -> None:
     temporario = rais_agregados.pct_temporario_publico(
         rais_agregados.CATEGORIA_ENFERMEIRO, ano)
     st.caption(
-        f"{temporario:.1f}% dos vínculos de enfermeiro são contrato "
+        f"{pct_br(temporario)} dos vínculos de enfermeiro são contrato "
         "temporário do setor público (lei federal, estadual ou municipal) — "
         "emprego formal, mas com prazo e sem a estabilidade do estatutário. "
-        f"Grupos abaixo de {rais_agregados.PISO_GRUPO_PCT:.0f}% em todas as "
+        f"Grupos abaixo de {pct_br(rais_agregados.PISO_GRUPO_PCT, 0)} em "
+        f"todas as "
         "categorias ficam juntos em “Outros”."
     )
 
@@ -1652,7 +1687,8 @@ def _horas_rais(ano: str) -> None:
                       "Faixa de horas", key="rais_horas",
                       ordem_x=rais_agregados.FAIXAS_HORAS)
     media = rais_agregados.horas_media(ano)
-    partes = [f"{linha['rotulo']}: {float(linha['horas_semanais_media']):.1f} h"
+    partes = [f"{linha['rotulo']}: "
+              f"{decimal_br(linha['horas_semanais_media'])} h"
               for _, linha in media.iterrows()] if not media.empty else []
     st.caption(
         ("Média semanal — " + " · ".join(partes) + ". " if partes else "")
@@ -1669,7 +1705,7 @@ def _afastamentos_rais(ano: str) -> None:
                       "Causa principal", key="rais_afastamentos")
     com = rais_agregados.pct_com_afastamento(ano)
     if not com.empty:
-        partes = [f"{linha['rotulo']}: {float(linha['pct']):.1f}%"
+        partes = [f"{linha['rotulo']}: {pct_br(linha['pct'])}"
                   for _, linha in com.iterrows()]
         st.caption(
             "Teve algum afastamento no ano — " + " · ".join(partes)
@@ -1802,6 +1838,504 @@ def aba_vinculos_rais(ano: str) -> None:
     st.divider()
     _rotatividade_rais(ano)
 
+
+# --------------------------------------------------------------------------
+# Aba: saúde do trabalhador (SINAN)
+# --------------------------------------------------------------------------
+
+CORES_AGRAVO = {
+    "Material biológico": "#1B5E9C",
+    "Acidente grave": "#B07A1E",
+    "LER/DORT": "#7B3294",
+    "Transtorno mental": "#2E7D5B",
+    "Violência": "#A6341E",
+}
+
+# Opacidade da barra preliminar. O tracejado faz o mesmo papel nas linhas.
+OPACIDADE_PRELIMINAR = 0.45
+
+# Grupos que são ausência de dado, não categoria da pessoa. Vão em cinza e no
+# fim da barra, para não disputar leitura com as categorias de verdade — e
+# porque a paleta rotativa dava a mesma cor para "Branca" e "Sem informação".
+GRUPOS_SEM_INFORMACAO = ("Ignorado", "Ignorada", "Sem informação",
+                         "Não identificado")
+CINZAS_SEM_INFORMACAO = ("#9E9E9E", "#C7C7C7", "#E0E0E0", "#B0B0B0")
+
+
+def cores_do_recorte(grupos, ordem=()) -> dict[str, str]:
+    """Cor por grupo: paleta para as categorias, cinza para as ausências."""
+    presentes = [g for g in ordem if g in set(grupos)]
+    presentes += [g for g in grupos if g not in presentes]
+    categorias = [g for g in presentes if g not in GRUPOS_SEM_INFORMACAO]
+    ausencias = [g for g in presentes if g in GRUPOS_SEM_INFORMACAO]
+    cores = {g: CORES[i % len(CORES)] for i, g in enumerate(categorias)}
+    for i, grupo in enumerate(ausencias):
+        cores[grupo] = CINZAS_SEM_INFORMACAO[i % len(CINZAS_SEM_INFORMACAO)]
+    return cores
+
+
+def ordem_do_recorte(grupos, ordem=()) -> list[str]:
+    """A ordem pedida, com as ausências sempre no fim."""
+    presentes = [g for g in ordem if g in set(grupos)]
+    presentes += [g for g in grupos if g not in presentes]
+    categorias = [g for g in presentes if g not in GRUPOS_SEM_INFORMACAO]
+    ausencias = [g for g in presentes if g in GRUPOS_SEM_INFORMACAO]
+    return categorias + ausencias
+
+
+LEGENDA_SINAN = (
+    "SINAN (Ministério da Saúde). Conta NOTIFICAÇÕES, não casos e não "
+    "pessoas: caso não notificado não aparece, e a mesma pessoa notificada "
+    "duas vezes conta duas vezes."
+)
+
+NOTA_ACGR = (
+    "A partir de 2020 as notificações de acidente grave entre técnicos de "
+    "enfermagem mudaram de patamar (de cerca de 1,8 mil em 2019 para 12 a "
+    "18,5 mil por ano) e se mantiveram. Provável mudança na prática de "
+    "notificação dos serviços de saúde desde a pandemia; não interpretar "
+    "como aumento real de acidentes."
+)
+
+NOTA_DESFECHO = (
+    "O acompanhamento após o acidente dura meses; nos anos preliminares "
+    "muitos desfechos ainda estão sem informação."
+)
+
+NOTA_COMPLETUDE_VIOL = (
+    "A ocupação passou a ser mais preenchida ao longo dos anos; parte do "
+    "aumento das notificações de enfermagem vem disso. A série não deve ser "
+    "lida como crescimento da violência."
+)
+
+
+@st.cache_data(show_spinner=False)
+def carrega_sinan(nome: str) -> pd.DataFrame:
+    return sinan_agregados.le(nome)
+
+
+def cor_do_agravo(curto: str) -> str:
+    return CORES_AGRAVO.get(str(curto), COR_CATEGORIA_DESCONHECIDA)
+
+
+def _marca_preliminares(fig, preliminares: set[str]) -> None:
+    """Deixa a barra do ano preliminar mais clara.
+
+    O plotly não aceita opacidade por ponto numa barra, então o jeito é uma
+    lista de cores — uma por barra, com alfa menor nos anos preliminares.
+    """
+    if not preliminares:
+        return
+    for trace in fig.data:
+        if getattr(trace, "x", None) is None:
+            continue
+        cor = trace.marker.color if trace.marker else None
+        if not isinstance(cor, str):
+            continue
+        trace.marker.color = [
+            cor if str(x) not in preliminares else _clareia(cor)
+            for x in trace.x]
+
+
+def _clareia(cor: str) -> str:
+    """#1B5E9C -> rgba(...) com alfa menor."""
+    if not cor.startswith("#") or len(cor) != 7:
+        return cor
+    r, g, b = (int(cor[i:i + 2], 16) for i in (1, 3, 5))
+    return f"rgba({r},{g},{b},{OPACIDADE_PRELIMINAR})"
+
+
+def _legenda_preliminar(preliminares) -> None:
+    anos = ", ".join(sorted(preliminares))
+    if anos:
+        st.caption(f"Barras e linhas mais claras ou tracejadas: base "
+                   f"**preliminar** ({anos}) — ainda em digitação, tende a "
+                   f"crescer.")
+
+
+def _cartoes_sinan(anual: pd.DataFrame, ultimo: str) -> None:
+    total = int(anual["notificacoes"].sum())
+    pct_acbi = sinan_agregados.participacao(sinan_agregados.ACBI, ultimo)
+    colunas = st.columns(3)
+    with colunas[0]:
+        st.metric("Notificações de enfermagem (2019–2025)", numero(total))
+        st.caption("Enfermeiro, técnico e auxiliar, nos cinco agravos")
+    with colunas[1]:
+        st.metric("Da enfermagem no acidente com material biológico",
+                  pct_br(pct_acbi))
+        st.caption(f"Em {ultimo} — metade das notificações do país")
+    with colunas[2]:
+        st.metric("Agravos analisados", str(len(sinan_agregados.AGRAVOS)))
+        st.caption("Material biológico, acidente grave, LER/DORT, "
+                   "transtorno mental e violência")
+    st.caption(LEGENDA_SINAN)
+
+
+HOVER_PARTICIPACAO = (
+    "%{x} · %{fullData.name}<br>%{y:.1f}% da enfermagem"
+    "<br>%{customdata[0]:,} notificações de enfermagem"
+    "<br>de %{customdata[1]:,} do agravo<extra></extra>"
+)
+
+
+def _tracejado_preliminar(fig, dados: pd.DataFrame, serie: str, x: str,
+                          y: str, cores: dict[str, str]) -> None:
+    """Acrescenta, por série, o trecho preliminar tracejado.
+
+    A fronteira sai da coluna `situacao`, série por série — não de uma lista
+    de anos: o VIOL fecha um ano depois dos outros, e o corte muda a cada
+    atualização do DATASUS.
+
+    O trecho tracejado começa no ÚLTIMO ano final, repetido, para a linha não
+    ficar com um buraco entre as duas partes.
+    """
+    for nome in dados[serie].unique():
+        da_serie = dados[dados[serie] == nome].sort_values(x)
+        finais = da_serie[~da_serie["preliminar"]]
+        preliminares = da_serie[da_serie["preliminar"]]
+        if preliminares.empty:
+            continue
+        ponte = finais.tail(1)
+        trecho = pd.concat([ponte, preliminares]) if not ponte.empty \
+            else preliminares
+        fig.add_scatter(
+            x=trecho[x], y=trecho[y], mode="lines+markers", name=nome,
+            legendgroup=nome,
+            # só entra na legenda se a série não tiver parte sólida nenhuma
+            showlegend=finais.empty,
+            line=dict(dash="dash", color=cores.get(nome)),
+            marker=dict(color=cores.get(nome)),
+            customdata=trecho[["notificacoes", "total_do_agravo"]].to_numpy(),
+            hovertemplate=HOVER_PARTICIPACAO)
+
+
+def _participacao_por_ano(anual: pd.DataFrame, preliminares: set[str]) -> None:
+    st.subheader("Quanto do agravo é da enfermagem")
+    _responde("P 4.6 e P 4.1",
+              "frequência e tipo de acidentes de trabalho, e como se "
+              "caracteriza a saúde dos trabalhadores")
+    quais = [sinan_agregados.ACBI, sinan_agregados.ACGR,
+             sinan_agregados.LERD, sinan_agregados.MENT]
+    dados = anual[anual["agravo"].isin(quais)].rename(
+        columns={"agravo_curto": "Agravo", "pct": "% da enfermagem",
+                 "ano": "Ano"})
+    if dados.empty:
+        st.info("Sem dados para este recorte.")
+        return
+    cores = {k: cor_do_agravo(k) for k in dados["Agravo"].unique()}
+    # a parte sólida é só o que está fechado; o preliminar entra tracejado
+    solido = dados[~dados["preliminar"]]
+    fig = px.line(solido if not solido.empty else dados.head(0),
+                  x="Ano", y="% da enfermagem", color="Agravo", markers=True,
+                  title="Participação da enfermagem no total de cada agravo",
+                  custom_data=["notificacoes", "total_do_agravo"],
+                  color_discrete_map=cores)
+    fig.update_traces(hovertemplate=HOVER_PARTICIPACAO)
+    _tracejado_preliminar(fig, dados, "Agravo", "Ano", "% da enfermagem",
+                          cores)
+    fig.update_yaxes(ticksuffix="%")
+    for ano in sorted(preliminares):
+        fig.add_vrect(x0=ano, x1=ano, line_width=0, fillcolor="gray",
+                      opacity=0.06)
+    mostra_grafico(fig, key="sinan_participacao")
+    st.caption(
+        "O denominador é o total do próprio agravo no SINAN, nunca vínculo "
+        "ou profissional de outra base. Escalas muito diferentes: o material "
+        "biológico é metade das notificações, o LER/DORT fica perto de 2%."
+    )
+    _legenda_preliminar(preliminares)
+
+
+def _acbi_por_categoria(preliminares: set[str]) -> None:
+    st.subheader("Material biológico, por categoria")
+    _responde("P 4.6", "frequência e tipo de acidentes de trabalho")
+    tabela = sinan_agregados.por_ano()
+    dados = tabela[tabela["agravo"] == sinan_agregados.ACBI].rename(
+        columns={"rotulo": "Categoria", "ano": "Ano",
+                 "notificacoes": "Notificações"})
+    if dados.empty:
+        st.info("Sem dados para este recorte.")
+        return
+    fig = px.bar(dados, x="Ano", y="Notificações", color="Categoria",
+                 title="Notificações de acidente com material biológico",
+                 color_discrete_map=mapa_de_cores_de_categoria(
+                     dados["Categoria"].unique()),
+                 category_orders={"Categoria": ORDEM_CATEGORIAS})
+    fig.update_layout(barmode="stack")
+    _marca_preliminares(fig, preliminares)
+    mostra_grafico(fig, key="sinan_acbi_categoria")
+    _legenda_preliminar(preliminares)
+
+
+def _acbi_por_uf() -> None:
+    st.subheader("Material biológico, por UF")
+    _responde("P 4.6", "frequência e tipo de acidentes de trabalho")
+    final = sinan_agregados.ultimo_ano_final(sinan_agregados.ACBI)
+    ultimo = sinan_agregados.ultimo_ano()
+    opcoes = [a for a in (final, ultimo) if a]
+    rotulo = {a: (f"{a} (último ano final)" if a == final
+                  else f"{a} (preliminar)") for a in opcoes}
+    escolhido = st.selectbox("Ano", opcoes, key="sinan_uf_ano",
+                             format_func=lambda a: rotulo.get(a, a))
+    dados = sinan_agregados.uf_do_agravo(sinan_agregados.ACBI, escolhido)
+    if dados.empty:
+        st.info("Sem dados para este ano.")
+        return
+    fig = px.bar(dados.sort_values("notificacoes"), x="notificacoes", y="uf",
+                 orientation="h",
+                 title=f"Notificações de enfermagem por UF — {escolhido}",
+                 labels={"notificacoes": "Notificações", "uf": "UF"},
+                 color_discrete_sequence=[cor_do_agravo("Material biológico")])
+    mostra_grafico(fig, key="sinan_acbi_uf", altura=640)
+    st.caption(
+        "Contagem de notificações, sem taxa: dividir por população ou por "
+        "vínculo misturaria bases com universos diferentes. UF é a da "
+        "notificação (`SG_UF_NOT`), não a de residência."
+    )
+
+
+def _acbi_evolucao(ultimo: str) -> None:
+    st.subheader("Desfecho do acidente com material biológico")
+    _responde("P 4.6", "frequência e tipo de acidentes de trabalho")
+    # abre no último ano FINAL: no preliminar o desfecho ainda não chegou
+    final = sinan_agregados.ultimo_ano_final(sinan_agregados.ACBI)
+    opcoes = sinan_agregados.anos()
+    inicial = opcoes.index(final) if final in opcoes else len(opcoes) - 1
+    preliminares = set(sinan_agregados.anos_preliminares())
+    escolhido = st.selectbox(
+        "Ano do desfecho", opcoes, index=inicial, key="sinan_evolucao_ano",
+        format_func=lambda a: f"{a} (preliminar)" if a in preliminares
+        else (f"{a} (último ano final)" if a == final else a))
+    st.caption(NOTA_DESFECHO)
+    dados = sinan_agregados.evolucao_do_agravo(sinan_agregados.ACBI, escolhido)
+    if dados.empty:
+        st.info("Sem dados para este ano.")
+        return
+    fig = px.bar(dados, x="notificacoes", y="evolucao", orientation="h",
+                 title=f"Evolução das notificações de enfermagem — "
+                       f"{escolhido}",
+                 labels={"notificacoes": "Notificações",
+                         "evolucao": "Evolução"},
+                 custom_data=["pct"],
+                 color_discrete_sequence=[cor_do_agravo("Material biológico")])
+    fig.update_traces(hovertemplate=(
+        "%{y}<br>%{x:,} notificações<br>%{customdata[0]:.1f}% do "
+        "agravo<extra></extra>"))
+    mostra_grafico(fig, key="sinan_acbi_evolucao")
+    st.caption(
+        "A escala de evolução muda de agravo para agravo: estas categorias "
+        "são as do material biológico. Conversão sorológica é o desfecho que "
+        "importa clinicamente, e é raro — a maior parte tem alta sem "
+        "conversão."
+    )
+
+
+def _nota_do_acgr() -> None:
+    st.warning(NOTA_ACGR, icon="⚠️")
+
+
+def _doencas_por_ano(anual: pd.DataFrame, preliminares: set[str]) -> None:
+    st.subheader("LER/DORT e transtorno mental")
+    _responde("P 4.1", "como se caracteriza a saúde dos trabalhadores")
+    quais = [sinan_agregados.LERD, sinan_agregados.MENT]
+    dados = anual[anual["agravo"].isin(quais)]
+    if dados.empty:
+        st.info("Sem dados para este recorte.")
+        return
+    esquerda, direita = st.columns(2)
+    with esquerda:
+        contagem = dados.rename(columns={"agravo_curto": "Agravo", "ano": "Ano",
+                                         "notificacoes": "Notificações"})
+        fig = px.line(contagem, x="Ano", y="Notificações", color="Agravo",
+                      markers=True,
+                      title="Notificações de enfermagem",
+                      color_discrete_map={k: cor_do_agravo(k)
+                                          for k in contagem["Agravo"].unique()})
+        # contagem com eixo cortado exagera a variação; aqui ela já é pequena
+        fig.update_yaxes(rangemode="tozero")
+        mostra_grafico(fig, key="sinan_doencas_contagem", altura=360)
+    with direita:
+        pct = dados.rename(columns={"agravo_curto": "Agravo", "ano": "Ano",
+                                    "pct": "% da enfermagem"})
+        fig = px.line(pct, x="Ano", y="% da enfermagem", color="Agravo",
+                      markers=True,
+                      title="Participação no total do agravo",
+                      color_discrete_map={k: cor_do_agravo(k)
+                                          for k in pct["Agravo"].unique()})
+        fig.update_yaxes(ticksuffix="%")
+        mostra_grafico(fig, key="sinan_doencas_pct", altura=360)
+    st.caption(
+        "São os dois agravos menores em volume: dezenas a centenas de "
+        "notificações por ano, contra dezenas de milhares no material "
+        "biológico. Variação de um ano para o outro pode ser um punhado de "
+        "notificações."
+    )
+    _legenda_preliminar(preliminares)
+
+
+def _perfil_sinan() -> None:
+    st.subheader("Quem é notificado")
+    _responde("P 4.1", "como se caracteriza a saúde dos trabalhadores")
+    opcoes = {sinan_agregados.MENT: sinan_agregados.NOMES_DE_AGRAVO[
+                  sinan_agregados.MENT],
+              sinan_agregados.ACBI: sinan_agregados.NOMES_DE_AGRAVO[
+                  sinan_agregados.ACBI]}
+    escolhido = st.selectbox("Agravo", list(opcoes), key="sinan_perfil_agravo",
+                             format_func=lambda a: opcoes[a])
+    recortes = (
+        ("Sexo", sinan_agregados.por_sexo(), sinan_agregados.ORDEM_SEXO,
+         "sinan_perfil_sexo"),
+        ("Faixa etária", sinan_agregados.por_faixa_etaria(),
+         sinan_agregados.ORDEM_FAIXAS, "sinan_perfil_faixa"),
+        ("Raça/cor", sinan_agregados.por_raca(), sinan_agregados.ORDEM_RACA,
+         "sinan_perfil_raca"),
+    )
+    for titulo, tabela, ordem, chave in recortes:
+        dados = sinan_agregados.perfil(tabela, escolhido, ordem)
+        if dados.empty:
+            continue
+        dados = dados.rename(columns={"pct": "% da categoria",
+                                      "grupo": titulo, "rotulo": "Categoria"})
+        grupos = list(dados[titulo].unique())
+        fig = px.bar(dados, x="% da categoria", y="Categoria", color=titulo,
+                     orientation="h", title=f"{titulo} — 2019 a 2025 somados",
+                     custom_data=["notificacoes"],
+                     color_discrete_map=cores_do_recorte(grupos, ordem),
+                     category_orders={
+                         "Categoria": ORDEM_CATEGORIAS[::-1],
+                         titulo: ordem_do_recorte(grupos, ordem)})
+        fig.update_traces(hovertemplate=(
+            "%{y} · %{fullData.name}<br>%{x:.1f}%"
+            "<br>%{customdata[0]:,} notificações<extra></extra>"))
+        fig.update_xaxes(ticksuffix="%", range=[0, 100])
+        mostra_grafico(fig, key=chave, altura=320)
+    st.caption(
+        "Anos somados porque, por ano, o transtorno mental teria dezenas de "
+        "notificações por célula. "
+        "“Ignorado” e “Sem informação” são o campo em branco na notificação, "
+        "não uma categoria da pessoa — por isso saem em cinza e no fim da "
+        "barra."
+    )
+
+
+def _violencia_sinan() -> None:
+    st.subheader("Violência relacionada ao trabalho")
+    _responde("P 4.8", "assédio moral, sexual ou violência institucional")
+    dados = sinan_agregados.participacao_na_violencia()
+    colunas = st.columns(2)
+    with colunas[0]:
+        st.metric("Da enfermagem, sobre todas as notificações",
+                  pct_br(dados["pct_sobre_todas"]))
+        st.caption(f"{numero(dados['enfermagem'])} de "
+                   f"{numero(dados['total'])} notificações relacionadas ao "
+                   f"trabalho")
+    with colunas[1]:
+        st.metric("Da enfermagem, sobre as com ocupação informada",
+                  pct_br(dados["pct_sobre_com_ocupacao"]))
+        st.caption(f"{numero(dados['enfermagem'])} de "
+                   f"{numero(dados['com_ocupacao'])} com ocupação registrada")
+    st.info(
+        f"A enfermagem é **entre {pct_br(dados['pct_sobre_todas'])} (sobre "
+        f"todas as notificações) e {pct_br(dados['pct_sobre_com_ocupacao'])} "
+        f"(sobre as que têm ocupação informada)** da violência relacionada ao "
+        f"trabalho. "
+        f"Os dois números vêm da mesma contagem com denominadores diferentes: "
+        f"{numero(dados['sem_ocupacao'])} notificações não dizem qual era a "
+        f"ocupação. O valor verdadeiro está entre os dois, e onde exatamente "
+        f"depende de essa ausência ser aleatória ou não — o que não dá para "
+        f"saber daqui. Apresente sempre os dois.",
+        icon="ℹ️")
+
+
+def _completude_viol() -> None:
+    st.subheader("Ocupação não informada na violência")
+    _responde("P 4.8", "assédio moral, sexual ou violência institucional")
+    serie = sinan_agregados.completude_do_agravo(sinan_agregados.VIOL)
+    if serie.empty:
+        st.info("Sem dados para este recorte.")
+        return
+    dados = serie.rename(columns={"pct_sem_ocupacao": "% sem ocupação",
+                                  "ano": "Ano"})
+    fig = px.line(dados, x="Ano", y="% sem ocupação", markers=True,
+                  title="Notificações sem ocupação informada — violência",
+                  custom_data=["sem_ocupacao", "total_notificacoes"],
+                  color_discrete_sequence=[cor_do_agravo("Violência")])
+    fig.update_traces(hovertemplate=(
+        "%{x}<br>%{y:.1f}% sem ocupação"
+        "<br>%{customdata[0]:,} de %{customdata[1]:,}<extra></extra>"))
+    fig.update_yaxes(ticksuffix="%", range=[0, 100])
+    mostra_grafico(fig, key="sinan_completude_viol")
+    st.warning(NOTA_COMPLETUDE_VIOL, icon="⚠️")
+
+
+def _rodape_sinan() -> None:
+    with st.expander("Fonte, período e método (SINAN)"):
+        comp = sinan_agregados.completude()
+        st.markdown(
+            "**Fonte.** Sistema de Informação de Agravos de Notificação "
+            "(SINAN), Ministério da Saúde, pelo FTP público do DATASUS "
+            "(`ftp.datasus.gov.br`), arquivos `.dbc` por agravo e ano.\n\n"
+            "**Período.** 2019 a 2025. Arquivos **FINAIS** até 2022; de 2023 "
+            "em diante **PRELIMINARES** — exceto a violência, que fecha um "
+            "ano depois (final até 2024). Base preliminar ainda está sendo "
+            "digitada e tende a crescer.\n\n"
+            "**Recorte de enfermagem.** Pelo campo `ID_OCUPA_N` (CBO), com a "
+            "mesma regra da aba da RAIS: enfermeiro `223505`–`223565`, "
+            "técnico e auxiliar pelas listas de código, demais `3222` em "
+            "“Outros 3222” (fora destes gráficos) e `223570` perfusionista "
+            "excluído. O script importa as listas do `rais_enfermagem.py` "
+            "em vez de copiá-las.\n\n"
+            "**Unidade.** Notificação, não caso e não pessoa.\n\n"
+            "**Completude da ocupação**, por agravo e ano — onde o percentual "
+            "é alto, o número de enfermagem é piso, não total:"
+        )
+        pivo = comp.pivot_table(index="agravo_nome", columns="ano",
+                                values="pct_sem_ocupacao", aggfunc="first")
+        # decimal="," porque o Styler do pandas não segue o separators do
+        # plotly: sem isto a tabela sai com 49.9% no meio da aba em pt-BR
+        st.dataframe(pivo.style.format("{:.1f}%", decimal=","),
+                     width="stretch", key="sinan_tabela_completude")
+        st.caption(
+            "Nenhum número desta aba é dividido por vínculo da RAIS ou "
+            "profissional do CNES: o denominador é sempre o total do próprio "
+            "agravo dentro do SINAN."
+        )
+
+
+def aba_saude_do_trabalhador() -> None:
+    st.subheader("Saúde do trabalhador (SINAN)")
+    st.markdown(
+        "O que **acontece** com quem trabalha: acidente com material "
+        "biológico, acidente grave, LER/DORT, transtorno mental e violência "
+        "no trabalho. O CNES diz onde a pessoa atende e a RAIS como ela é "
+        "contratada; aqui está o adoecimento e o acidente — em "
+        "**notificações**: o que foi registrado, não o que aconteceu."
+    )
+    anual = sinan_agregados.notificacoes_por_agravo_e_ano()
+    preliminares = set(sinan_agregados.anos_preliminares())
+    ultimo = sinan_agregados.ultimo_ano()
+
+    _cartoes_sinan(anual, ultimo)
+    st.divider()
+    _participacao_por_ano(anual, preliminares)
+    _nota_do_acgr()
+    st.divider()
+    _acbi_por_categoria(preliminares)
+    st.divider()
+    _acbi_por_uf()
+    st.divider()
+    _acbi_evolucao(ultimo)
+    st.divider()
+    _doencas_por_ano(anual, preliminares)
+    st.divider()
+    _perfil_sinan()
+    st.divider()
+    _violencia_sinan()
+    st.divider()
+    _completude_viol()
+    st.divider()
+    _rodape_sinan()
+
 def main() -> None:
     competencias = competencias_disponiveis()
     if not competencias:
@@ -1864,6 +2398,11 @@ def main() -> None:
     if anos_rais:
         indice_rais = len(rotulos)
         rotulos.append("📋 Vínculos formais (RAIS)")
+    tem_sinan = sinan_agregados.existe()
+    indice_sinan = None
+    if tem_sinan:
+        indice_sinan = len(rotulos)
+        rotulos.append("🩹 Saúde do trabalhador (SINAN)")
     abas = st.tabs(rotulos)
     with abas[0]:
         aba_dicionario(dicionario)
@@ -1898,6 +2437,17 @@ def main() -> None:
                 if len(anos_rais) > 1 else anos_rais[0]
             )
             aba_vinculos_rais(ano_rais)
+    if indice_sinan is not None:
+        with abas[indice_sinan]:
+            try:
+                aba_saude_do_trabalhador()
+            except sinan_agregados.SinanIndisponivel as erro:
+                # Cobre arquivo que sumiu entre o `existe()` e a leitura, e
+                # esquema inesperado. A aba avisa; o resto do app segue.
+                st.warning(
+                    "Não consegui ler os agregados do SINAN em "
+                    f"`publicado/sinan/`: {erro}. As outras abas continuam "
+                    "funcionando.", icon="⚠️")
 
 
 main()

@@ -76,6 +76,15 @@ enfermagem-cnpj-prototipo/
     profissionais_municipio.parquet
     profissionais_uf.parquet
     nacional.json
+  publicado/rais/<ano>/           # agregados da RAIS (13 CSV)
+  publicado/sinan/                # agregados do SINAN (7 CSV)
+    sinan_por_ano.csv             # enfermagem e total do agravo, por ano
+    sinan_por_uf.csv              # por UF (código IBGE + sigla)
+    sinan_por_sexo.csv
+    sinan_por_faixa_etaria.csv
+    sinan_por_raca.csv
+    sinan_evolucao.csv            # desfecho; sem a violência
+    sinan_completude.csv          # % sem ocupação informada, por agravo e ano
   .streamlit/config.toml          # tema claro
   docs/cnpj-metadados.pdf         # dicionário oficial da Receita
   referencia_bi/                  # jsons de consulta ao painel original (só referência)
@@ -273,6 +282,34 @@ Abas:
    ano da competência é **parcial** (a competência 2026-08 cobre só até agosto),
    e aparece marcado nos dois gráficos. O ano sai da competência selecionada,
    não está fixo no código.
+6. **CNPJ × COFEN** — cruzamento dos estabelecimentos com os profissionais
+   inscritos, por UF e por município.
+7. **Vínculos (CNES)** — formas de inserção, pejotização e jornada, do CNES.
+8. **Vínculos formais (RAIS)** — contrato, jornada, remuneração, afastamento e
+   rotatividade do emprego formal. Lê `publicado/rais/<ano>/`.
+9. **Saúde do trabalhador (SINAN)** — o que **acontece** com quem trabalha:
+   acidente com material biológico, acidente grave, LER/DORT, transtorno
+   mental e violência no trabalho. Lê `publicado/sinan/`.
+
+   A aba conta **notificações**, nunca "casos" — caso não notificado não
+   aparece na base, e a mesma pessoa notificada duas vezes conta duas vezes.
+   Anos de 2023 em diante saem marcados como **preliminares** (na violência,
+   só 2025), com barra mais clara e legenda: base preliminar ainda está sendo
+   digitada e tende a crescer.
+
+   Nenhum número da aba é dividido por vínculo da RAIS ou profissional do
+   CNES: o denominador é sempre o total do próprio agravo dentro do SINAN.
+   Há teste que falha se a aba importar outra base.
+
+   Dois pontos que a aba exibe de propósito, porque sem eles o número engana:
+   a nota de que o acidente grave mudou de patamar em 2020 (prática de
+   notificação, não acidente a mais), e o par de percentuais da violência —
+   a enfermagem é uma coisa sobre todas as notificações e quase o dobro sobre
+   as que têm ocupação informada, porque metade não tem. A aba mostra os dois
+   juntos, calculados dos CSV.
+
+   As abas 6 a 9 só aparecem quando os dados delas estão publicados; o resto
+   do app funciona sem elas.
 
 ### Pontos de atenção (aba Território)
 

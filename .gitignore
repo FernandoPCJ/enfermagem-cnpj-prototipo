@@ -18,6 +18,12 @@ dados/
 *.COMT
 *.comt
 
+# Microdados brutos do SINAN: os .dbc por agravo e ano. Ficam fora do
+# repositorio (ver "Como rodar" na secao SINAN de docs/notas_metodo.md).
+# Tambem cobre os .dbc do CNES, que ja moravam em dados/.
+*.dbc
+*.DBC
+
 # Python
 __pycache__/
 *.py[cod]

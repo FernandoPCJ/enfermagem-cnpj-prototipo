@@ -1,0 +1,710 @@
+﻿agravo;ano;categoria;evolucao;notificacoes
+ACBI;2019;Auxiliar de enfermagem;Abandono;403
+ACBI;2019;Auxiliar de enfermagem;Alta com conversão sorológica;27
+ACBI;2019;Auxiliar de enfermagem;Alta paciente fonte negativo;1578
+ACBI;2019;Auxiliar de enfermagem;Alta sem conversão sorológica;832
+ACBI;2019;Auxiliar de enfermagem;Ignorado;297
+ACBI;2019;Auxiliar de enfermagem;Sem informação;905
+ACBI;2019;Enfermeiro;Abandono;447
+ACBI;2019;Enfermeiro;Alta com conversão sorológica;29
+ACBI;2019;Enfermeiro;Alta paciente fonte negativo;2299
+ACBI;2019;Enfermeiro;Alta sem conversão sorológica;1007
+ACBI;2019;Enfermeiro;Ignorado;525
+ACBI;2019;Enfermeiro;Sem informação;1077
+ACBI;2019;Enfermeiro;Óbito por acidente com exposição a material biológico;1
+ACBI;2019;Enfermeiro;Óbito por outra causa;3
+ACBI;2019;Outros 3222 (instrumentador etc.);Abandono;50
+ACBI;2019;Outros 3222 (instrumentador etc.);Alta com conversão sorológica;6
+ACBI;2019;Outros 3222 (instrumentador etc.);Alta paciente fonte negativo;168
+ACBI;2019;Outros 3222 (instrumentador etc.);Alta sem conversão sorológica;40
+ACBI;2019;Outros 3222 (instrumentador etc.);Ignorado;24
+ACBI;2019;Outros 3222 (instrumentador etc.);Sem informação;59
+ACBI;2019;Tecnico de enfermagem;Abandono;2064
+ACBI;2019;Tecnico de enfermagem;Alta com conversão sorológica;246
+ACBI;2019;Tecnico de enfermagem;Alta paciente fonte negativo;10690
+ACBI;2019;Tecnico de enfermagem;Alta sem conversão sorológica;5013
+ACBI;2019;Tecnico de enfermagem;Ignorado;2933
+ACBI;2019;Tecnico de enfermagem;Sem informação;5246
+ACBI;2019;Tecnico de enfermagem;Óbito por acidente com exposição a material biológico;3
+ACBI;2020;Auxiliar de enfermagem;Abandono;270
+ACBI;2020;Auxiliar de enfermagem;Alta com conversão sorológica;115
+ACBI;2020;Auxiliar de enfermagem;Alta paciente fonte negativo;1267
+ACBI;2020;Auxiliar de enfermagem;Alta sem conversão sorológica;591
+ACBI;2020;Auxiliar de enfermagem;Ignorado;353
+ACBI;2020;Auxiliar de enfermagem;Sem informação;698
+ACBI;2020;Auxiliar de enfermagem;Óbito por acidente com exposição a material biológico;1
+ACBI;2020;Enfermeiro;Abandono;351
+ACBI;2020;Enfermeiro;Alta com conversão sorológica;391
+ACBI;2020;Enfermeiro;Alta paciente fonte negativo;1826
+ACBI;2020;Enfermeiro;Alta sem conversão sorológica;1114
+ACBI;2020;Enfermeiro;Ignorado;660
+ACBI;2020;Enfermeiro;Sem informação;1152
+ACBI;2020;Enfermeiro;Óbito por acidente com exposição a material biológico;3
+ACBI;2020;Enfermeiro;Óbito por outra causa;1
+ACBI;2020;Outros 3222 (instrumentador etc.);Abandono;34
+ACBI;2020;Outros 3222 (instrumentador etc.);Alta com conversão sorológica;6
+ACBI;2020;Outros 3222 (instrumentador etc.);Alta paciente fonte negativo;98
+ACBI;2020;Outros 3222 (instrumentador etc.);Alta sem conversão sorológica;21
+ACBI;2020;Outros 3222 (instrumentador etc.);Ignorado;28
+ACBI;2020;Outros 3222 (instrumentador etc.);Sem informação;31
+ACBI;2020;Tecnico de enfermagem;Abandono;1472
+ACBI;2020;Tecnico de enfermagem;Alta com conversão sorológica;944
+ACBI;2020;Tecnico de enfermagem;Alta paciente fonte negativo;7712
+ACBI;2020;Tecnico de enfermagem;Alta sem conversão sorológica;4365
+ACBI;2020;Tecnico de enfermagem;Ignorado;3017
+ACBI;2020;Tecnico de enfermagem;Sem informação;4529
+ACBI;2020;Tecnico de enfermagem;Óbito por acidente com exposição a material biológico;6
+ACBI;2020;Tecnico de enfermagem;Óbito por outra causa;6
+ACBI;2021;Auxiliar de enfermagem;Abandono;370
+ACBI;2021;Auxiliar de enfermagem;Alta com conversão sorológica;153
+ACBI;2021;Auxiliar de enfermagem;Alta paciente fonte negativo;1495
+ACBI;2021;Auxiliar de enfermagem;Alta sem conversão sorológica;730
+ACBI;2021;Auxiliar de enfermagem;Ignorado;467
+ACBI;2021;Auxiliar de enfermagem;Sem informação;676
+ACBI;2021;Auxiliar de enfermagem;Óbito por acidente com exposição a material biológico;2
+ACBI;2021;Enfermeiro;Abandono;464
+ACBI;2021;Enfermeiro;Alta com conversão sorológica;364
+ACBI;2021;Enfermeiro;Alta paciente fonte negativo;2308
+ACBI;2021;Enfermeiro;Alta sem conversão sorológica;1235
+ACBI;2021;Enfermeiro;Ignorado;950
+ACBI;2021;Enfermeiro;Sem informação;1446
+ACBI;2021;Enfermeiro;Óbito por acidente com exposição a material biológico;3
+ACBI;2021;Enfermeiro;Óbito por outra causa;2
+ACBI;2021;Outros 3222 (instrumentador etc.);Abandono;28
+ACBI;2021;Outros 3222 (instrumentador etc.);Alta com conversão sorológica;4
+ACBI;2021;Outros 3222 (instrumentador etc.);Alta paciente fonte negativo;76
+ACBI;2021;Outros 3222 (instrumentador etc.);Alta sem conversão sorológica;20
+ACBI;2021;Outros 3222 (instrumentador etc.);Ignorado;25
+ACBI;2021;Outros 3222 (instrumentador etc.);Sem informação;35
+ACBI;2021;Tecnico de enfermagem;Abandono;1862
+ACBI;2021;Tecnico de enfermagem;Alta com conversão sorológica;906
+ACBI;2021;Tecnico de enfermagem;Alta paciente fonte negativo;9716
+ACBI;2021;Tecnico de enfermagem;Alta sem conversão sorológica;5156
+ACBI;2021;Tecnico de enfermagem;Ignorado;3888
+ACBI;2021;Tecnico de enfermagem;Sem informação;5884
+ACBI;2021;Tecnico de enfermagem;Óbito por acidente com exposição a material biológico;4
+ACBI;2021;Tecnico de enfermagem;Óbito por outra causa;3
+ACBI;2022;Auxiliar de enfermagem;Abandono;345
+ACBI;2022;Auxiliar de enfermagem;Alta com conversão sorológica;110
+ACBI;2022;Auxiliar de enfermagem;Alta paciente fonte negativo;1411
+ACBI;2022;Auxiliar de enfermagem;Alta sem conversão sorológica;727
+ACBI;2022;Auxiliar de enfermagem;Ignorado;383
+ACBI;2022;Auxiliar de enfermagem;Sem informação;510
+ACBI;2022;Auxiliar de enfermagem;Óbito por acidente com exposição a material biológico;2
+ACBI;2022;Enfermeiro;Abandono;485
+ACBI;2022;Enfermeiro;Alta com conversão sorológica;406
+ACBI;2022;Enfermeiro;Alta paciente fonte negativo;2304
+ACBI;2022;Enfermeiro;Alta sem conversão sorológica;1261
+ACBI;2022;Enfermeiro;Ignorado;867
+ACBI;2022;Enfermeiro;Sem informação;1210
+ACBI;2022;Enfermeiro;Óbito por acidente com exposição a material biológico;3
+ACBI;2022;Enfermeiro;Óbito por outra causa;1
+ACBI;2022;Outros 3222 (instrumentador etc.);Abandono;36
+ACBI;2022;Outros 3222 (instrumentador etc.);Alta com conversão sorológica;5
+ACBI;2022;Outros 3222 (instrumentador etc.);Alta paciente fonte negativo;110
+ACBI;2022;Outros 3222 (instrumentador etc.);Alta sem conversão sorológica;43
+ACBI;2022;Outros 3222 (instrumentador etc.);Ignorado;31
+ACBI;2022;Outros 3222 (instrumentador etc.);Sem informação;35
+ACBI;2022;Tecnico de enfermagem;Abandono;2158
+ACBI;2022;Tecnico de enfermagem;Alta com conversão sorológica;996
+ACBI;2022;Tecnico de enfermagem;Alta paciente fonte negativo;9920
+ACBI;2022;Tecnico de enfermagem;Alta sem conversão sorológica;5892
+ACBI;2022;Tecnico de enfermagem;Ignorado;4079
+ACBI;2022;Tecnico de enfermagem;Sem informação;5144
+ACBI;2022;Tecnico de enfermagem;Óbito por acidente com exposição a material biológico;9
+ACBI;2022;Tecnico de enfermagem;Óbito por outra causa;8
+ACBI;2023;Auxiliar de enfermagem;Abandono;334
+ACBI;2023;Auxiliar de enfermagem;Alta com conversão sorológica;38
+ACBI;2023;Auxiliar de enfermagem;Alta paciente fonte negativo;1485
+ACBI;2023;Auxiliar de enfermagem;Alta sem conversão sorológica;809
+ACBI;2023;Auxiliar de enfermagem;Ignorado;345
+ACBI;2023;Auxiliar de enfermagem;Sem informação;591
+ACBI;2023;Enfermeiro;Abandono;527
+ACBI;2023;Enfermeiro;Alta com conversão sorológica;190
+ACBI;2023;Enfermeiro;Alta paciente fonte negativo;2630
+ACBI;2023;Enfermeiro;Alta sem conversão sorológica;1538
+ACBI;2023;Enfermeiro;Ignorado;1060
+ACBI;2023;Enfermeiro;Sem informação;1353
+ACBI;2023;Enfermeiro;Óbito por acidente com exposição a material biológico;2
+ACBI;2023;Outros 3222 (instrumentador etc.);Abandono;39
+ACBI;2023;Outros 3222 (instrumentador etc.);Alta paciente fonte negativo;171
+ACBI;2023;Outros 3222 (instrumentador etc.);Alta sem conversão sorológica;45
+ACBI;2023;Outros 3222 (instrumentador etc.);Ignorado;44
+ACBI;2023;Outros 3222 (instrumentador etc.);Sem informação;51
+ACBI;2023;Tecnico de enfermagem;Abandono;2364
+ACBI;2023;Tecnico de enfermagem;Alta com conversão sorológica;577
+ACBI;2023;Tecnico de enfermagem;Alta paciente fonte negativo;11928
+ACBI;2023;Tecnico de enfermagem;Alta sem conversão sorológica;6912
+ACBI;2023;Tecnico de enfermagem;Ignorado;4691
+ACBI;2023;Tecnico de enfermagem;Sem informação;5454
+ACBI;2023;Tecnico de enfermagem;Óbito por acidente com exposição a material biológico;3
+ACBI;2023;Tecnico de enfermagem;Óbito por outra causa;2
+ACBI;2024;Auxiliar de enfermagem;Abandono;512
+ACBI;2024;Auxiliar de enfermagem;Alta com conversão sorológica;45
+ACBI;2024;Auxiliar de enfermagem;Alta paciente fonte negativo;1629
+ACBI;2024;Auxiliar de enfermagem;Alta sem conversão sorológica;883
+ACBI;2024;Auxiliar de enfermagem;Ignorado;476
+ACBI;2024;Auxiliar de enfermagem;Sem informação;561
+ACBI;2024;Enfermeiro;Abandono;655
+ACBI;2024;Enfermeiro;Alta com conversão sorológica;132
+ACBI;2024;Enfermeiro;Alta paciente fonte negativo;2948
+ACBI;2024;Enfermeiro;Alta sem conversão sorológica;1747
+ACBI;2024;Enfermeiro;Ignorado;1171
+ACBI;2024;Enfermeiro;Sem informação;1300
+ACBI;2024;Enfermeiro;Óbito por outra causa;1
+ACBI;2024;Outros 3222 (instrumentador etc.);Abandono;72
+ACBI;2024;Outros 3222 (instrumentador etc.);Alta com conversão sorológica;5
+ACBI;2024;Outros 3222 (instrumentador etc.);Alta paciente fonte negativo;195
+ACBI;2024;Outros 3222 (instrumentador etc.);Alta sem conversão sorológica;74
+ACBI;2024;Outros 3222 (instrumentador etc.);Ignorado;75
+ACBI;2024;Outros 3222 (instrumentador etc.);Sem informação;40
+ACBI;2024;Tecnico de enfermagem;Abandono;2558
+ACBI;2024;Tecnico de enfermagem;Alta com conversão sorológica;575
+ACBI;2024;Tecnico de enfermagem;Alta paciente fonte negativo;13566
+ACBI;2024;Tecnico de enfermagem;Alta sem conversão sorológica;8042
+ACBI;2024;Tecnico de enfermagem;Ignorado;5351
+ACBI;2024;Tecnico de enfermagem;Sem informação;5944
+ACBI;2024;Tecnico de enfermagem;Óbito por outra causa;2
+ACBI;2025;Auxiliar de enfermagem;Abandono;423
+ACBI;2025;Auxiliar de enfermagem;Alta com conversão sorológica;31
+ACBI;2025;Auxiliar de enfermagem;Alta paciente fonte negativo;1424
+ACBI;2025;Auxiliar de enfermagem;Alta sem conversão sorológica;927
+ACBI;2025;Auxiliar de enfermagem;Ignorado;485
+ACBI;2025;Auxiliar de enfermagem;Sem informação;681
+ACBI;2025;Auxiliar de enfermagem;Óbito por outra causa;1
+ACBI;2025;Enfermeiro;Abandono;654
+ACBI;2025;Enfermeiro;Alta com conversão sorológica;184
+ACBI;2025;Enfermeiro;Alta paciente fonte negativo;3209
+ACBI;2025;Enfermeiro;Alta sem conversão sorológica;2033
+ACBI;2025;Enfermeiro;Ignorado;1408
+ACBI;2025;Enfermeiro;Sem informação;1813
+ACBI;2025;Enfermeiro;Óbito por acidente com exposição a material biológico;2
+ACBI;2025;Enfermeiro;Óbito por outra causa;3
+ACBI;2025;Outros 3222 (instrumentador etc.);Abandono;47
+ACBI;2025;Outros 3222 (instrumentador etc.);Alta com conversão sorológica;7
+ACBI;2025;Outros 3222 (instrumentador etc.);Alta paciente fonte negativo;202
+ACBI;2025;Outros 3222 (instrumentador etc.);Alta sem conversão sorológica;93
+ACBI;2025;Outros 3222 (instrumentador etc.);Ignorado;89
+ACBI;2025;Outros 3222 (instrumentador etc.);Sem informação;76
+ACBI;2025;Tecnico de enfermagem;Abandono;2526
+ACBI;2025;Tecnico de enfermagem;Alta com conversão sorológica;710
+ACBI;2025;Tecnico de enfermagem;Alta paciente fonte negativo;14042
+ACBI;2025;Tecnico de enfermagem;Alta sem conversão sorológica;8812
+ACBI;2025;Tecnico de enfermagem;Ignorado;5982
+ACBI;2025;Tecnico de enfermagem;Sem informação;7656
+ACBI;2025;Tecnico de enfermagem;Óbito por acidente com exposição a material biológico;6
+ACBI;2025;Tecnico de enfermagem;Óbito por outra causa;7
+ACGR;2019;Auxiliar de enfermagem;Cura;268
+ACGR;2019;Auxiliar de enfermagem;Ignorado;126
+ACGR;2019;Auxiliar de enfermagem;Incapacidade parcial permanente;6
+ACGR;2019;Auxiliar de enfermagem;Incapacidade temporária;331
+ACGR;2019;Auxiliar de enfermagem;Outro;29
+ACGR;2019;Auxiliar de enfermagem;Sem informação;31
+ACGR;2019;Auxiliar de enfermagem;Óbito por acidente de trabalho grave;1
+ACGR;2019;Enfermeiro;Cura;202
+ACGR;2019;Enfermeiro;Ignorado;65
+ACGR;2019;Enfermeiro;Incapacidade parcial permanente;5
+ACGR;2019;Enfermeiro;Incapacidade temporária;270
+ACGR;2019;Enfermeiro;Incapacidade total permanente;1
+ACGR;2019;Enfermeiro;Outro;21
+ACGR;2019;Enfermeiro;Sem informação;43
+ACGR;2019;Enfermeiro;Óbito por acidente de trabalho grave;1
+ACGR;2019;Enfermeiro;Óbito por outras causas;1
+ACGR;2019;Outros 3222 (instrumentador etc.);Cura;1
+ACGR;2019;Outros 3222 (instrumentador etc.);Ignorado;3
+ACGR;2019;Outros 3222 (instrumentador etc.);Incapacidade temporária;7
+ACGR;2019;Outros 3222 (instrumentador etc.);Sem informação;1
+ACGR;2019;Tecnico de enfermagem;Cura;634
+ACGR;2019;Tecnico de enfermagem;Ignorado;180
+ACGR;2019;Tecnico de enfermagem;Incapacidade parcial permanente;42
+ACGR;2019;Tecnico de enfermagem;Incapacidade temporária;785
+ACGR;2019;Tecnico de enfermagem;Incapacidade total permanente;1
+ACGR;2019;Tecnico de enfermagem;Outro;45
+ACGR;2019;Tecnico de enfermagem;Sem informação;83
+ACGR;2019;Tecnico de enfermagem;Óbito por acidente de trabalho grave;8
+ACGR;2020;Auxiliar de enfermagem;Cura;864
+ACGR;2020;Auxiliar de enfermagem;Ignorado;291
+ACGR;2020;Auxiliar de enfermagem;Incapacidade parcial permanente;9
+ACGR;2020;Auxiliar de enfermagem;Incapacidade temporária;479
+ACGR;2020;Auxiliar de enfermagem;Incapacidade total permanente;4
+ACGR;2020;Auxiliar de enfermagem;Outro;30
+ACGR;2020;Auxiliar de enfermagem;Sem informação;105
+ACGR;2020;Auxiliar de enfermagem;Óbito por acidente de trabalho grave;8
+ACGR;2020;Auxiliar de enfermagem;Óbito por outras causas;2
+ACGR;2020;Enfermeiro;Cura;3638
+ACGR;2020;Enfermeiro;Ignorado;425
+ACGR;2020;Enfermeiro;Incapacidade parcial permanente;15
+ACGR;2020;Enfermeiro;Incapacidade temporária;798
+ACGR;2020;Enfermeiro;Outro;108
+ACGR;2020;Enfermeiro;Sem informação;275
+ACGR;2020;Enfermeiro;Óbito por acidente de trabalho grave;7
+ACGR;2020;Enfermeiro;Óbito por outras causas;4
+ACGR;2020;Outros 3222 (instrumentador etc.);Cura;8
+ACGR;2020;Outros 3222 (instrumentador etc.);Ignorado;2
+ACGR;2020;Outros 3222 (instrumentador etc.);Incapacidade temporária;4
+ACGR;2020;Outros 3222 (instrumentador etc.);Sem informação;1
+ACGR;2020;Outros 3222 (instrumentador etc.);Óbito por acidente de trabalho grave;1
+ACGR;2020;Tecnico de enfermagem;Cura;8526
+ACGR;2020;Tecnico de enfermagem;Ignorado;1072
+ACGR;2020;Tecnico de enfermagem;Incapacidade parcial permanente;58
+ACGR;2020;Tecnico de enfermagem;Incapacidade temporária;2604
+ACGR;2020;Tecnico de enfermagem;Incapacidade total permanente;3
+ACGR;2020;Tecnico de enfermagem;Outro;215
+ACGR;2020;Tecnico de enfermagem;Sem informação;625
+ACGR;2020;Tecnico de enfermagem;Óbito por acidente de trabalho grave;24
+ACGR;2020;Tecnico de enfermagem;Óbito por outras causas;16
+ACGR;2021;Auxiliar de enfermagem;Cura;801
+ACGR;2021;Auxiliar de enfermagem;Ignorado;164
+ACGR;2021;Auxiliar de enfermagem;Incapacidade parcial permanente;14
+ACGR;2021;Auxiliar de enfermagem;Incapacidade temporária;563
+ACGR;2021;Auxiliar de enfermagem;Incapacidade total permanente;1
+ACGR;2021;Auxiliar de enfermagem;Outro;34
+ACGR;2021;Auxiliar de enfermagem;Sem informação;80
+ACGR;2021;Auxiliar de enfermagem;Óbito por acidente de trabalho grave;4
+ACGR;2021;Auxiliar de enfermagem;Óbito por outras causas;3
+ACGR;2021;Enfermeiro;Cura;2948
+ACGR;2021;Enfermeiro;Ignorado;353
+ACGR;2021;Enfermeiro;Incapacidade parcial permanente;36
+ACGR;2021;Enfermeiro;Incapacidade temporária;891
+ACGR;2021;Enfermeiro;Outro;35
+ACGR;2021;Enfermeiro;Sem informação;169
+ACGR;2021;Enfermeiro;Óbito por acidente de trabalho grave;16
+ACGR;2021;Enfermeiro;Óbito por outras causas;6
+ACGR;2021;Outros 3222 (instrumentador etc.);Cura;9
+ACGR;2021;Outros 3222 (instrumentador etc.);Ignorado;2
+ACGR;2021;Outros 3222 (instrumentador etc.);Incapacidade temporária;9
+ACGR;2021;Outros 3222 (instrumentador etc.);Óbito por acidente de trabalho grave;1
+ACGR;2021;Tecnico de enfermagem;Cura;7514
+ACGR;2021;Tecnico de enfermagem;Ignorado;983
+ACGR;2021;Tecnico de enfermagem;Incapacidade parcial permanente;85
+ACGR;2021;Tecnico de enfermagem;Incapacidade temporária;2869
+ACGR;2021;Tecnico de enfermagem;Incapacidade total permanente;4
+ACGR;2021;Tecnico de enfermagem;Outro;135
+ACGR;2021;Tecnico de enfermagem;Sem informação;506
+ACGR;2021;Tecnico de enfermagem;Óbito por acidente de trabalho grave;45
+ACGR;2021;Tecnico de enfermagem;Óbito por outras causas;10
+ACGR;2022;Auxiliar de enfermagem;Cura;1806
+ACGR;2022;Auxiliar de enfermagem;Ignorado;267
+ACGR;2022;Auxiliar de enfermagem;Incapacidade parcial permanente;7
+ACGR;2022;Auxiliar de enfermagem;Incapacidade temporária;557
+ACGR;2022;Auxiliar de enfermagem;Outro;36
+ACGR;2022;Auxiliar de enfermagem;Sem informação;54
+ACGR;2022;Auxiliar de enfermagem;Óbito por acidente de trabalho grave;3
+ACGR;2022;Enfermeiro;Cura;3161
+ACGR;2022;Enfermeiro;Ignorado;447
+ACGR;2022;Enfermeiro;Incapacidade parcial permanente;23
+ACGR;2022;Enfermeiro;Incapacidade temporária;1116
+ACGR;2022;Enfermeiro;Incapacidade total permanente;2
+ACGR;2022;Enfermeiro;Outro;80
+ACGR;2022;Enfermeiro;Sem informação;284
+ACGR;2022;Enfermeiro;Óbito por acidente de trabalho grave;4
+ACGR;2022;Enfermeiro;Óbito por outras causas;1
+ACGR;2022;Outros 3222 (instrumentador etc.);Cura;15
+ACGR;2022;Outros 3222 (instrumentador etc.);Ignorado;2
+ACGR;2022;Outros 3222 (instrumentador etc.);Incapacidade parcial permanente;1
+ACGR;2022;Outros 3222 (instrumentador etc.);Incapacidade temporária;6
+ACGR;2022;Outros 3222 (instrumentador etc.);Incapacidade total permanente;1
+ACGR;2022;Outros 3222 (instrumentador etc.);Outro;2
+ACGR;2022;Outros 3222 (instrumentador etc.);Sem informação;1
+ACGR;2022;Tecnico de enfermagem;Cura;6765
+ACGR;2022;Tecnico de enfermagem;Ignorado;996
+ACGR;2022;Tecnico de enfermagem;Incapacidade parcial permanente;42
+ACGR;2022;Tecnico de enfermagem;Incapacidade temporária;4033
+ACGR;2022;Tecnico de enfermagem;Incapacidade total permanente;4
+ACGR;2022;Tecnico de enfermagem;Outro;208
+ACGR;2022;Tecnico de enfermagem;Sem informação;619
+ACGR;2022;Tecnico de enfermagem;Óbito por acidente de trabalho grave;20
+ACGR;2022;Tecnico de enfermagem;Óbito por outras causas;7
+ACGR;2023;Auxiliar de enfermagem;Cura;927
+ACGR;2023;Auxiliar de enfermagem;Ignorado;241
+ACGR;2023;Auxiliar de enfermagem;Incapacidade parcial permanente;13
+ACGR;2023;Auxiliar de enfermagem;Incapacidade temporária;687
+ACGR;2023;Auxiliar de enfermagem;Outro;47
+ACGR;2023;Auxiliar de enfermagem;Sem informação;80
+ACGR;2023;Auxiliar de enfermagem;Óbito por acidente de trabalho grave;2
+ACGR;2023;Auxiliar de enfermagem;Óbito por outras causas;3
+ACGR;2023;Enfermeiro;Cura;1909
+ACGR;2023;Enfermeiro;Ignorado;415
+ACGR;2023;Enfermeiro;Incapacidade parcial permanente;22
+ACGR;2023;Enfermeiro;Incapacidade temporária;1215
+ACGR;2023;Enfermeiro;Incapacidade total permanente;1
+ACGR;2023;Enfermeiro;Outro;126
+ACGR;2023;Enfermeiro;Sem informação;202
+ACGR;2023;Enfermeiro;Óbito por acidente de trabalho grave;8
+ACGR;2023;Enfermeiro;Óbito por outras causas;1
+ACGR;2023;Outros 3222 (instrumentador etc.);Cura;20
+ACGR;2023;Outros 3222 (instrumentador etc.);Ignorado;6
+ACGR;2023;Outros 3222 (instrumentador etc.);Incapacidade parcial permanente;2
+ACGR;2023;Outros 3222 (instrumentador etc.);Incapacidade temporária;21
+ACGR;2023;Outros 3222 (instrumentador etc.);Outro;4
+ACGR;2023;Outros 3222 (instrumentador etc.);Sem informação;3
+ACGR;2023;Tecnico de enfermagem;Cura;5933
+ACGR;2023;Tecnico de enfermagem;Ignorado;1089
+ACGR;2023;Tecnico de enfermagem;Incapacidade parcial permanente;63
+ACGR;2023;Tecnico de enfermagem;Incapacidade temporária;4439
+ACGR;2023;Tecnico de enfermagem;Incapacidade total permanente;2
+ACGR;2023;Tecnico de enfermagem;Outro;316
+ACGR;2023;Tecnico de enfermagem;Sem informação;588
+ACGR;2023;Tecnico de enfermagem;Óbito por acidente de trabalho grave;25
+ACGR;2023;Tecnico de enfermagem;Óbito por outras causas;3
+ACGR;2024;Auxiliar de enfermagem;Cura;1165
+ACGR;2024;Auxiliar de enfermagem;Ignorado;274
+ACGR;2024;Auxiliar de enfermagem;Incapacidade parcial permanente;16
+ACGR;2024;Auxiliar de enfermagem;Incapacidade temporária;1022
+ACGR;2024;Auxiliar de enfermagem;Incapacidade total permanente;1
+ACGR;2024;Auxiliar de enfermagem;Outro;50
+ACGR;2024;Auxiliar de enfermagem;Sem informação;77
+ACGR;2024;Auxiliar de enfermagem;Óbito por acidente de trabalho grave;2
+ACGR;2024;Enfermeiro;Cura;2203
+ACGR;2024;Enfermeiro;Ignorado;417
+ACGR;2024;Enfermeiro;Incapacidade parcial permanente;15
+ACGR;2024;Enfermeiro;Incapacidade temporária;1586
+ACGR;2024;Enfermeiro;Outro;121
+ACGR;2024;Enfermeiro;Sem informação;157
+ACGR;2024;Enfermeiro;Óbito por acidente de trabalho grave;6
+ACGR;2024;Outros 3222 (instrumentador etc.);Cura;21
+ACGR;2024;Outros 3222 (instrumentador etc.);Ignorado;2
+ACGR;2024;Outros 3222 (instrumentador etc.);Incapacidade parcial permanente;1
+ACGR;2024;Outros 3222 (instrumentador etc.);Incapacidade temporária;26
+ACGR;2024;Outros 3222 (instrumentador etc.);Outro;1
+ACGR;2024;Tecnico de enfermagem;Cura;6986
+ACGR;2024;Tecnico de enfermagem;Ignorado;1364
+ACGR;2024;Tecnico de enfermagem;Incapacidade parcial permanente;90
+ACGR;2024;Tecnico de enfermagem;Incapacidade temporária;5927
+ACGR;2024;Tecnico de enfermagem;Incapacidade total permanente;6
+ACGR;2024;Tecnico de enfermagem;Outro;371
+ACGR;2024;Tecnico de enfermagem;Sem informação;527
+ACGR;2024;Tecnico de enfermagem;Óbito por acidente de trabalho grave;12
+ACGR;2024;Tecnico de enfermagem;Óbito por outras causas;3
+ACGR;2025;Auxiliar de enfermagem;Cura;1107
+ACGR;2025;Auxiliar de enfermagem;Ignorado;314
+ACGR;2025;Auxiliar de enfermagem;Incapacidade parcial permanente;7
+ACGR;2025;Auxiliar de enfermagem;Incapacidade temporária;981
+ACGR;2025;Auxiliar de enfermagem;Outro;42
+ACGR;2025;Auxiliar de enfermagem;Sem informação;75
+ACGR;2025;Auxiliar de enfermagem;Óbito por acidente de trabalho grave;6
+ACGR;2025;Enfermeiro;Cura;2542
+ACGR;2025;Enfermeiro;Ignorado;548
+ACGR;2025;Enfermeiro;Incapacidade parcial permanente;21
+ACGR;2025;Enfermeiro;Incapacidade temporária;1824
+ACGR;2025;Enfermeiro;Incapacidade total permanente;2
+ACGR;2025;Enfermeiro;Outro;120
+ACGR;2025;Enfermeiro;Sem informação;203
+ACGR;2025;Enfermeiro;Óbito por acidente de trabalho grave;8
+ACGR;2025;Enfermeiro;Óbito por outras causas;3
+ACGR;2025;Outros 3222 (instrumentador etc.);Cura;33
+ACGR;2025;Outros 3222 (instrumentador etc.);Ignorado;5
+ACGR;2025;Outros 3222 (instrumentador etc.);Incapacidade parcial permanente;1
+ACGR;2025;Outros 3222 (instrumentador etc.);Incapacidade temporária;32
+ACGR;2025;Outros 3222 (instrumentador etc.);Outro;4
+ACGR;2025;Outros 3222 (instrumentador etc.);Sem informação;2
+ACGR;2025;Tecnico de enfermagem;Cura;8191
+ACGR;2025;Tecnico de enfermagem;Ignorado;1640
+ACGR;2025;Tecnico de enfermagem;Incapacidade parcial permanente;158
+ACGR;2025;Tecnico de enfermagem;Incapacidade temporária;7196
+ACGR;2025;Tecnico de enfermagem;Incapacidade total permanente;8
+ACGR;2025;Tecnico de enfermagem;Outro;472
+ACGR;2025;Tecnico de enfermagem;Sem informação;790
+ACGR;2025;Tecnico de enfermagem;Óbito por acidente de trabalho grave;27
+ACGR;2025;Tecnico de enfermagem;Óbito por outras causas;4
+LERD;2019;Auxiliar de enfermagem;Cura;1
+LERD;2019;Auxiliar de enfermagem;Cura não confirmada;3
+LERD;2019;Auxiliar de enfermagem;Ignorado;2
+LERD;2019;Auxiliar de enfermagem;Incapacidade permanente parcial;2
+LERD;2019;Auxiliar de enfermagem;Incapacidade permanente total;1
+LERD;2019;Auxiliar de enfermagem;Incapacidade temporária;16
+LERD;2019;Auxiliar de enfermagem;Sem informação;2
+LERD;2019;Enfermeiro;Cura;4
+LERD;2019;Enfermeiro;Cura não confirmada;4
+LERD;2019;Enfermeiro;Ignorado;2
+LERD;2019;Enfermeiro;Incapacidade permanente parcial;2
+LERD;2019;Enfermeiro;Incapacidade temporária;16
+LERD;2019;Enfermeiro;Outro;2
+LERD;2019;Enfermeiro;Sem informação;4
+LERD;2019;Tecnico de enfermagem;Cura;7
+LERD;2019;Tecnico de enfermagem;Cura não confirmada;12
+LERD;2019;Tecnico de enfermagem;Ignorado;18
+LERD;2019;Tecnico de enfermagem;Incapacidade permanente parcial;12
+LERD;2019;Tecnico de enfermagem;Incapacidade temporária;84
+LERD;2019;Tecnico de enfermagem;Outro;10
+LERD;2019;Tecnico de enfermagem;Sem informação;4
+LERD;2020;Auxiliar de enfermagem;Cura;3
+LERD;2020;Auxiliar de enfermagem;Cura não confirmada;1
+LERD;2020;Auxiliar de enfermagem;Ignorado;1
+LERD;2020;Auxiliar de enfermagem;Incapacidade permanente parcial;1
+LERD;2020;Auxiliar de enfermagem;Incapacidade temporária;13
+LERD;2020;Auxiliar de enfermagem;Outro;2
+LERD;2020;Enfermeiro;Cura;1
+LERD;2020;Enfermeiro;Cura não confirmada;5
+LERD;2020;Enfermeiro;Incapacidade permanente parcial;1
+LERD;2020;Enfermeiro;Incapacidade temporária;9
+LERD;2020;Enfermeiro;Outro;1
+LERD;2020;Enfermeiro;Sem informação;1
+LERD;2020;Tecnico de enfermagem;Cura;4
+LERD;2020;Tecnico de enfermagem;Cura não confirmada;8
+LERD;2020;Tecnico de enfermagem;Ignorado;6
+LERD;2020;Tecnico de enfermagem;Incapacidade permanente parcial;3
+LERD;2020;Tecnico de enfermagem;Incapacidade temporária;57
+LERD;2020;Tecnico de enfermagem;Outro;7
+LERD;2020;Tecnico de enfermagem;Sem informação;5
+LERD;2021;Auxiliar de enfermagem;Cura não confirmada;9
+LERD;2021;Auxiliar de enfermagem;Ignorado;3
+LERD;2021;Auxiliar de enfermagem;Incapacidade permanente parcial;1
+LERD;2021;Auxiliar de enfermagem;Incapacidade temporária;9
+LERD;2021;Auxiliar de enfermagem;Outro;3
+LERD;2021;Enfermeiro;Cura;1
+LERD;2021;Enfermeiro;Cura não confirmada;3
+LERD;2021;Enfermeiro;Ignorado;2
+LERD;2021;Enfermeiro;Incapacidade permanente parcial;2
+LERD;2021;Enfermeiro;Incapacidade temporária;9
+LERD;2021;Enfermeiro;Outro;1
+LERD;2021;Enfermeiro;Sem informação;2
+LERD;2021;Tecnico de enfermagem;Cura;3
+LERD;2021;Tecnico de enfermagem;Cura não confirmada;11
+LERD;2021;Tecnico de enfermagem;Ignorado;11
+LERD;2021;Tecnico de enfermagem;Incapacidade permanente parcial;12
+LERD;2021;Tecnico de enfermagem;Incapacidade temporária;44
+LERD;2021;Tecnico de enfermagem;Outro;8
+LERD;2021;Tecnico de enfermagem;Sem informação;6
+LERD;2022;Auxiliar de enfermagem;Cura;1
+LERD;2022;Auxiliar de enfermagem;Cura não confirmada;2
+LERD;2022;Auxiliar de enfermagem;Ignorado;4
+LERD;2022;Auxiliar de enfermagem;Incapacidade permanente parcial;1
+LERD;2022;Auxiliar de enfermagem;Incapacidade temporária;6
+LERD;2022;Auxiliar de enfermagem;Outro;3
+LERD;2022;Auxiliar de enfermagem;Sem informação;1
+LERD;2022;Enfermeiro;Cura;4
+LERD;2022;Enfermeiro;Cura não confirmada;3
+LERD;2022;Enfermeiro;Ignorado;4
+LERD;2022;Enfermeiro;Incapacidade permanente parcial;5
+LERD;2022;Enfermeiro;Incapacidade temporária;20
+LERD;2022;Enfermeiro;Outro;2
+LERD;2022;Enfermeiro;Sem informação;2
+LERD;2022;Outros 3222 (instrumentador etc.);Cura;1
+LERD;2022;Outros 3222 (instrumentador etc.);Incapacidade temporária;1
+LERD;2022;Tecnico de enfermagem;Cura;8
+LERD;2022;Tecnico de enfermagem;Cura não confirmada;13
+LERD;2022;Tecnico de enfermagem;Ignorado;9
+LERD;2022;Tecnico de enfermagem;Incapacidade permanente parcial;24
+LERD;2022;Tecnico de enfermagem;Incapacidade permanente total;1
+LERD;2022;Tecnico de enfermagem;Incapacidade temporária;51
+LERD;2022;Tecnico de enfermagem;Outro;8
+LERD;2022;Tecnico de enfermagem;Sem informação;14
+LERD;2023;Auxiliar de enfermagem;Cura não confirmada;14
+LERD;2023;Auxiliar de enfermagem;Ignorado;1
+LERD;2023;Auxiliar de enfermagem;Incapacidade permanente parcial;4
+LERD;2023;Auxiliar de enfermagem;Incapacidade temporária;18
+LERD;2023;Auxiliar de enfermagem;Outro;1
+LERD;2023;Auxiliar de enfermagem;Sem informação;3
+LERD;2023;Enfermeiro;Cura;7
+LERD;2023;Enfermeiro;Cura não confirmada;11
+LERD;2023;Enfermeiro;Ignorado;7
+LERD;2023;Enfermeiro;Incapacidade permanente parcial;5
+LERD;2023;Enfermeiro;Incapacidade temporária;21
+LERD;2023;Enfermeiro;Outro;7
+LERD;2023;Enfermeiro;Sem informação;4
+LERD;2023;Outros 3222 (instrumentador etc.);Incapacidade temporária;1
+LERD;2023;Tecnico de enfermagem;Cura;13
+LERD;2023;Tecnico de enfermagem;Cura não confirmada;19
+LERD;2023;Tecnico de enfermagem;Ignorado;18
+LERD;2023;Tecnico de enfermagem;Incapacidade permanente parcial;13
+LERD;2023;Tecnico de enfermagem;Incapacidade permanente total;1
+LERD;2023;Tecnico de enfermagem;Incapacidade temporária;75
+LERD;2023;Tecnico de enfermagem;Outro;12
+LERD;2023;Tecnico de enfermagem;Sem informação;19
+LERD;2024;Auxiliar de enfermagem;Cura;4
+LERD;2024;Auxiliar de enfermagem;Cura não confirmada;6
+LERD;2024;Auxiliar de enfermagem;Ignorado;5
+LERD;2024;Auxiliar de enfermagem;Incapacidade permanente parcial;6
+LERD;2024;Auxiliar de enfermagem;Incapacidade permanente total;1
+LERD;2024;Auxiliar de enfermagem;Incapacidade temporária;19
+LERD;2024;Auxiliar de enfermagem;Outro;1
+LERD;2024;Auxiliar de enfermagem;Sem informação;6
+LERD;2024;Enfermeiro;Cura;12
+LERD;2024;Enfermeiro;Cura não confirmada;15
+LERD;2024;Enfermeiro;Ignorado;4
+LERD;2024;Enfermeiro;Incapacidade permanente parcial;3
+LERD;2024;Enfermeiro;Incapacidade temporária;23
+LERD;2024;Enfermeiro;Outro;3
+LERD;2024;Enfermeiro;Sem informação;6
+LERD;2024;Tecnico de enfermagem;Cura;15
+LERD;2024;Tecnico de enfermagem;Cura não confirmada;30
+LERD;2024;Tecnico de enfermagem;Ignorado;16
+LERD;2024;Tecnico de enfermagem;Incapacidade permanente parcial;21
+LERD;2024;Tecnico de enfermagem;Incapacidade temporária;88
+LERD;2024;Tecnico de enfermagem;Outro;16
+LERD;2024;Tecnico de enfermagem;Sem informação;14
+LERD;2025;Auxiliar de enfermagem;Cura;2
+LERD;2025;Auxiliar de enfermagem;Cura não confirmada;9
+LERD;2025;Auxiliar de enfermagem;Ignorado;5
+LERD;2025;Auxiliar de enfermagem;Incapacidade permanente parcial;1
+LERD;2025;Auxiliar de enfermagem;Incapacidade temporária;12
+LERD;2025;Auxiliar de enfermagem;Outro;1
+LERD;2025;Auxiliar de enfermagem;Sem informação;2
+LERD;2025;Enfermeiro;Cura;10
+LERD;2025;Enfermeiro;Cura não confirmada;14
+LERD;2025;Enfermeiro;Ignorado;4
+LERD;2025;Enfermeiro;Incapacidade permanente parcial;8
+LERD;2025;Enfermeiro;Incapacidade temporária;29
+LERD;2025;Enfermeiro;Outro;4
+LERD;2025;Enfermeiro;Sem informação;4
+LERD;2025;Tecnico de enfermagem;Cura;16
+LERD;2025;Tecnico de enfermagem;Cura não confirmada;51
+LERD;2025;Tecnico de enfermagem;Ignorado;29
+LERD;2025;Tecnico de enfermagem;Incapacidade permanente parcial;14
+LERD;2025;Tecnico de enfermagem;Incapacidade permanente total;4
+LERD;2025;Tecnico de enfermagem;Incapacidade temporária;130
+LERD;2025;Tecnico de enfermagem;Outro;8
+LERD;2025;Tecnico de enfermagem;Sem informação;25
+MENT;2019;Auxiliar de enfermagem;Cura;1
+MENT;2019;Auxiliar de enfermagem;Cura não confirmada;2
+MENT;2019;Auxiliar de enfermagem;Ignorado;6
+MENT;2019;Auxiliar de enfermagem;Incapacidade permanente parcial;1
+MENT;2019;Auxiliar de enfermagem;Incapacidade temporária;11
+MENT;2019;Auxiliar de enfermagem;Outro;2
+MENT;2019;Auxiliar de enfermagem;Sem informação;2
+MENT;2019;Enfermeiro;Cura;8
+MENT;2019;Enfermeiro;Cura não confirmada;4
+MENT;2019;Enfermeiro;Ignorado;9
+MENT;2019;Enfermeiro;Incapacidade permanente parcial;3
+MENT;2019;Enfermeiro;Incapacidade permanente total;1
+MENT;2019;Enfermeiro;Incapacidade temporária;24
+MENT;2019;Enfermeiro;Outro;8
+MENT;2019;Enfermeiro;Sem informação;4
+MENT;2019;Outros 3222 (instrumentador etc.);Outro;1
+MENT;2019;Tecnico de enfermagem;Cura;41
+MENT;2019;Tecnico de enfermagem;Cura não confirmada;9
+MENT;2019;Tecnico de enfermagem;Ignorado;62
+MENT;2019;Tecnico de enfermagem;Incapacidade permanente parcial;1
+MENT;2019;Tecnico de enfermagem;Incapacidade temporária;49
+MENT;2019;Tecnico de enfermagem;Outro;12
+MENT;2019;Tecnico de enfermagem;Sem informação;6
+MENT;2019;Tecnico de enfermagem;Óbito por doença relacionada ao trabalho;1
+MENT;2020;Auxiliar de enfermagem;Cura;1
+MENT;2020;Auxiliar de enfermagem;Cura não confirmada;2
+MENT;2020;Auxiliar de enfermagem;Ignorado;2
+MENT;2020;Auxiliar de enfermagem;Incapacidade temporária;10
+MENT;2020;Auxiliar de enfermagem;Outro;4
+MENT;2020;Auxiliar de enfermagem;Sem informação;1
+MENT;2020;Enfermeiro;Cura;2
+MENT;2020;Enfermeiro;Cura não confirmada;4
+MENT;2020;Enfermeiro;Ignorado;5
+MENT;2020;Enfermeiro;Incapacidade permanente parcial;3
+MENT;2020;Enfermeiro;Incapacidade temporária;27
+MENT;2020;Enfermeiro;Outro;6
+MENT;2020;Enfermeiro;Sem informação;3
+MENT;2020;Tecnico de enfermagem;Cura;8
+MENT;2020;Tecnico de enfermagem;Cura não confirmada;8
+MENT;2020;Tecnico de enfermagem;Ignorado;2
+MENT;2020;Tecnico de enfermagem;Incapacidade permanente parcial;2
+MENT;2020;Tecnico de enfermagem;Incapacidade temporária;26
+MENT;2020;Tecnico de enfermagem;Outro;7
+MENT;2020;Tecnico de enfermagem;Sem informação;5
+MENT;2021;Auxiliar de enfermagem;Cura não confirmada;1
+MENT;2021;Auxiliar de enfermagem;Incapacidade temporária;9
+MENT;2021;Auxiliar de enfermagem;Outro;2
+MENT;2021;Auxiliar de enfermagem;Sem informação;1
+MENT;2021;Enfermeiro;Cura;3
+MENT;2021;Enfermeiro;Cura não confirmada;15
+MENT;2021;Enfermeiro;Ignorado;4
+MENT;2021;Enfermeiro;Incapacidade permanente parcial;2
+MENT;2021;Enfermeiro;Incapacidade temporária;25
+MENT;2021;Enfermeiro;Outro;10
+MENT;2021;Enfermeiro;Sem informação;4
+MENT;2021;Tecnico de enfermagem;Cura não confirmada;15
+MENT;2021;Tecnico de enfermagem;Ignorado;9
+MENT;2021;Tecnico de enfermagem;Incapacidade permanente parcial;2
+MENT;2021;Tecnico de enfermagem;Incapacidade temporária;57
+MENT;2021;Tecnico de enfermagem;Outro;11
+MENT;2021;Tecnico de enfermagem;Sem informação;14
+MENT;2022;Auxiliar de enfermagem;Cura;3
+MENT;2022;Auxiliar de enfermagem;Cura não confirmada;4
+MENT;2022;Auxiliar de enfermagem;Ignorado;1
+MENT;2022;Auxiliar de enfermagem;Incapacidade permanente parcial;1
+MENT;2022;Auxiliar de enfermagem;Incapacidade temporária;11
+MENT;2022;Auxiliar de enfermagem;Outro;2
+MENT;2022;Auxiliar de enfermagem;Sem informação;1
+MENT;2022;Enfermeiro;Cura;7
+MENT;2022;Enfermeiro;Cura não confirmada;10
+MENT;2022;Enfermeiro;Ignorado;3
+MENT;2022;Enfermeiro;Incapacidade permanente total;1
+MENT;2022;Enfermeiro;Incapacidade temporária;35
+MENT;2022;Enfermeiro;Outro;18
+MENT;2022;Enfermeiro;Sem informação;4
+MENT;2022;Tecnico de enfermagem;Cura;6
+MENT;2022;Tecnico de enfermagem;Cura não confirmada;17
+MENT;2022;Tecnico de enfermagem;Ignorado;10
+MENT;2022;Tecnico de enfermagem;Incapacidade permanente parcial;2
+MENT;2022;Tecnico de enfermagem;Incapacidade permanente total;1
+MENT;2022;Tecnico de enfermagem;Incapacidade temporária;59
+MENT;2022;Tecnico de enfermagem;Outro;19
+MENT;2022;Tecnico de enfermagem;Sem informação;9
+MENT;2022;Tecnico de enfermagem;Óbito por doença relacionada ao trabalho;1
+MENT;2023;Auxiliar de enfermagem;Cura não confirmada;11
+MENT;2023;Auxiliar de enfermagem;Ignorado;2
+MENT;2023;Auxiliar de enfermagem;Incapacidade permanente parcial;1
+MENT;2023;Auxiliar de enfermagem;Incapacidade temporária;15
+MENT;2023;Auxiliar de enfermagem;Outro;4
+MENT;2023;Auxiliar de enfermagem;Sem informação;1
+MENT;2023;Enfermeiro;Cura;12
+MENT;2023;Enfermeiro;Cura não confirmada;21
+MENT;2023;Enfermeiro;Ignorado;12
+MENT;2023;Enfermeiro;Incapacidade temporária;74
+MENT;2023;Enfermeiro;Outro;18
+MENT;2023;Enfermeiro;Sem informação;10
+MENT;2023;Outros 3222 (instrumentador etc.);Incapacidade temporária;1
+MENT;2023;Outros 3222 (instrumentador etc.);Sem informação;1
+MENT;2023;Tecnico de enfermagem;Cura;6
+MENT;2023;Tecnico de enfermagem;Cura não confirmada;24
+MENT;2023;Tecnico de enfermagem;Ignorado;16
+MENT;2023;Tecnico de enfermagem;Incapacidade temporária;90
+MENT;2023;Tecnico de enfermagem;Outro;24
+MENT;2023;Tecnico de enfermagem;Sem informação;17
+MENT;2024;Auxiliar de enfermagem;Cura;1
+MENT;2024;Auxiliar de enfermagem;Cura não confirmada;6
+MENT;2024;Auxiliar de enfermagem;Ignorado;2
+MENT;2024;Auxiliar de enfermagem;Incapacidade permanente parcial;1
+MENT;2024;Auxiliar de enfermagem;Incapacidade temporária;11
+MENT;2024;Auxiliar de enfermagem;Outro;2
+MENT;2024;Enfermeiro;Cura;10
+MENT;2024;Enfermeiro;Cura não confirmada;18
+MENT;2024;Enfermeiro;Ignorado;22
+MENT;2024;Enfermeiro;Incapacidade permanente parcial;3
+MENT;2024;Enfermeiro;Incapacidade permanente total;3
+MENT;2024;Enfermeiro;Incapacidade temporária;85
+MENT;2024;Enfermeiro;Outro;26
+MENT;2024;Enfermeiro;Sem informação;11
+MENT;2024;Tecnico de enfermagem;Cura;14
+MENT;2024;Tecnico de enfermagem;Cura não confirmada;46
+MENT;2024;Tecnico de enfermagem;Ignorado;29
+MENT;2024;Tecnico de enfermagem;Incapacidade permanente parcial;3
+MENT;2024;Tecnico de enfermagem;Incapacidade permanente total;2
+MENT;2024;Tecnico de enfermagem;Incapacidade temporária;115
+MENT;2024;Tecnico de enfermagem;Outro;26
+MENT;2024;Tecnico de enfermagem;Sem informação;18
+MENT;2024;Tecnico de enfermagem;Óbito por outra causa;1
+MENT;2025;Auxiliar de enfermagem;Cura;3
+MENT;2025;Auxiliar de enfermagem;Cura não confirmada;8
+MENT;2025;Auxiliar de enfermagem;Ignorado;8
+MENT;2025;Auxiliar de enfermagem;Incapacidade permanente parcial;2
+MENT;2025;Auxiliar de enfermagem;Incapacidade temporária;12
+MENT;2025;Auxiliar de enfermagem;Outro;4
+MENT;2025;Auxiliar de enfermagem;Sem informação;2
+MENT;2025;Enfermeiro;Cura;20
+MENT;2025;Enfermeiro;Cura não confirmada;40
+MENT;2025;Enfermeiro;Ignorado;35
+MENT;2025;Enfermeiro;Incapacidade permanente parcial;5
+MENT;2025;Enfermeiro;Incapacidade permanente total;2
+MENT;2025;Enfermeiro;Incapacidade temporária;98
+MENT;2025;Enfermeiro;Outro;36
+MENT;2025;Enfermeiro;Sem informação;24
+MENT;2025;Enfermeiro;Óbito por outra causa;2
+MENT;2025;Outros 3222 (instrumentador etc.);Incapacidade temporária;2
+MENT;2025;Tecnico de enfermagem;Cura;21
+MENT;2025;Tecnico de enfermagem;Cura não confirmada;43
+MENT;2025;Tecnico de enfermagem;Ignorado;48
+MENT;2025;Tecnico de enfermagem;Incapacidade permanente parcial;5
+MENT;2025;Tecnico de enfermagem;Incapacidade permanente total;1
+MENT;2025;Tecnico de enfermagem;Incapacidade temporária;151
+MENT;2025;Tecnico de enfermagem;Outro;40
+MENT;2025;Tecnico de enfermagem;Sem informação;21
