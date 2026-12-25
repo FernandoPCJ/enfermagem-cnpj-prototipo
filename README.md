@@ -76,6 +76,14 @@ enfermagem-cnpj-prototipo/
     profissionais_municipio.parquet
     profissionais_uf.parquet
     nacional.json
+  publicado/anvisa_nsp/           # agregados da Anvisa (NSP)
+    nsp_por_uf.csv                # cadastros e estabelecimentos por UF
+    nsp_por_grupo.csv             # hospital, outros serviços, gestão, outros
+    nsp_por_categoria.csv         # categoria original, com o grupo ao lado
+    nsp_por_tipo.csv              # TP_CLASSIFICACAO (apoio; outro recorte)
+    nsp_por_municipio.csv         # só contagem, sem nome de estabelecimento
+    nsp_x_cnes_vinculos.csv       # % dos vínculos do CNES, por UF e categoria
+    nsp_x_cnes_resumo.txt         # leitura dos números e conciliação
   publicado/rais/<ano>/           # agregados da RAIS (13 CSV)
   publicado/sinan/                # agregados do SINAN (7 CSV)
     sinan_por_ano.csv             # enfermagem e total do agravo, por ano
@@ -308,7 +316,23 @@ Abas:
    as que têm ocupação informada, porque metade não tem. A aba mostra os dois
    juntos, calculados dos CSV.
 
-   As abas 6 a 9 só aparecem quando os dados delas estão publicados; o resto
+10. **Segurança do paciente (Anvisa)** — quantos serviços de saúde têm
+    Núcleo de Segurança do Paciente (NSP) **cadastrado** na Anvisa, e quanto
+    da enfermagem trabalha neles. Lê `publicado/anvisa_nsp/`.
+
+    A aba diz, na abertura e no rodapé, que **cadastro não é
+    funcionamento**: o registro mostra que o serviço declarou ter NSP, não
+    que ele opere.
+
+    Duas contagens sempre juntas: **cadastros** (linhas do arquivo) e
+    **estabelecimentos** (códigos CNES distintos) — um mesmo CNES aparece
+    mais de uma vez quando o cadastro foi feito por CNPJs diferentes.
+
+    O denominador da cobertura é sempre vínculo de enfermagem do próprio
+    CNES; nada da Anvisa é somado ao numerador. Nenhum número dos cartões
+    está escrito no código — há teste que falha se estiver.
+
+   As abas 6 a 10 só aparecem quando os dados delas estão publicados; o resto
    do app funciona sem elas.
 
 ### Pontos de atenção (aba Território)

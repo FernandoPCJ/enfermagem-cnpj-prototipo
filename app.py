@@ -28,6 +28,7 @@ import streamlit as st
 import cnes
 import cnes_agregados
 import cnes_publicacao
+import anvisa_agregados
 import rais_agregados
 import sinan_agregados
 import cnpj_agregados as agregados
@@ -1252,14 +1253,18 @@ def _pj_por_classe(dados: dict) -> None:
         return
     total = agrupado.groupby("classe")["vinculos"].transform("sum")
     agrupado["pct"] = (agrupado["vinculos"] / total * 100).round(2)
+    # A classe é o valor gravado no parquet ("TECNICO"); na tela vai o
+    # rótulo das outras abas. A conta acima usa a classe, não o rótulo.
+    agrupado["categoria"] = agrupado["classe"].map(cnes.rotulo_da_classe)
     so_pj = agrupado[agrupado["forma"] == cnes.FORMA_PJ]
     if so_pj.empty:
         st.info("Nenhum vínculo como pessoa jurídica nestas categorias.")
         return
-    fig = px.bar(so_pj.sort_values("pct"), x="pct", y="classe",
+    fig = px.bar(so_pj.sort_values("pct"), x="pct", y="categoria",
                  orientation="h",
                  title="% dos vínculos como pessoa jurídica, por categoria",
-                 labels={"pct": "% dos vínculos da categoria", "classe": ""},
+                 labels={"pct": "% dos vínculos da categoria",
+                         "categoria": ""},
                  color_discrete_sequence=[CORES[3]],
                  custom_data=["vinculos"])
     fig.update_traces(
@@ -2336,6 +2341,198 @@ def aba_saude_do_trabalhador() -> None:
     st.divider()
     _rodape_sinan()
 
+# ======================================================================
+# Aba "Segurança do paciente (Anvisa)"
+#
+# Uma pergunta só, do Canvas de Dados: quais ferramentas de monitoramento,
+# vigilância e controle da qualidade do cuidado existem. O NSP é uma delas,
+# e esta aba mede quantos serviços têm NSP CADASTRADO — nunca se ele
+# funciona.
+#
+# Nenhum número fica fixo aqui: tudo sai do anvisa_agregados, que lê os CSV.
+# ======================================================================
+
+RESPONDE_ANVISA = (
+    "Eixo 3 · P 4.2 — quais ferramentas de monitoramento, vigilância e "
+    "controle da qualidade do cuidado existem"
+)
+
+LEGENDA_ANVISA = (
+    "Cadastro na Anvisa, não funcionamento do núcleo: o registro diz que o "
+    "serviço declarou ter NSP, não que ele opere."
+)
+
+NOTA_UF_ANVISA = (
+    "Contagem, sem taxa: SP e MG lideram também por terem mais serviços."
+)
+
+NOTA_TECNICO_ANVISA = (
+    "O técnico da Saúde da Família trabalha sobretudo em UBS, que raramente "
+    "têm NSP; por isso o técnico fica abaixo do que seria só no hospital."
+)
+
+
+def _responde_anvisa() -> None:
+    st.caption(f"Responde: {RESPONDE_ANVISA}")
+
+
+def _cartoes_anvisa() -> None:
+    """Os três cartões do topo, todos lidos dos CSV."""
+    numeros = anvisa_agregados.totais()
+    colunas = st.columns(3)
+    with colunas[0]:
+        st.metric("Estabelecimentos com NSP",
+                  numero(numeros["estabelecimentos"]))
+        st.caption("Códigos CNES distintos na base da Anvisa")
+    with colunas[1]:
+        st.metric("Cadastros", numero(numeros["cadastros"]))
+        st.caption("Linhas do arquivo: um CNES pode ter mais de um cadastro")
+    with colunas[2]:
+        st.metric("Da enfermagem em serviço com NSP",
+                  pct_br(anvisa_agregados.cobertura_geral()))
+        st.caption("Vínculos do CNES, as três categorias juntas")
+    st.caption(LEGENDA_ANVISA)
+
+
+def _nsp_por_grupo() -> None:
+    """(a) Estabelecimentos com NSP por grupo, cadastros no hover."""
+    st.markdown("#### Onde estão os núcleos cadastrados")
+    _responde_anvisa()
+    tabela = anvisa_agregados.por_grupo()
+    fig = px.bar(tabela, x="grupo", y="estabelecimentos",
+                 labels={"grupo": "", "estabelecimentos": "estabelecimentos"},
+                 color="grupo",
+                 color_discrete_map=mapa_de_cores_de_categoria(
+                     tabela["grupo"]),
+                 custom_data=["cadastros"])
+    fig.update_traces(
+        hovertemplate="%{x}<br>%{y:,} estabelecimentos"
+                      "<br>%{customdata[0]:,} cadastros<extra></extra>",
+        showlegend=False)
+    mostra_grafico(fig, key="anvisa_grupo")
+    st.caption(
+        "Gestão e vigilância (secretaria, prefeitura, Visa) não é "
+        "estabelecimento de atendimento: tem cadastro, não tem leito.")
+
+
+def _nsp_por_uf() -> None:
+    """(b) Barras horizontais por UF, só contagem."""
+    st.markdown("#### Estabelecimentos com NSP por UF")
+    _responde_anvisa()
+    tabela = anvisa_agregados.por_uf().sort_values("estabelecimentos")
+    fig = px.bar(tabela, x="estabelecimentos", y="uf", orientation="h",
+                 labels={"estabelecimentos": "estabelecimentos", "uf": ""},
+                 custom_data=["cadastros"])
+    fig.update_traces(
+        hovertemplate="%{y}<br>%{x:,} estabelecimentos"
+                      "<br>%{customdata[0]:,} cadastros<extra></extra>")
+    mostra_grafico(fig, key="anvisa_uf", altura=max(ALTURA_GRAFICO, 620))
+    st.caption(NOTA_UF_ANVISA)
+
+
+def _cobertura_por_categoria() -> None:
+    """(c) % dos vínculos em estabelecimento com NSP, por categoria."""
+    st.markdown("#### Quanto da enfermagem trabalha em serviço com NSP")
+    _responde_anvisa()
+    tabela = anvisa_agregados.cobertura_do_brasil()
+    fig = px.bar(tabela, x="categoria", y="pct",
+                 labels={"categoria": "", "pct": "% dos vínculos"},
+                 color="categoria",
+                 color_discrete_map=mapa_de_cores_de_categoria(
+                     tabela["categoria"]),
+                 custom_data=["vinculos_em_estab_com_nsp", "vinculos_total"])
+    fig.update_traces(
+        hovertemplate="%{x}<br>%{y:.1f}% dos vínculos"
+                      "<br>%{customdata[0]:,} de %{customdata[1]:,}"
+                      "<extra></extra>",
+        showlegend=False)
+    fig.update_yaxes(rangemode="tozero")
+    mostra_grafico(fig, key="anvisa_cobertura_categoria")
+    st.caption(NOTA_TECNICO_ANVISA)
+
+
+def _cobertura_por_uf() -> None:
+    """(d) O mesmo indicador por UF, quando o cruzamento traz UF."""
+    if not anvisa_agregados.tem_uf():
+        return
+    st.markdown("#### A mesma cobertura, por UF")
+    _responde_anvisa()
+    tabela = anvisa_agregados.cobertura_total_por_uf().sort_values("pct")
+    fig = px.bar(tabela, x="pct", y="uf", orientation="h",
+                 labels={"pct": "% dos vínculos", "uf": ""},
+                 custom_data=["vinculos_em_estab_com_nsp", "vinculos_total"])
+    fig.update_traces(
+        hovertemplate="%{y}<br>%{x:.1f}% dos vínculos"
+                      "<br>%{customdata[0]:,} de %{customdata[1]:,}"
+                      "<extra></extra>")
+    mostra_grafico(fig, key="anvisa_cobertura_uf",
+                   altura=max(ALTURA_GRAFICO, 620))
+    st.caption(
+        "As três categorias juntas. O denominador é o vínculo de enfermagem "
+        "do próprio CNES naquela UF.")
+
+
+def _rodape_anvisa() -> None:
+    with st.expander("Fonte, período e método (Anvisa)"):
+        st.markdown(
+            "**Fonte.** Cadastro de Núcleos de Segurança do Paciente, "
+            "Agência Nacional de Vigilância Sanitária (Anvisa), arquivo "
+            "`TA_NUCLEO_SEGURANCA.csv` dos dados abertos. Download em "
+            "**23/12/2026**, com 11.417 linhas.\n\n"
+            "**Cadastros × estabelecimentos.** São duas contagens "
+            "diferentes e aparecem sempre juntas: *cadastro* é linha do "
+            "arquivo, *estabelecimento* é código CNES distinto. Um mesmo "
+            "CNES aparece em mais de uma linha quando o cadastro foi feito "
+            "por CNPJs diferentes. Somar cadastros como se fossem "
+            "estabelecimentos superestima.\n\n"
+            "**Duas classificações da Anvisa.** `CATEGORIA` e "
+            "`TP_CLASSIFICACAO` são campos distintos do próprio arquivo, "
+            "com recortes diferentes, e **não batem**: "
+            "`TP_CLASSIFICACAO` = \u201cHospital\u201d dá 7.766 cadastros, "
+            "enquanto a `CATEGORIA` agrupada em hospitais dá 5.655. Os "
+            "gráficos usam a `CATEGORIA` agrupada, que é a que separa "
+            "serviço de saúde de órgão de gestão; o `TP_CLASSIFICACAO` fica "
+            "como tabela de apoio. Os dois números nunca devem ser "
+            "apresentados como se medissem a mesma coisa.\n\n"
+            "**Quem ficou de fora do cruzamento.** 2.255 estabelecimentos "
+            "com NSP não aparecem no recorte de enfermagem do CNES, dos "
+            "quais **530 hospitais**. Investigados em 24/12: ou existem no "
+            "CNES sem nenhum vínculo de enfermagem declarado, ou não "
+            "existem na competência. É **falha de preenchimento do CNES, "
+            "não do cruzamento** — e o percentual desta aba está correto em "
+            "relação ao que o CNES declara.\n\n"
+            "**Denominador.** Sempre vínculo de enfermagem do próprio CNES. "
+            "Nada da Anvisa é somado ao numerador: ela só marca o "
+            "estabelecimento como tendo núcleo cadastrado.\n\n"
+            "**Por que não há série por ano.** O campo `DT_CADASTRO_PJ` é a "
+            "data do cadastro da empresa na Anvisa, não a da criação do "
+            "núcleo: há cadastro de 2001, doze anos antes de a RDC 36/2013 "
+            "tornar o NSP obrigatório. Uma série por ano seria lida como "
+            "criação de núcleos."
+        )
+
+
+def aba_seguranca_do_paciente() -> None:
+    st.subheader("Segurança do paciente (Anvisa)")
+    st.markdown(
+        "O **Núcleo de Segurança do Paciente (NSP)** é obrigatório nos "
+        "serviços de saúde desde a **RDC 36/2013**. Aqui está quantos "
+        "serviços têm NSP **cadastrado** na Anvisa e quanto da enfermagem "
+        "trabalha neles. Cadastro não garante que o núcleo funcione."
+    )
+    _cartoes_anvisa()
+    st.divider()
+    _nsp_por_grupo()
+    st.divider()
+    _nsp_por_uf()
+    st.divider()
+    _cobertura_por_categoria()
+    st.divider()
+    _cobertura_por_uf()
+    st.divider()
+    _rodape_anvisa()
+
+
 def main() -> None:
     competencias = competencias_disponiveis()
     if not competencias:
@@ -2403,6 +2600,11 @@ def main() -> None:
     if tem_sinan:
         indice_sinan = len(rotulos)
         rotulos.append("🩹 Saúde do trabalhador (SINAN)")
+    tem_anvisa = anvisa_agregados.existe()
+    indice_anvisa = None
+    if tem_anvisa:
+        indice_anvisa = len(rotulos)
+        rotulos.append("🛡️ Segurança do paciente (Anvisa)")
     abas = st.tabs(rotulos)
     with abas[0]:
         aba_dicionario(dicionario)
@@ -2448,6 +2650,18 @@ def main() -> None:
                     "Não consegui ler os agregados do SINAN em "
                     f"`publicado/sinan/`: {erro}. As outras abas continuam "
                     "funcionando.", icon="⚠️")
+    if indice_anvisa is not None:
+        with abas[indice_anvisa]:
+            try:
+                aba_seguranca_do_paciente()
+            except anvisa_agregados.AnvisaIndisponivel as erro:
+                # Mesmo motivo do SINAN: arquivo que sumiu entre o
+                # `existe()` e a leitura, esquema inesperado ou coluna que
+                # não podia ter sido publicada.
+                st.warning(
+                    "Não consegui ler os agregados da Anvisa em "
+                    f"`publicado/anvisa_nsp/`: {erro}. As outras abas "
+                    "continuam funcionando.", icon="⚠️")
 
 
 main()

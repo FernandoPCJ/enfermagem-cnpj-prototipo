@@ -1,0 +1,61 @@
+NSP (Anvisa) x vínculos de enfermagem (CNES)
+==============================================================
+
+  55,4% dos vínculos de enfermagem do CNES estão em
+  estabelecimentos com NSP cadastrado na Anvisa
+
+  vínculos de enfermagem (CNES):     1.818.855
+  em estabelecimento com NSP:        1.008.066
+
+Por categoria
+--------------------------------------------------------------
+  Enfermeiro                  272.769 de    561.390    48,6%
+  Técnico de enfermagem       651.694 de  1.102.558    59,1%
+  Auxiliar de enfermagem       83.603 de    154.907    54,0%
+
+Cobertura do cruzamento
+--------------------------------------------------------------
+  UFs lidas:                         27
+  estabelecimentos com NSP (Anvisa): 9.125
+  destes, conhecidos pelo CNES:      6.870 (75,3%)
+  estabelecimentos no recorte CNES:  109.481
+
+  O NSP que o CNES não conhece fica de fora do numerador por
+  construção: não há vínculo para contar nele.
+
+Com NSP e fora do recorte do CNES
+--------------------------------------------------------------
+  2.255 estabelecimento(s), por grupo da Anvisa:
+      Serviço de saúde – outros            1.635   72,5%
+      Serviço de saúde – hospital            530   23,5%
+      Gestão e vigilância                     77    3,4%
+      Outros                                  13    0,6%
+
+  ATENÇÃO: 23,5% dos não encontrados são
+  hospitais. Secretaria e prefeitura não terem registro no CNES
+  é esperado; hospital, não. Suspeite do código — zero à
+  esquerda perdido, CNES desativado ou competência diferente.
+
+Conciliação com a aba CNES do app
+--------------------------------------------------------------
+  recorte de enfermagem (aba CNES):  1.818.920
+  três categorias (este cruzamento): 1.818.855
+  diferença:                         65 (0,0%)
+
+  A diferença é a classe “outra ocupação de enfermagem”: código
+  da família 3222 sem categoria definida, como o 322240.
+
+  Até 23/12/2026 essa diferença valia 123.750 vínculos, porque o
+  classifica_cbo reconhecia só 322205 como técnico e 322230 como
+  auxiliar; técnico e auxiliar de especialidade (do trabalho, de
+  terapia intensiva, psiquiátrica, da ESF) caíam nela. CNES, RAIS
+  e SINAN agora usam a mesma regra (cbo_enfermagem.py) e sobrou
+  só o resíduo de verdade.
+
+  Ainda assim os dois números medem recortes diferentes: não
+  devem ser apresentados lado a lado sem esta nota.
+
+Leitura dos números
+--------------------------------------------------------------
+  O denominador é o total de vínculos do próprio CNES.
+  A Anvisa só marca o estabelecimento como tendo NSP cadastrado — não mede se o núcleo funciona, nem diz que o profissional participa dele.

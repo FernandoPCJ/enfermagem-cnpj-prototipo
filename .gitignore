@@ -24,6 +24,13 @@ dados/
 *.dbc
 *.DBC
 
+# Brutos da Anvisa (NSP) e a lista de CNES que sai do cruzamento. A pasta
+# dados_obenf/ fica fora do projeto, mas estas linhas cobrem quem baixar
+# dentro dele por engano. O nsp_cnes.txt NAO vai para publicado/.
+dados_obenf/
+nsp_cnes.txt
+nsp_cnes_grupo.csv
+
 # Python
 __pycache__/
 *.py[cod]

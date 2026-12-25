@@ -264,12 +264,20 @@ class TestFiltroPorCbo:
     def test_auxiliares(self, rais, cbo):
         assert rais.categoria(cbo) == "Auxiliar de enfermagem"
 
-    @pytest.mark.parametrize("cbo", ["322225", "322240", "322255"])
+    @pytest.mark.parametrize("cbo", ["322240", "322260", "322299"])
     def test_outros_3222(self, rais, cbo):
-        """Instrumentador cirúrgico, auxiliar de saúde marítima e ACS: na
-        família, fora da enfermagem. Entram como "Outros 3222", que fica fora
-        dos gráficos e do total da aba."""
+        """Na família, sem categoria definida. Ficam fora dos gráficos."""
         assert rais.categoria(cbo) == "Outros 3222 (instrumentador etc.)"
+
+    @pytest.mark.parametrize("cbo", ["322225", "322255"])
+    def test_instrumentador_e_acs_sairam_de_outros_3222(self, rais, cbo):
+        """Desde 23/12 são EXCLUÍDOS, não "Outros 3222".
+
+        A regra única do cbo_enfermagem.py exclui os três que o cnes.py já
+        excluía. Para a RAIS não muda número publicado: "Outros 3222" já
+        ficava fora dos gráficos e do total da aba.
+        """
+        assert rais.categoria(cbo) is None
 
     @pytest.mark.parametrize("cbo", ["225125", "515105", "223605", "", "322"])
     def test_fora_do_recorte(self, rais, cbo):

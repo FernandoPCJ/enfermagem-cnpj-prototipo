@@ -14,7 +14,7 @@
       ]
     },
     "ufs_recortes.parquet": {
-      "linhas": 1485,
+      "linhas": 1470,
       "colunas": [
         "uf",
         "recorte",
@@ -35,7 +35,7 @@
       ]
     },
     "municipios_recortes.parquet": {
-      "linhas": 51728,
+      "linhas": 46646,
       "colunas": [
         "uf",
         "codigo_ibge",
@@ -57,7 +57,7 @@
       ]
     },
     "forma_classe.parquet": {
-      "linhas": 681,
+      "linhas": 562,
       "colunas": [
         "uf",
         "classe",

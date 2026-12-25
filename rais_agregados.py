@@ -21,6 +21,8 @@ from pathlib import Path
 
 import pandas as pd
 
+import cbo_enfermagem
+
 PASTA_RAIS = Path("publicado") / "rais"
 ANO_PADRAO = "2025"
 
@@ -29,10 +31,14 @@ ENCODING = "utf-8-sig"     # os CSVs têm BOM
 DECIMAL = "."
 
 # Os CSVs gravam as categorias sem acento; a tela mostra com.
-CATEGORIA_ENFERMEIRO = "Enfermeiro"
-CATEGORIA_TECNICO = "Tecnico de enfermagem"
-CATEGORIA_AUXILIAR = "Auxiliar de enfermagem"
-CATEGORIA_OUTROS = "Outros 3222 (instrumentador etc.)"
+# Valores COMO ESTÃO GRAVADOS nos CSV (sem acento em "Tecnico", porque o
+# script da RAIS grava de um Windows em cp1252). Vêm do cbo_enfermagem.py
+# para não haver duas definições do mesmo valor; o que a tela mostra são os
+# ROTULOS logo abaixo.
+CATEGORIA_ENFERMEIRO = cbo_enfermagem.ENFERMEIRO
+CATEGORIA_TECNICO = cbo_enfermagem.TECNICO
+CATEGORIA_AUXILIAR = cbo_enfermagem.AUXILIAR
+CATEGORIA_OUTROS = cbo_enfermagem.OUTROS_3222
 
 # As três que vão aos gráficos. "Outros 3222" fica de fora: são ocupações
 # da família 3222 que não são enfermagem (instrumentador cirúrgico e
@@ -40,11 +46,13 @@ CATEGORIA_OUTROS = "Outros 3222 (instrumentador etc.)"
 CATEGORIAS_PRINCIPAIS = (CATEGORIA_ENFERMEIRO, CATEGORIA_TECNICO,
                          CATEGORIA_AUXILIAR)
 
+# Os rótulos vêm do cbo_enfermagem.py: fonte única para todas as abas.
+# Copiá-los aqui foi o que deixou a aba CNES mostrando "ENFERMEIRO".
 ROTULOS = {
-    CATEGORIA_ENFERMEIRO: "Enfermeiro",
-    CATEGORIA_TECNICO: "Técnico de enfermagem",
-    CATEGORIA_AUXILIAR: "Auxiliar de enfermagem",
-    CATEGORIA_OUTROS: "Outros 3222 (instrumentador etc.)",
+    CATEGORIA_ENFERMEIRO: cbo_enfermagem.ROTULO_ENFERMEIRO,
+    CATEGORIA_TECNICO: cbo_enfermagem.ROTULO_TECNICO,
+    CATEGORIA_AUXILIAR: cbo_enfermagem.ROTULO_AUXILIAR,
+    CATEGORIA_OUTROS: cbo_enfermagem.ROTULO_OUTROS,
 }
 
 # Ordem das faixas, que não é alfabética. "Ate 17" existe nos dados e sai

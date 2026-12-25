@@ -13,7 +13,13 @@ from pathlib import Path
 
 SERVIDOR = "ftp.datasus.gov.br"
 CAMINHO_PF = "/dissemin/publicos/CNES/200508_/Dados/PF/"
+CAMINHO_ST = "/dissemin/publicos/CNES/200508_/Dados/ST/"
 CAMINHO_AUXILIAR = "/dissemin/publicos/CNES/200508_/Auxiliar/"
+
+# ST = estabelecimentos (um registro por estabelecimento), PF =
+# profissionais (um por vínculo). Para saber se um CNES existe, o ST basta
+# e é muito menor.
+CAMINHO_POR_TIPO = {"PF": CAMINHO_PF, "ST": CAMINHO_ST}
 TEMPO_LIMITE = 60
 BLOCO = 65536
 

@@ -164,7 +164,11 @@ class TestFiltroDeEnfermagem:
         assert cnes.classifica_cbo("223565") == cnes.CLASSE_ENFERMEIRO
         assert cnes.classifica_cbo("322205") == cnes.CLASSE_TECNICO
         assert cnes.classifica_cbo("322230") == cnes.CLASSE_AUXILIAR
-        assert cnes.classifica_cbo("322215") == cnes.CLASSE_OUTRA_ENFERMAGEM
+        # Desde 23/12 a regra é a mesma do rais_enfermagem: técnico e
+        # auxiliar de especialidade não caem mais em "outra ocupação".
+        assert cnes.classifica_cbo("322215") == cnes.CLASSE_TECNICO
+        assert cnes.classifica_cbo("322250") == cnes.CLASSE_AUXILIAR
+        assert cnes.classifica_cbo("322240") == cnes.CLASSE_OUTRA_ENFERMAGEM
         assert cnes.classifica_cbo("225125") == cnes.CLASSE_FORA
 
     def test_rotulo_desconhecido_e_marcado(self):
@@ -1017,10 +1021,16 @@ class TestCbosExcluidos:
         assert not cnes.e_cbo_excluido(codigo)
 
     def test_322245_e_322250_continuam_dentro(self):
-        """Os dois maiores da ESF, que seriam os mais fáceis de perder."""
+        """Os dois maiores da ESF, que seriam os mais fáceis de perder.
+
+        Até 23/12 caíam em "outra ocupação de enfermagem", onde ninguém os
+        via: 100.730 e 14.748 vínculos em 2026-08. Agora são técnico e
+        auxiliar, como na RAIS e no SINAN.
+        """
+        assert cnes.classifica_cbo("322245") == cnes.CLASSE_TECNICO
+        assert cnes.classifica_cbo("322250") == cnes.CLASSE_AUXILIAR
         for codigo in ("322245", "322250"):
             assert cnes.e_cbo_enfermagem(codigo), codigo
-            assert cnes.classifica_cbo(codigo) == cnes.CLASSE_OUTRA_ENFERMAGEM
 
     def test_codigo_novo_da_familia_entra_automaticamente(self):
         """O ponto da lista de exclusão: 223599 e 3222X9 não existem hoje."""

@@ -449,3 +449,345 @@ o mesmo número de acidentes — e uma que cai pode ser subnotificação, não
 melhora. Some a isso o fato de 2023 em diante ser preliminar: os anos
 recentes tendem a aparecer menores. Nenhum número desta base deve ser
 apresentado como "aumento de acidentes" sem essa ressalva junto.
+
+---
+
+## Anvisa — Núcleos de Segurança do Paciente
+
+Fonte: portal de dados abertos da Anvisa,
+<https://dados.anvisa.gov.br/dados/TA_NUCLEO_SEGURANCA.csv>. Baixado em
+**23/12/2026** (11.417 linhas). O arquivo fica **fora do repositório**, em
+`dados_obenf/16_anvisa_nsp/brutos/`.
+
+**O que é cada linha.** Um **estabelecimento** com Núcleo de Segurança do
+Paciente cadastrado na Anvisa — não uma pessoa, não um núcleo avaliado.
+
+**Formato.** CSV com `;`, encoding `cp1252`. Três armadilhas, todas tratadas
+no `scripts/anvisa_nsp.py` e cobertas por teste:
+
+| Armadilha | O que acontece sem tratar |
+|---|---|
+| A 1ª coluna vem como `#UF` | A coluna some: o nome lido é `#UF`, e toda UF sai vazia |
+| `UF = 99` é não informado | Vira uma UF inexistente no mapa e entra como se fosse estado |
+| `DT_CADASTRO_PJ` em **MM/DD/YYYY** | Lida como DD/MM, 12/25 vira mês 25 |
+
+Como só o ano é usado, a troca mês/dia não muda o resultado hoje — mas fica
+registrada aqui e em teste, porque quem precisar de mês ou dia vai tropeçar.
+
+**UF.** O campo pode vir como sigla ou como código do IBGE; o script aceita os
+dois, usando o mapa que o projeto já tem (`cnpj_layout.UF_PARA_CODIGO_IBGE`,
+invertido). O `99` não está nesse mapa, então cai em "Não informada" por
+construção.
+
+**CNES.** Só é aceito com **sete dígitos**. O script não completa com zero à
+esquerda: um código mais curto não é CNES, e completar inventaria um
+estabelecimento que o arquivo não trouxe — mesmo erro que o `zfill` causava na
+idade do SINAN e no CBO da RAIS.
+
+**Dado pessoal.** O arquivo traz `NOME_FANTASIA`, `NOME_RAZAO_SOCIAL`,
+`NU_CNPJ` e `NU_CNPJ_MANTENEDORA`. **Nenhum sai nas tabelas**, em nenhum modo
+— nem no `--inspecionar`. Município aparece só agregado, com contagem, junto
+da UF para desambiguar homônimos. Há teste que preenche os campos sensíveis de
+propósito e verifica que nada deles aparece na saída.
+
+**Cadastros × estabelecimentos.** 1.046 códigos de CNES aparecem em mais de
+uma linha, então o arquivo tem duas contagens diferentes e as duas saem lado
+a lado:
+
+- **cadastros** — linhas do arquivo;
+- **estabelecimentos** — CNES distintos, com cada linha sem CNES contando
+  como um estabelecimento próprio (sem código não dá para saber se é
+  repetida).
+
+Somar cadastros como se fossem estabelecimentos superestima; descartar as
+linhas sem CNES subestima. O `--inspecionar` mostra por que o código se
+repete, só em contagens: quantos têm CNPJ diferente, quantos mantêm a mesma
+categoria e quantos são linha idêntica.
+
+**Grupos de categoria.** `CATEGORIA` tem 26 valores e mistura serviço de saúde
+com órgão de gestão — somar tudo junto daria "estabelecimentos com NSP"
+contando secretaria e prefeitura. O script acrescenta a coluna `grupo`,
+**mantendo a categoria original ao lado**:
+
+| Grupo | Categorias |
+|---|---|
+| Serviço de saúde – hospital | Hospital, Hospital Sentinela, Hospital Colaborador |
+| Serviço de saúde – outros | Estabelecimento de Assistência a Saúde, Ambulatório, Serviço de Hemoterapia, Hemocentro, Laboratório de Análises Clínicas, Laboratório de saúde pública, Farmácia Pública, Banco de Células e Tecidos Germinativos |
+| Gestão e vigilância | Secretaria Municipal de Saúde, Secretaria Estadual de Saúde, Prefeitura Municipal, Fundo Municipal, Visa Municipal, Visa Estadual, Visa Regional Estadual, Ministério, Vigilância epidemiológica, CIAT |
+| Outros | Empresa, Associação, Universidades/centros de pesquisa, Centro de Orientação de Viajantes, Centro de Equivalência Farmacêutica e/ou Bioeq |
+
+A comparação é feita sem acento e sem caixa, porque o arquivo mistura grafias.
+Categoria nova cai em "Outros" e aparece no resumo como aviso. Há teste que
+percorre as 26 categorias reais e exige que nenhuma caia em "Outros" por
+descuido.
+
+**Duas classificações da Anvisa, não uma.** `CATEGORIA` e `TP_CLASSIFICACAO`
+são campos distintos do próprio arquivo da Anvisa, com recortes diferentes, e
+**não batem**:
+
+| campo | "hospital" |
+|---|---|
+| `TP_CLASSIFICACAO` = "Hospital" | 7.766 |
+| `CATEGORIA` agrupada em "Serviço de saúde – hospital" | 5.655 |
+
+A diferença de ~2.100 não é erro de contagem: são critérios diferentes da
+Anvisa para a mesma palavra. O painel usa a **`CATEGORIA` agrupada como
+classificação principal**, porque é a que distingue serviço de saúde de órgão
+de gestão — que é a pergunta do projeto. O `TP_CLASSIFICACAO` fica como
+**tabela de apoio** (`nsp_por_tipo.csv`), para conferência. Os dois números
+nunca devem ser apresentados como se medissem a mesma coisa.
+
+Distribuição do `TP_CLASSIFICACAO` em 23/12/2026 (11.417 linhas): Hospital
+7.766, Instituição 2.856, Empresa privada 544, em branco 219, Orgão 32 —
+ou seja, ~98% preenchido.
+
+> **Histórico.** Esta tabela chegou a ser removida por engano: o
+> `--inspecionar` imprimia "(8 valores distintos)" e isso foi lido como "8
+> linhas preenchidas". O título do bloco agora mostra os dois números
+> (distintos **e** total de cadastros), e os blocos saem da mesma passada que
+> gera as tabelas — antes havia uma segunda leitura do arquivo só para
+> `TP_CLASSIFICACAO` e `SUB_CATEGORIA`, e dois caminhos de contagem para o
+> mesmo número divergem sem ninguém ver. Há teste que compara cada bloco
+> impresso com um `value_counts` direto do mesmo CSV, para todas as colunas
+> exibidas.
+
+**Um campo que não virou tabela.**
+
+- `DT_CADASTRO_PJ`: **sem tabela por ano**. As datas vão de **2001 a 2026**, e
+  o NSP só passou a ser obrigatório com a **RDC 36/2013** — ou seja, há
+  cadastro doze anos antes de o núcleo existir como exigência. Isso confirma
+  que a data é a do cadastro da empresa na Anvisa, não a da criação do
+  núcleo. Uma série por ano seria lida como criação de núcleos.
+
+**Saída.** Em `publicado/anvisa_nsp/`: `nsp_por_uf.csv`, `nsp_por_grupo.csv`
+(as duas com `cadastros` e `estabelecimentos`), `nsp_por_categoria.csv`,
+`nsp_por_tipo.csv` (apoio, também com as duas contagens),
+`nsp_por_municipio.csv` e `nsp_resumo.txt`. Mais o `nsp_cnes.txt` — a lista de
+códigos CNES distintos e válidos, para o cruzamento. **O `nsp_cnes.txt` está
+no `.gitignore`** e não é versionado, mesmo gravado nessa pasta.
+
+---
+
+### Cruzamento NSP × vínculos do CNES
+
+`scripts/nsp_x_cnes.py` responde uma pergunta só: que fatia dos vínculos de
+enfermagem do CNES está em estabelecimento com NSP cadastrado.
+
+```
+python scripts/nsp_x_cnes.py --nsp-cnes <nsp_cnes.txt> --competencia 2026-08
+```
+
+Lê os `pf_enfermagem_<UF>_<AAMM>.parquet` de `dados/cnes/processados/` (fora
+do git) e grava `publicado/anvisa_nsp/nsp_x_cnes_vinculos.csv` com `uf`,
+`categoria`, `vinculos_total`, `vinculos_em_estab_com_nsp` e `pct`, mais uma
+linha `BR` por categoria. Categorias pela mesma regra de CBO do projeto,
+importada do `cnes.py`.
+
+**O denominador é SEMPRE vínculo do próprio CNES.** A Anvisa entra só como
+marca no estabelecimento — nada dela é somado ao numerador, e nenhuma
+contagem da Anvisa aparece nessa tabela. Misturar os dois universos daria um
+percentual sem significado. Há teste que falha se alguma coluna da Anvisa
+aparecer na saída.
+
+**Zero à esquerda.** Aqui o código É completado para sete dígitos nos dois
+lados: o CNES grava `0439924` e a exportação da Anvisa pode ter perdido o
+zero. É normalização de junção entre códigos do mesmo universo — diferente de
+completar na leitura do arquivo bruto, que inventaria um código que o arquivo
+não trouxe. O resumo do `anvisa_nsp.py` avisa quantos valores têm menos de
+sete dígitos, para dar para medir o tamanho do problema antes do cruzamento.
+
+**O que o cruzamento não diz:** se o núcleo funciona, que o profissional
+participa dele, ou qualquer coisa sobre estabelecimento que o CNES não
+conhece — esse último fica fora do numerador por construção, porque não há
+vínculo para contar nele. O resumo informa quantos dos estabelecimentos com
+NSP o CNES conhece.
+
+**Quem tem NSP e o CNES não conhece.** O resumo abre esse grupo por grupo da
+Anvisa, só em contagens. A maioria em "gestão e vigilância" é o esperado:
+secretaria municipal e prefeitura não são estabelecimento de atendimento e
+não têm registro no CNES. Hospital é outra história — se a fatia de
+hospitais entre os não encontrados passar de 20%, o resumo avisa, porque aí
+o provável é problema de código (zero à esquerda perdido, CNES desativado,
+competência diferente) e não ausência real de registro.
+
+#### Regra única de CBO (23/12/2026)
+
+A classificação de CBO do recorte de enfermagem mora em **um arquivo só**,
+`cbo_enfermagem.py` na raiz, importado pelo `cnes.py`, pelo
+`scripts/rais_enfermagem.py` e, por tabela, pelo `scripts/sinan_enfermagem.py`.
+Nenhum dos três redefine código de CBO. Há teste (`tests/test_regra_unica_cbo.py`)
+que varre as faixas **223500–223599 e 322200–322299** inteiras e falha se os
+três discordarem em qualquer código — inclusive em código que ainda não existe.
+
+A regra:
+
+| categoria | CBOs |
+|---|---|
+| Enfermeiro | toda a família 2235, menos os excluídos |
+| Técnico de enfermagem | 322205, 322210, 322215, 322220, 322245 |
+| Auxiliar de enfermagem | 322230, 322235, 322250 |
+| Outros 3222 | o resto da família 3222 (322240 etc.) — fora dos gráficos |
+| Excluídos | 223570 perfusionista, 322225 instrumentador cirúrgico, 322255 técnico em ACS |
+
+**O que mudou no CNES.** Até 23/12 o `classifica_cbo` reconhecia, na família
+3222, apenas `322205` como técnico e `322230` como auxiliar; os outros seis
+caíam em "outra ocupação de enfermagem" — **123.750 vínculos em 2026-08**,
+quase todos técnico e auxiliar de especialidade. A repartição nacional, medida
+dos parquets locais da competência 2026-08:
+
+| categoria | antes | depois | diferença |
+|---|---:|---:|---:|
+| Enfermeiro | 561.390 | 561.390 | 0 |
+| Técnico | 993.919 | 1.102.558 | **+108.639** |
+| Auxiliar | 139.861 | 154.907 | **+15.046** |
+| Outros 3222 | 123.750 | 65 | −123.685 |
+| **Total do recorte** | **1.818.920** | **1.818.920** | **0** |
+
+Os seis códigos que mudaram: 322210 (5.064), 322215 (1.955), 322220 (890),
+322245 (100.730) → Técnico; 322235 (298), 322250 (14.748) → Auxiliar.
+
+**O total do recorte não muda** — só a repartição dentro dele. Há teste que
+falha se mudar.
+
+**Por que os excluídos continuam três.** A regra combinada falava só do
+`223570`, mas mover `322225` e `322255` para "Outros 3222" os colocaria
+*dentro* do recorte do CNES: medido no arquivo bruto, só em CE+PE+RN o
+`322255` tem **11.367 vínculos** (CE 5.004, PE 5.372, RN 991). Isso
+aumentaria o total, contra o requisito de total inalterado. Então os três
+seguem fora, agora nos três módulos. Para a RAIS e o SINAN isso não muda
+número publicado: lá esses dois códigos estavam em "Outros 3222", que já
+ficava fora dos gráficos e do total.
+
+**Como regenerar os agregados** (a partir dos parquets locais, sem rebaixar
+nada da internet):
+
+```
+python scripts/validar_cnes_nacional.py --competencia 2026-08
+python scripts/publicar_cnes.py --competencia 2026-08
+```
+
+A validação não escreve nada; a publicação é a única parte do pipeline do
+CNES que escreve em `publicado/`. **A RAIS não precisa ser regenerada** por
+causa desta mudança: a regra dela já era esta. Só o `publicado/rais/2025/`
+segue anterior à exclusão do `223570` — pendência antiga, de outra ordem.
+
+#### A aba "Segurança do paciente (Anvisa)"
+
+O `anvisa_agregados.py` lê `publicado/anvisa_nsp/` no mesmo padrão do
+`sinan_agregados.py`: exceções próprias (`AnvisaIndisponivel` e
+`EsquemaInesperado`, a segunda subclasse da primeira para a aba tratar as
+duas com um aviso só), colunas validadas na leitura, e a aba só entra na
+lista quando `existe()` acha os três arquivos necessários
+(`nsp_por_uf`, `nsp_por_grupo`, `nsp_x_cnes_vinculos`). O
+`nsp_por_tipo` e o `nsp_por_municipio` são de apoio: a aba funciona sem
+eles.
+
+**Uma guarda a mais que as outras abas não têm.** O `le()` recusa qualquer
+CSV que traga coluna de `cnes`, `cnpj`, nome ou razão social. O arquivo
+bruto da Anvisa tem todas elas; se alguma vazar para `publicado/`, a aba
+falha em vez de desenhar. Há teste para cada uma.
+
+**Nenhum número da aba está no código.** Os 10.144 estabelecimentos, os
+11.417 cadastros e os 55,4% de cobertura saem dos CSV a cada carga. Há teste
+que varre os literais dos cartões e falha se algum desses números aparecer
+escrito, e outro que proíbe conta dentro do cartão — a conta é do módulo de
+agregados.
+
+**Todo bloco responde a mesma pergunta do Canvas**: Eixo 3 · P 4.2, quais
+ferramentas de monitoramento, vigilância e controle da qualidade do cuidado
+existem. Teste garante que nenhum bloco fique sem a linha.
+
+#### Diagnóstico dos NSP fora do recorte (`--diagnostico`)
+
+```
+python scripts/nsp_x_cnes.py --diagnostico --competencia 2026-08 \
+    --nsp-cnes <nsp_cnes.txt> --nsp-entrada <TA_NUCLEO_SEGURANCA.csv> \
+    --st dados/cnes/brutos
+```
+
+Não grava nada, não baixa nada. Saída só em contagens: motivo × grupo da
+Anvisa, nenhum código, nome ou município.
+
+**As quatro hipóteses, e o que cada uma é de fato.** A investigação partiu
+de quatro causas paralelas; medir mostrou que duas não são causas:
+
+| hipótese | o que é |
+|---|---|
+| (a) código com menos de 7 dígitos | **não está entre os não encontrados**: o `anvisa_nsp.py` descarta esses códigos antes de gravar o `nsp_cnes.txt`. É perda separada, medida no CSV bruto — **10 códigos em 11.417 linhas**, 1 recuperável |
+| (b) existe no CNES, sem vínculo de enfermagem | causa real |
+| (c) não existe no CNES da competência | causa real |
+| (d) UF divergente | **não causa não-encontrado**: o cruzamento junta por código no país inteiro. Conferência de qualidade entre os encontrados: **21 de 6.870 (0,3%)** |
+
+Entre os não encontrados só existem (b) e (c).
+
+**Resultado parcial (CE, PE e RN, únicos com PF completo no disco).** Dos
+127 não encontrados dessas três UFs:
+
+| motivo | hospital | outros serviços | total |
+|---|---:|---:|---:|
+| existe no CNES, sem vínculo de enfermagem | 22 | 78 | 100 |
+| não existe no CNES desta competência | 16 | 11 | 27 |
+
+Os hospitais do grupo (b) **têm equipe declarada** — mediana de 3
+profissionais no CE, 25 em PE, 24 em RN — e nenhum deles é de enfermagem.
+
+**Conclusão: o numerador não tem vínculo escondido.** Hospital que existe no
+CNES e não declarou nenhum enfermeiro, técnico ou auxiliar não tem vínculo
+para somar; hospital que não existe na competência, idem. O único numerador
+recuperável é o dos códigos curtos: 1 de 10, valendo **0 vínculos**. Os 530
+hospitais não encontrados são falha de preenchimento do CNES do lado deles,
+não falha do cruzamento.
+
+**Por que o recorte publicado não serve aqui.** Os
+`pf_enfermagem_*.parquet` já vêm filtrados por enfermagem: contra eles,
+todo estabelecimento sem enfermeiro parece inexistente, e (b) viraria (c)
+calado. O diagnóstico exige arquivo de **todas as ocupações** — ST
+(estabelecimentos, um registro por estabelecimento) ou PF completo. Sem o
+arquivo de uma UF, o código dela sai como "sem arquivo para decidir", nunca
+como "não existe".
+
+**O que falta para fechar.** 24 UFs sem ST nem PF completo no disco, o que
+deixa 2.128 dos 2.255 sem diagnóstico (492 hospitais). O ST fica no FTP do
+DATASUS em `/dissemin/publicos/CNES/200508_/Dados/ST/`, como
+`ST<UF>2608.dbc`. O `baixar_cnes_pf.py` aceita `--tipo ST` e várias UFs de
+uma vez; o próprio `--diagnostico` imprime o comando com a lista exata.
+
+#### Conciliação com a aba "Vínculos (CNES)" do app
+
+Os dois números medem coisas diferentes e **não devem ser comparados nem
+apresentados lado a lado sem esta nota**:
+
+| número | o que conta |
+| --- | --- |
+| aba "Vínculos (CNES)" | todo o recorte de enfermagem |
+| cruzamento NSP × CNES | só Enfermeiro + Técnico + Auxiliar |
+
+A diferença é a classe `OUTRA OCUPAÇÃO DE ENFERMAGEM`: código da família
+3222 sem categoria definida, como o `322240`. Depois da regra única são
+**65 vínculos em 2026-08, 0,004% do recorte** — mas o resumo continua
+imprimindo a conciliação, porque "quase zero" não é zero, e porque quem viu
+o número antigo precisa saber o que aconteceu.
+
+**Histórico.** Até 23/12/2026 esta diferença valia **123.750 vínculos**, e o
+cruzamento subcontava técnico e auxiliar: o `classifica_cbo` reconhecia só
+`322205` e `322230` na família 3222. Ver "Regra única de CBO" acima. O resumo
+do `nsp_x_cnes.py` imprime os dois totais e a diferença calculados do dado a
+cada rodada, nunca fixos no código.
+
+**Como rodar.**
+
+```
+python scripts/anvisa_nsp.py --inspecionar <arquivo>
+python scripts/anvisa_nsp.py --entrada <arquivo> --saida <pasta>
+```
+
+**Os dois avisos de leitura.**
+
+1. **Conta estabelecimentos com NSP cadastrado na Anvisa; não mede se o núcleo
+   funciona.** Cadastro é ato administrativo: diz que a empresa se registrou,
+   não que há núcleo atuante, com equipe ou com plano de segurança do
+   paciente.
+2. **`DT_CADASTRO_PJ` é a data do cadastro da empresa na Anvisa, não
+   necessariamente da criação do núcleo.** A série por ano mostra adesão ao
+   cadastro, não criação de núcleos — e um estabelecimento antigo pode
+   aparecer com data recente só por ter recadastrado.

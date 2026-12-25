@@ -1,7 +1,12 @@
 """
-Baixa um arquivo de Profissionais (PF) do CNES do FTP público do DATASUS.
+Baixa arquivos do CNES do FTP público do DATASUS.
 
     python scripts/baixar_cnes_pf.py --uf CE --competencia 2026-08
+    python scripts/baixar_cnes_pf.py --tipo ST --uf CE PE RN --competencia 2026-08
+
+PF = Profissionais (um registro por vínculo). ST = Estabelecimentos (um
+registro por estabelecimento), bem menor — basta para saber se um CNES
+existe na competência.
 
 Se a competência pedida não existir, lista as 5 mais recentes daquela UF e
 sai sem baixar nada.
@@ -44,8 +49,12 @@ def baixa(ftp: ftplib.FTP, nome: str, destino: Path) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Baixa PF<UF><AAMM>.dbc do FTP do DATASUS.")
-    parser.add_argument("--uf", required=True, help="sigla da UF, ex.: CE")
+        description="Baixa PF ou ST <UF><AAMM>.dbc do FTP do DATASUS.")
+    parser.add_argument("--uf", required=True, nargs="+",
+                        help="sigla(s) da UF, ex.: CE, ou CE PE RN")
+    parser.add_argument("--tipo", default="PF", choices=["PF", "ST"],
+                        help="PF = profissionais (padrão), ST = "
+                             "estabelecimentos (bem menor)")
     parser.add_argument("--competencia", required=True,
                         help="AAMM ou AAAA-MM, ex.: 2608 ou 2026-08")
     parser.add_argument("--destino", type=Path, default=cnes.PASTA_BRUTOS,
@@ -54,51 +63,61 @@ def main(argv: list[str] | None = None) -> int:
                         help="baixa de novo mesmo se o arquivo já existir")
     args = parser.parse_args(argv)
 
-    try:
-        nome = cnes.nome_arquivo_pf(args.uf, args.competencia)
-    except ValueError as erro:
-        parser.error(str(erro))
+    caminho_ftp = cnes_ftp.CAMINHO_POR_TIPO[args.tipo]
+    ufs = [u.upper() for u in args.uf]
 
-    destino = Path(args.destino) / nome
-    if destino.exists() and not args.forcar:
-        print(f"{destino} já existe ({destino.stat().st_size / 1_048_576:.1f} MB).")
-        print("Use --forcar para baixar de novo.")
+    try:
+        competencia = cnes.normaliza_competencia(args.competencia)
+    except (AttributeError, ValueError):
+        competencia = args.competencia.replace("-", "")[2:]
+
+    pendentes = []
+    for uf in ufs:
+        nome = f"{args.tipo}{uf}{competencia}.dbc"
+        destino = Path(args.destino) / nome
+        if destino.exists() and not args.forcar:
+            tamanho = destino.stat().st_size / 1_048_576
+            print(f"{nome} já existe ({tamanho:.1f} MB), pulando.")
+            continue
+        pendentes.append((uf, nome, destino))
+
+    if not pendentes:
+        print("Nada a baixar. Use --forcar para baixar de novo.")
         return 0
 
-    print(f"conectando em {cnes_ftp.SERVIDOR}{cnes_ftp.CAMINHO_PF}")
+    print(f"conectando em {cnes_ftp.SERVIDOR}{caminho_ftp}")
     try:
-        ftp = conecta()
+        ftp = cnes_ftp.conecta(caminho_ftp)
     except cnes_ftp.FtpIndisponivel as erro:
         print(f"não foi possível conectar: {erro}", file=sys.stderr)
         print("Confira a conexão e se o FTP do DATASUS está de pé "
               "(ele sai do ar com alguma frequência).", file=sys.stderr)
         return 2
 
+    falharam = []
     try:
-        arquivos = lista_arquivos(ftp)
+        arquivos = cnes_ftp.lista(ftp)
         presentes = {a.upper(): a for a in (Path(x).name for x in arquivos)}
-        if nome.upper() not in presentes:
-            print(f"\n{nome} não está no servidor.")
-            disponiveis = cnes.competencias_da_uf(arquivos, args.uf)
-            if not disponiveis:
-                print(f"Nenhum arquivo PF encontrado para a UF {args.uf.upper()}.")
-                return 1
-            print(f"\n5 competências mais recentes de {args.uf.upper()}:")
-            for competencia in disponiveis[:5]:
-                print(f"  {cnes.rotulo_competencia(competencia)}   "
-                      f"(PF{args.uf.upper()}{competencia}.dbc)")
-            print(f"\nTotal disponível para a UF: {len(disponiveis)} competências "
-                  f"({cnes.rotulo_competencia(disponiveis[-1])} a "
-                  f"{cnes.rotulo_competencia(disponiveis[0])}).")
-            return 1
-
-        print(f"baixando {presentes[nome.upper()]}")
-        baixa(ftp, presentes[nome.upper()], destino)
+        for uf, nome, destino in pendentes:
+            if nome.upper() not in presentes:
+                print(f"{nome} não está no servidor.", file=sys.stderr)
+                falharam.append(uf)
+                continue
+            print(f"baixando {presentes[nome.upper()]}")
+            baixa(ftp, presentes[nome.upper()], destino)
     finally:
         cnes_ftp.fecha(ftp)
 
-    print("\nPróximo passo:")
-    print(f"  python scripts/converter_cnes_dbc.py --arquivo {destino}")
+    if falharam:
+        print(f"\nNão vieram: {' '.join(falharam)}", file=sys.stderr)
+        return 1
+
+    if args.tipo == "PF":
+        print("\nPróximo passo:")
+        print("  python scripts/converter_cnes_dbc.py --arquivo <arquivo>")
+    else:
+        print("\nPróximo passo: rode o diagnóstico com --st "
+              f"{args.destino}")
     return 0
 
 

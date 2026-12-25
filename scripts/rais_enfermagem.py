@@ -12,34 +12,20 @@ Requisitos: Python 3.9+ (so biblioteca padrao) e 7-Zip instalado.
 """
 import argparse, csv, glob, io, os, statistics, subprocess, sys, time, unicodedata
 from collections import defaultdict
+from pathlib import Path
 
 SEVEN_ZIP_PADRAO = r"C:\Program Files\7-Zip\7z.exe"
 
 # ---------------- categorias de enfermagem (CBO 2002) ----------------
-# 2235xx = Enfermeiros e afins | 3222xx = Tecnicos e auxiliares de enfermagem
-TECNICOS = {"322205", "322210", "322215", "322220", "322245"}
-AUXILIARES = {"322230", "322235", "322250"}
+# A regra mora no cbo_enfermagem.py da raiz: uma regra so para CNES, RAIS e
+# SINAN. Nada de CBO e redefinido aqui.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import cbo_enfermagem  # noqa: E402
 
-# Mesma regra do CBOS_EXCLUIDOS do cnes.py: codigo na familia, mas fora do
-# recorte de enfermagem. Sai antes de qualquer categoria, inclusive de
-# "Outros 3222".
-CBOS_EXCLUIDOS = {
-    "223570": "Perfusionista: opera circulacao extracorporea, formacao "
-              "distinta da enfermagem",
-}
-
-def categoria(cbo):
-    if cbo in CBOS_EXCLUIDOS:
-        return None
-    if cbo.startswith("2235"):
-        return "Enfermeiro"
-    if cbo in TECNICOS:
-        return "Tecnico de enfermagem"
-    if cbo in AUXILIARES:
-        return "Auxiliar de enfermagem"
-    if cbo.startswith("3222"):
-        return "Outros 3222 (instrumentador etc.)"
-    return None
+TECNICOS = cbo_enfermagem.TECNICOS
+AUXILIARES = cbo_enfermagem.AUXILIARES
+CBOS_EXCLUIDOS = cbo_enfermagem.CBOS_EXCLUIDOS
+categoria = cbo_enfermagem.categoria
 
 # ---------------- rotulos (conferidos no RAIS_vinculos_layout2023a2025.xlsx) ----------------
 SEXO = {"1": "Masculino", "2": "Feminino"}

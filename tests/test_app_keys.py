@@ -236,7 +236,7 @@ class TestKeysEstaticas:
     def test_key_de_grafico_tem_prefixo_da_aba(self, arvore):
         prefixos = ("visao_", "territorio_", "perfil_", "evolucao_",
                     "dicionario_", "sidebar_", "filtro_", "cruzamento_",
-                    "cnes_", "rais_", "sinan_")
+                    "cnes_", "rais_", "sinan_", "anvisa_")
         fora_do_padrao = []
         for no in ast.walk(arvore):
             if (isinstance(no, ast.Call) and isinstance(no.func, ast.Name)
@@ -2365,3 +2365,184 @@ class TestFormatoBrasileiro:
         """1.234, não 1,234."""
         funcao = next(f for f in self._funcoes(arvore) if f.name == "numero")
         assert ".replace" in ast.unparse(funcao)
+
+
+class TestAbaAnvisa:
+    """A aba de segurança do paciente (Anvisa)."""
+
+    FUNCOES_DA_ABA = (
+        "aba_seguranca_do_paciente", "_cartoes_anvisa", "_nsp_por_grupo",
+        "_nsp_por_uf", "_cobertura_por_categoria", "_cobertura_por_uf",
+        "_rodape_anvisa",
+    )
+
+    def _funcao(self, arvore, nome: str):
+        for no in ast.walk(arvore):
+            if isinstance(no, ast.FunctionDef) and no.name == nome:
+                return no
+        return None
+
+    def _textos(self, no) -> str:
+        return " ".join(" ".join(c.value.split()) for c in ast.walk(no)
+                        if isinstance(c, ast.Constant)
+                        and isinstance(c.value, str))
+
+    def _texto_da_aba(self, arvore) -> str:
+        """As funções da aba MAIS as constantes de módulo.
+
+        As notas longas moram em constantes (NOTA_UF_ANVISA etc.), fora do
+        corpo das funções: procurar só dentro delas não acha nada.
+        """
+        das_funcoes = " ".join(self._textos(self._funcao(arvore, f))
+                               for f in self.FUNCOES_DA_ABA)
+        return das_funcoes + " " + self._constantes(arvore)
+
+    def _constantes(self, arvore) -> str:
+        """Texto das constantes de módulo cujo nome fala da Anvisa."""
+        pedacos = []
+        for no in arvore.body:
+            if not isinstance(no, ast.Assign):
+                continue
+            nomes = [a.id for a in no.targets if isinstance(a, ast.Name)]
+            if any("ANVISA" in n for n in nomes):
+                pedacos.append(self._textos(no))
+        return " ".join(pedacos)
+
+    # ---------------- existe e está ligada ----------------
+
+    @pytest.mark.parametrize("nome", FUNCOES_DA_ABA)
+    def test_a_funcao_existe(self, arvore, nome):
+        assert self._funcao(arvore, nome) is not None
+
+    def test_a_aba_so_aparece_se_houver_dados(self, arvore):
+        """Igual ao SINAN: sem publicação, sem aba."""
+        fonte = ast.dump(self._funcao(arvore, "main"))
+        assert "anvisa_agregados" in fonte and "existe" in fonte
+        assert "indice_anvisa" in fonte
+
+    def test_o_main_trata_a_excecao(self, arvore):
+        """Arquivo que some entre o existe() e a leitura não derruba o app."""
+        fonte = ast.dump(self._funcao(arvore, "main"))
+        assert "AnvisaIndisponivel" in fonte
+
+    # ---------------- cartões ----------------
+
+    def test_os_tres_cartoes_existem(self, arvore):
+        rotulos = rotulos_de_cartao("_cartoes_anvisa")
+        assert len(rotulos) == 3, rotulos
+
+    def test_nenhum_numero_fixo_nos_cartoes(self, arvore):
+        """10.144, 11.417 e 55,4% saem do CSV, não do código."""
+        funcao = self._funcao(arvore, "_cartoes_anvisa")
+        texto = self._textos(funcao)
+        for numero in ("10144", "11417", "10.144", "11.417", "55,4", "55.4"):
+            assert numero not in texto, numero
+        fonte = ast.dump(funcao)
+        assert "totais" in fonte and "cobertura_geral" in fonte
+
+    def test_os_cartoes_nao_calculam_nada(self, arvore):
+        """Conta é do módulo de agregados; o cartão só formata."""
+        funcao = self._funcao(arvore, "_cartoes_anvisa")
+        operacoes = [no for no in ast.walk(funcao)
+                     if isinstance(no, ast.BinOp)]
+        assert not operacoes, "o cartão está fazendo conta"
+
+    # ---------------- keys ----------------
+
+    def test_as_keys_da_aba_sao_unicas(self, arvore):
+        keys = []
+        for nome in self.FUNCOES_DA_ABA:
+            for no in ast.walk(self._funcao(arvore, nome)):
+                if (isinstance(no, ast.Call) and isinstance(no.func, ast.Name)
+                        and no.func.id in HELPERS_DE_GRAFICO):
+                    for kw in no.keywords:
+                        if kw.arg == "key" and isinstance(kw.value,
+                                                          ast.Constant):
+                            keys.append(kw.value.value)
+        assert keys, "a aba não desenha gráfico nenhum"
+        assert len(keys) == len(set(keys)), keys
+        assert all(k.startswith("anvisa_") for k in keys), keys
+
+    # ---------------- nada sensível ----------------
+
+    COLUNAS_PROIBIDAS = ("cnes", "cnpj", "nome_fantasia", "razao_social",
+                         "nu_cnpj", "nome_razao_social", "municipio")
+
+    def test_a_aba_nao_le_coluna_sensivel(self, arvore):
+        """Agregado não leva código, nome nem CNPJ.
+
+        Varre os literais da aba: se algum nomear coluna de identificação,
+        alguém está lendo o que não devia estar publicado.
+        """
+        achados = []
+        for nome in self.FUNCOES_DA_ABA:
+            for no in ast.walk(self._funcao(arvore, nome)):
+                if isinstance(no, ast.Constant) and isinstance(no.value, str):
+                    texto = no.value.strip().lower()
+                    if texto in self.COLUNAS_PROIBIDAS:
+                        achados.append(f"{texto} em {nome}")
+        assert not achados, achados
+
+    def test_a_aba_so_le_arquivos_agregados(self, arvore):
+        """Nenhuma leitura direta de CSV ou parquet dentro da aba."""
+        proibidas = {"read_csv", "read_parquet", "open"}
+        achados = []
+        for nome in self.FUNCOES_DA_ABA:
+            for no in ast.walk(self._funcao(arvore, nome)):
+                if isinstance(no, ast.Call):
+                    alvo = getattr(no.func, "attr", None) or getattr(
+                        no.func, "id", None)
+                    if alvo in proibidas:
+                        achados.append(f"{alvo} em {nome}")
+        assert not achados, achados
+
+    # ---------------- vocabulário e notas ----------------
+
+    def test_todo_bloco_tem_o_responde(self, arvore):
+        """Gráfico que não responde pergunta do Canvas não entra na tela."""
+        blocos = ("_nsp_por_grupo", "_nsp_por_uf",
+                  "_cobertura_por_categoria", "_cobertura_por_uf")
+        for nome in blocos:
+            fonte = ast.dump(self._funcao(arvore, nome))
+            assert "_responde_anvisa" in fonte, nome
+
+    def test_o_responde_e_o_eixo_3(self, arvore):
+        assert "Responde" in self._textos(
+            self._funcao(arvore, "_responde_anvisa"))
+        constantes = self._constantes(arvore)
+        assert "Eixo 3" in constantes
+        assert "P 4.2" in constantes
+        assert "qualidade do cuidado" in constantes
+
+    def test_a_abertura_diz_que_cadastro_nao_e_funcionamento(self, arvore):
+        texto = self._textos(self._funcao(arvore,
+                                          "aba_seguranca_do_paciente"))
+        assert "RDC 36/2013" in texto
+        assert "Cadastro não garante que o núcleo funcione" in texto
+
+    def test_a_nota_da_uf(self, arvore):
+        assert "Contagem, sem taxa" in self._texto_da_aba(arvore)
+
+    def test_a_nota_do_tecnico(self, arvore):
+        texto = self._texto_da_aba(arvore)
+        assert "Saúde da Família" in texto and "UBS" in texto
+
+    def test_o_metodo_cobre_os_seis_pontos(self, arvore):
+        texto = self._textos(self._funcao(arvore, "_rodape_anvisa"))
+        for pedaco in ("TA_NUCLEO_SEGURANCA.csv", "23/12/2026",
+                       "é código CNES distinto",
+                       "TP_CLASSIFICACAO", "7.766", "5.655",
+                       "2.255", "530 hospitais",
+                       "falha de preenchimento do CNES",
+                       "DT_CADASTRO_PJ"):
+            assert pedaco in texto, pedaco
+
+    def test_sem_pizza(self, arvore):
+        for nome in self.FUNCOES_DA_ABA:
+            fonte = ast.dump(self._funcao(arvore, nome))
+            assert "pie" not in fonte.lower(), nome
+
+    def test_percentual_em_pt_br(self, arvore):
+        """Nada de :.1f solto: o percentual passa pelo pct_br."""
+        funcao = self._funcao(arvore, "_cartoes_anvisa")
+        assert "pct_br" in ast.dump(funcao)

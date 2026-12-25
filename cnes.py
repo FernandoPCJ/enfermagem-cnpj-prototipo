@@ -37,6 +37,7 @@ from pathlib import Path
 
 import pandas as pd
 
+import cbo_enfermagem
 from cnpj_agregados import preenchimento_do_campo, tipo_amigavel
 
 # --------------------------------------------------------------------------
@@ -165,8 +166,8 @@ def rotulo_competencia(competencia: str) -> str:
 # --------------------------------------------------------------------------
 # O filtro é por família, não por lista fechada de códigos.
 
-FAMILIA_ENFERMEIROS = "2235"
-FAMILIA_TECNICOS_AUXILIARES = "3222"
+FAMILIA_ENFERMEIROS = cbo_enfermagem.FAMILIA_ENFERMEIROS
+FAMILIA_TECNICOS_AUXILIARES = cbo_enfermagem.FAMILIA_TECNICOS_AUXILIARES
 PREFIXOS_ENFERMAGEM = (FAMILIA_ENFERMEIROS, FAMILIA_TECNICOS_AUXILIARES)
 
 # Confirmado no CBO_FAM2.dbf do pacote: 2235 = "Enfermeiros",
@@ -223,14 +224,9 @@ ORIGEM_COPIA = "cópia de CBO_02.dbf"
 # filtro por família — nunca uma lista fechada de inclusão. Assim um código
 # novo da família (223599, 3222F1) continua entrando automaticamente, e só
 # sai daqui quem for examinado e excluído de propósito.
-CBOS_EXCLUIDOS = {
-    "322255": "Técnico em agente comunitário de saúde: ocupação de ACS, não "
-              "de enfermagem",
-    "223570": "Perfusionista: opera circulação extracorpórea, formação "
-              "distinta da enfermagem",
-    "322225": "Instrumentador cirúrgico: ocupação de instrumentação, não "
-              "de enfermagem",
-}
+# A lista mora no cbo_enfermagem.py: uma regra só para CNES, RAIS e SINAN.
+# Nada de CBO é redefinido aqui.
+CBOS_EXCLUIDOS = cbo_enfermagem.CBOS_EXCLUIDOS
 
 # Classificação grossa, suficiente para a investigação
 CLASSE_ENFERMEIRO = "ENFERMEIRO"
@@ -281,21 +277,51 @@ def e_cbo_enfermagem(valor) -> bool:
             and not e_cbo_excluido(valor))
 
 
+# Tradução dos rótulos canônicos do cbo_enfermagem para as classes usadas
+# nos agregados e no app.
+_CLASSE_DA_CATEGORIA = {
+    cbo_enfermagem.ENFERMEIRO: CLASSE_ENFERMEIRO,
+    cbo_enfermagem.TECNICO: CLASSE_TECNICO,
+    cbo_enfermagem.AUXILIAR: CLASSE_AUXILIAR,
+    cbo_enfermagem.OUTROS_3222: CLASSE_OUTRA_ENFERMAGEM,
+}
+
+
+# Classe do CNES -> rótulo de exibição, pela fonte única. A aba CNES
+# mostrava as constantes cruas ("ENFERMEIRO"), diferentes das outras abas.
+ROTULO_DA_CLASSE = {
+    CLASSE_ENFERMEIRO: cbo_enfermagem.ROTULO_ENFERMEIRO,
+    CLASSE_TECNICO: cbo_enfermagem.ROTULO_TECNICO,
+    CLASSE_AUXILIAR: cbo_enfermagem.ROTULO_AUXILIAR,
+    CLASSE_OUTRA_ENFERMAGEM: cbo_enfermagem.ROTULO_OUTROS,
+}
+
+
+def rotulo_da_classe(classe) -> str:
+    """O rótulo de exibição de uma classe do CNES.
+
+    Devolve a própria classe quando não conhece: dado inesperado aparece
+    como veio em vez de sumir do gráfico.
+    """
+    return ROTULO_DA_CLASSE.get(classe, classe)
+
+
 def classifica_cbo(valor) -> str:
-    """Classe grossa do CBO, por família e pelos dois códigos mais comuns."""
+    """Classe do CBO, pela regra única do cbo_enfermagem.py.
+
+    Antes esta função reconhecia, na família 3222, só `322205` como técnico
+    e `322230` como auxiliar; técnico e auxiliar de especialidade (do
+    trabalho, de terapia intensiva, psiquiátrica, da ESF) caíam em "outra
+    ocupação de enfermagem" — 123.750 vínculos em 2026-08. O recorte total
+    não muda: o que muda é a repartição dentro dele.
+    """
     codigo = normaliza_cbo(valor)
-    familia = codigo[:4]
     if codigo in CBOS_EXCLUIDOS:
         return CLASSE_EXCLUIDA
-    if familia == FAMILIA_ENFERMEIROS:
-        return CLASSE_ENFERMEIRO
-    if familia == FAMILIA_TECNICOS_AUXILIARES:
-        if codigo == "322205":
-            return CLASSE_TECNICO
-        if codigo == "322230":
-            return CLASSE_AUXILIAR
-        return CLASSE_OUTRA_ENFERMAGEM
-    return CLASSE_FORA
+    categoria = cbo_enfermagem.categoria(codigo)
+    if categoria is None:
+        return CLASSE_FORA
+    return _CLASSE_DA_CATEGORIA[categoria]
 
 
 def rotulo_cbo(valor) -> str:

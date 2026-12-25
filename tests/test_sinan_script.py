@@ -108,9 +108,10 @@ class TestFiltroDeCbo:
         assert sinan.categoria_do_cbo("322240") == (
             "Outros 3222 (instrumentador etc.)")
 
-    def test_o_322225_vai_para_outros_3222(self, sinan):
-        assert sinan.categoria_do_cbo("322225") == (
-            "Outros 3222 (instrumentador etc.)")
+    @pytest.mark.parametrize("cbo", ["322225", "322255"])
+    def test_instrumentador_e_acs_estao_excluidos(self, sinan, cbo):
+        """Desde 23/12, pela regra única: fora do recorte, não "Outros"."""
+        assert sinan.categoria_do_cbo(cbo) is None
 
     def test_o_perfusionista_fica_fora(self, sinan):
         """223570: mesma exclusão do cnes.py e do rais_enfermagem.py."""
