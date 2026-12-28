@@ -76,6 +76,11 @@ enfermagem-cnpj-prototipo/
     profissionais_municipio.parquet
     profissionais_uf.parquet
     nacional.json
+  publicado/tic_saude/            # tabelas da TIC Saúde (Cetic.br)
+    tic_saude_enfermeiros_2024.csv       # 25 tabelas, formato longo
+    tic_saude_enfermeiros_2024_tabelas.csv
+    tic_saude_estabelecimentos_2025.csv  # 47 tabelas
+    tic_saude_estabelecimentos_2025_tabelas.csv
   publicado/anvisa_nsp/           # agregados da Anvisa (NSP)
     nsp_por_uf.csv                # cadastros e estabelecimentos por UF
     nsp_por_grupo.csv             # hospital, outros serviços, gestão, outros
@@ -103,7 +108,7 @@ enfermagem-cnpj-prototipo/
   app.py                          # etapa 2 (Streamlit)
   tests/                          # pytest, com zips falsos gerados nos próprios testes
   requirements.txt                # versões fixas, para o Streamlit Cloud
-  requirements-dev.txt            # o de cima + pytest
+  requirements-dev.txt            # o de cima + pytest e as libs de ingestão
   cnpj_publicacao.py              # gera a versão publicável
   cofen.py                        # leitura do COFEN e casamento de municípios
   cruzamento.py                   # indicadores CNPJ × COFEN
@@ -122,6 +127,19 @@ py -m venv .venv
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
+
+Para **rodar os testes ou regenerar os dados**, instale o de desenvolvimento
+no lugar desse — ele inclui o `requirements.txt` e mais o `pytest`, o
+`openpyxl` (planilhas da TIC Saúde) e os leitores de `.dbc` do DATASUS:
+
+```powershell
+pip install -r requirements-dev.txt
+```
+
+Só o `requirements.txt` vai para o Streamlit Cloud. O app lê apenas
+agregados já publicados (`.csv`, `.parquet`, `.json`) e nunca abre um
+`.xlsx` nem um `.dbc`, então essas bibliotecas não têm por que subir no
+deploy.
 
 Se o PowerShell bloquear a ativação:
 
@@ -204,6 +222,18 @@ python preparar_dados.py --somente-publicacao --competencia 2026-08
 ---
 
 ## Etapa 1 — preparar os dados
+
+> **Antes de qualquer script de ingestão**, instale as dependências de
+> desenvolvimento — elas não estão no `requirements.txt`, que é só do
+> deploy:
+>
+> ```powershell
+> pip install -r requirements-dev.txt
+> ```
+>
+> Sem isso, os scripts param com `ModuleNotFoundError`: `openpyxl` nas
+> planilhas da TIC Saúde, `datasus-dbc` e `dbfread` nos `.dbc` do CNES e do
+> SINAN.
 
 ```powershell
 python preparar_dados.py --competencia 2026-08 --origem dados\brutos\2026-08
@@ -332,7 +362,25 @@ Abas:
     CNES; nada da Anvisa é somado ao numerador. Nenhum número dos cartões
     está escrito no código — há teste que falha se estiver.
 
-   As abas 6 a 10 só aparecem quando os dados delas estão publicados; o resto
+11. **Tecnologia na enfermagem (TIC Saúde)** — infraestrutura de TIC,
+    telessaúde, capacitação e IA, pela pesquisa do Cetic.br. Lê
+    `publicado/tic_saude/`.
+
+    É a única aba construída sobre **pesquisa por amostra**, e isso muda
+    tudo: cada número é uma proporção **com margem de erro**, desenhada na
+    barra, escrita no rótulo e repetida no hover. Margem acima de 10 pontos
+    sai em cinza-claro, com aviso de **estimativa imprecisa**.
+
+    **Nada desta aba se soma nem se compara** com CNES, COFEN ou RAIS, que
+    contam registros — por isso ela não tem nenhum cartão de contagem. As
+    tabelas de "total" do pacote do Cetic, que projetam população a partir
+    da amostra, nem chegam a ser convertidas.
+
+    Só os recortes TOTAL, esfera administrativa e tipo de estabelecimento.
+    Região, faixa etária, localização e UBS existem nos CSV e ficam de
+    fora: margens acima de 15 pontos.
+
+   As abas 6 a 11 só aparecem quando os dados delas estão publicados; o resto
    do app funciona sem elas.
 
 ### Pontos de atenção (aba Território)
@@ -445,8 +493,10 @@ pyarrow==26.0.1
 plotly==7.2.0
 ```
 
-O `pytest` fica de fora do `requirements.txt` (está no `requirements-dev.txt`):
-não é preciso instalá-lo no servidor.
+O `pytest` fica de fora do `requirements.txt` (está no
+`requirements-dev.txt`), junto com o `openpyxl` e os leitores de `.dbc`: são
+dependências dos scripts de ingestão, e o app não abre `.xlsx` nem `.dbc` —
+lê só os agregados publicados. Não é preciso instalá-las no servidor.
 
 **4. O app não precisa de nenhum segredo nem variável de ambiente.** Se um dia
 precisar, use o painel de Secrets do Streamlit Cloud — `.streamlit/secrets.toml`
@@ -601,6 +651,8 @@ campo que identifique pessoa — só % preenchido e número de distintos.
 
 ### Instalação (uma vez)
 
+Já vêm no `requirements-dev.txt`; se preferir instalar só estes:
+
 ```powershell
 pip install datasus-dbc dbfread
 ```
@@ -616,8 +668,10 @@ de Python, o `converter_cnes_dbc.py` também aceita `pyreaddbc`:
 pip install pyreaddbc
 ```
 
-Não pude testar nenhum dos dois: este ambiente está sem internet e sem os
-pacotes. O script tenta os backends em ordem e diz qual usou.
+O script tenta os backends em ordem e diz qual usou. Em 28/12/2026 o
+`datasus-dbc` 0.1.3 com `dbfread` 2.0.7 leu os `.dbc` de CE, PE e RN sem
+precisar de compilador; são essas as versões fixadas no
+`requirements-dev.txt`.
 
 ### Processamento em lote (várias UFs)
 

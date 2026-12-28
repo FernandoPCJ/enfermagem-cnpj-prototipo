@@ -225,3 +225,25 @@ class TestNaoEscreveNoProjeto:
         anvisa.por_uf(publicado)
         anvisa.cobertura_geral(publicado)
         anvisa.cobertura_total_por_uf(publicado)
+
+
+class TestUfSemInformacao:
+    """"Não informada" não é UF: vai para o fim do gráfico, em cinza."""
+
+    @pytest.mark.parametrize("valor", ["Não informada", "não informada",
+                                       "Não informada "])
+    def test_reconhece(self, valor):
+        assert anvisa.e_uf_sem_informacao(valor)
+
+    @pytest.mark.parametrize("valor", ["CE", "SP", "RN", "BR"])
+    def test_uf_de_verdade(self, valor):
+        assert not anvisa.e_uf_sem_informacao(valor)
+
+    def test_continua_na_tabela(self, tmp_path):
+        """Some do ranking, não do dado: a contagem segue certa."""
+        pasta = tmp_path / "anvisa_nsp"
+        grava(pasta, "nsp_por_uf", ["uf", "cadastros", "estabelecimentos"],
+              POR_UF + [("Não informada", 37, 37)])
+        tabela = anvisa.por_uf(pasta)
+        assert "Não informada" in set(tabela["uf"])
+        assert int(tabela["estabelecimentos"].sum()) == 520 + 37

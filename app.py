@@ -31,6 +31,7 @@ import cnes_publicacao
 import anvisa_agregados
 import rais_agregados
 import sinan_agregados
+import tic_agregados
 import cnpj_agregados as agregados
 import cofen
 import cruzamento
@@ -2342,6 +2343,415 @@ def aba_saude_do_trabalhador() -> None:
     _rodape_sinan()
 
 # ======================================================================
+# Aba "Tecnologia na enfermagem (TIC Saúde)"
+#
+# Pesquisa AMOSTRAL. Três regras que valem para todo bloco daqui:
+#
+#   1. Nenhum número vai à tela sem a margem de erro. Barra de erro no
+#      gráfico, "±" no rótulo e no hover. Uma diferença de poucos pontos
+#      entre recortes pode não existir.
+#   2. Margem acima de 10 pontos: barra mais clara e aviso explícito. Não
+#      some do gráfico — some seria esconder que a pergunta foi feita.
+#   3. Nada daqui se compara com CNES, RAIS ou COFEN, que contam
+#      registros. Não há card de contagem nesta aba.
+# ======================================================================
+
+TIC_FONTE = (
+    "Cetic.br | NIC.br, Pesquisa TIC Saúde. Licença CC BY 4.0."
+)
+
+# Cinza-claro para a barra que a margem não sustenta.
+COR_IMPRECISA = "#C9D4DC"
+COR_TIC = CORES[0]
+
+AVISO_IMPRECISO = (
+    "Barras em cinza-claro: margem de erro acima de 10 pontos — "
+    "**estimativa imprecisa**, não serve para ordenar nem comparar."
+)
+
+
+def _responde_tic(eixo: str, pergunta: str) -> None:
+    st.caption(f"Responde: {eixo} — {pergunta}")
+
+
+def _rotulo_com_margem(resposta: str, margem) -> str:
+    """"Sempre (± 3,4)" — a margem entra no rótulo, não só no hover."""
+    if margem is None or pd.isna(margem):
+        return str(resposta)
+    return f"{resposta} (± {decimal_br(float(margem))})"
+
+
+def _cores_da_tabela(tabela) -> list[str]:
+    """Cinza para "não sabe"; cinza-claro para o que a margem não sustenta."""
+    cores = []
+    for _, linha in tabela.iterrows():
+        if tic_agregados.imprecisa(linha["margem_erro"]):
+            cores.append(COR_IMPRECISA)
+        elif tic_agregados.e_sem_informacao(linha["resposta"]):
+            cores.append(CINZAS_SEM_INFORMACAO[0])
+        else:
+            cores.append(COR_TIC)
+    return cores
+
+
+# O rótulo do Cetic para a prescrição eletrônica tem 46 caracteres e
+# estoura o eixo. Encurta na tela; o original continua no hover, porque é
+# ele que diz exatamente o que foi perguntado.
+ROTULOS_CURTOS_E15B = {
+    "No computador, em formato eletrônico e impressa":
+        "No computador (eletrônica, pode ser impressa)",
+}
+
+
+def _barras_tic(tabela, key: str, titulo: str = "", horizontal: bool = True,
+                altura: int = ALTURA_GRAFICO, curtos=None) -> None:
+    """O gráfico padrão da aba: barra com barra de erro.
+
+    `error_x`/`error_y` recebem a margem, então ela aparece desenhada, não
+    só escrita. É o que diferencia esta aba das outras: aqui o número sem
+    a margem não quer dizer nada.
+    """
+    pronta = tic_agregados.ordena_respostas(tabela)
+    pronta = pronta[pronta["proporcao"].notna()]
+    if pronta.empty:
+        st.info("Sem resposta nesta tabela — o Cetic traz só não resposta.")
+        return
+
+    pronta = pronta.copy()
+    curtos = curtos or {}
+    pronta["rotulo"] = [
+        _rotulo_com_margem(curtos.get(r["resposta"], r["resposta"]),
+                           r["margem_erro"])
+        for _, r in pronta.iterrows()]
+    cores = _cores_da_tabela(pronta)
+    margens = pronta["margem_erro"].fillna(0)
+
+    if horizontal:
+        fig = px.bar(pronta, x="proporcao", y="rotulo", orientation="h",
+                     title=titulo, error_x=margens,
+                     labels={"proporcao": "% (com margem de erro)",
+                             "rotulo": ""})
+        fig.update_yaxes(autorange="reversed")
+    else:
+        fig = px.bar(pronta, x="rotulo", y="proporcao", title=titulo,
+                     error_y=margens,
+                     labels={"proporcao": "% (com margem de erro)",
+                             "rotulo": ""})
+    fig.update_traces(
+        marker_color=cores,
+        hovertemplate="%{customdata[0]}<br>%{customdata[1]}%"
+                      " ± %{customdata[2]}<extra></extra>",
+        customdata=[[r["resposta"], decimal_br(r["proporcao"]),
+                     decimal_br(r["margem_erro"])
+                     if pd.notna(r["margem_erro"]) else "?"]
+                    for _, r in pronta.iterrows()])
+    mostra_grafico(fig, key=key, altura=altura)
+    if tic_agregados.tem_alguma_imprecisa(pronta):
+        st.caption(AVISO_IMPRECISO)
+
+
+def _cartao_tic(coluna, rotulo: str, codigo: str, publico: str,
+                resposta: str, ajuda: str) -> None:
+    """Cartão com a margem junto. Nenhum número fixo: tudo vem do CSV."""
+    proporcao, margem = tic_agregados.valor(codigo, publico, resposta)
+    with coluna:
+        if proporcao is None:
+            st.metric(rotulo, "—")
+            st.caption("Sem resposta nesta tabela.")
+            return
+        st.metric(rotulo, pct_br(proporcao))
+        if margem is not None:
+            st.caption(f"± {decimal_br(margem)} pontos · {ajuda}")
+        else:
+            st.caption(ajuda)
+
+
+# --------------------------------------------------- blocos da aba TIC --
+
+ENF = tic_agregados.PUBLICO_ENFERMEIROS
+EST = tic_agregados.PUBLICO_ESTABELECIMENTOS
+
+RESPOSTA_TEM_COMPUTADOR = "Têm computador disponível (de mesa, portátil ou tablet)"
+GRUPO_TREINAMENTO = "Treinamento ou capacitação"
+GRUPO_IA = "Inteligência Artificial"
+# Trechos, não a frase inteira: as afirmações do F2A têm 90 caracteres e
+# a redação muda entre edições. O tic_agregados exige que o trecho case com
+# exatamente um grupo, então ambiguidade falha alto em vez de sumir.
+AFIRMACOES_F2A = (
+    ("bem adaptados", "Sistemas adaptados<br>às necessidades"),
+    ("estão treinados", "Profissionais treinados<br>para usá-los"),
+)
+ESCALA_F2A = ("Discorda", "Não concorda nem discorda", "Concorda")
+ROTULO_DA_ESCALA = {"Discorda": "Discorda",
+                    "Não concorda nem discorda": "Neutro",
+                    "Concorda": "Concorda"}
+CORES_DA_ESCALA = {"Discorda": "#B4713D", "Neutro": "#C7C7C7",
+                   "Concorda": CORES[0]}
+
+# A redação anterior dizia "motivo mais citado". Todas as barras do D8
+# estão entre ~45% e ~55% com margens acima de 10 pontos: os intervalos se
+# sobrepõem e a amostra não sustenta ordenar. Dizer qual é o maior seria
+# ler ruído como achado.
+MOTIVO_CAPACITACAO = "Falta de pessoas capacitadas"
+
+# "Outros motivos" é categoria-resto, não motivo: fica em 2,9% e puxaria a
+# média para baixo, fazendo os motivos de verdade parecerem menos citados
+# do que são.
+MOTIVO_RESTO = "Outros motivos"
+
+
+def _nota_das_barreiras(motivos) -> str:
+    """A nota, com os dois números tirados do CSV."""
+    de_verdade = motivos[motivos["resposta"] != MOTIVO_RESTO]
+    # A faixa, não a média: entre o menor e o maior vão 26 pontos, e uma
+    # média sozinha faria os motivos parecerem equivalentes.
+    menor = float(de_verdade["proporcao"].min())
+    maior = float(de_verdade["proporcao"].max())
+    treinados, _ = tic_agregados.valor(
+        "F1D", ENF, f"{GRUPO_TREINAMENTO} — Sim")
+    em_cada = round(100 / treinados) if treinados else None
+    quantos = f"1 em {em_cada}" if em_cada else "poucos"
+    return (
+        f"Os motivos citados vão de cerca de {pct_br(menor, 0)} a "
+        f"{pct_br(maior, 0)} dos serviços que não usam IA, e os primeiros "
+        f"têm margens que se sobrepõem: a amostra não permite ordenar os "
+        f"motivos. Falta de pessoas capacitadas está entre eles; "
+        f"entre os enfermeiros, cerca de {quantos} fez capacitação em "
+        f"informática em saúde (bloco de formação)."
+    )
+
+
+def _acesso_tic() -> None:
+    """(a) Computador, internet e frequência de uso."""
+    st.markdown("#### Acesso a computador e internet")
+    _responde_tic("Eixo 3 · P 2.3 e Eixo 4 · P 2.1",
+                  "que infraestrutura de TIC a enfermagem tem à disposição")
+
+    colunas = st.columns(2)
+    _cartao_tic(colunas[0], "Com computador no estabelecimento", "E5", ENF,
+                RESPOSTA_TEM_COMPUTADOR, "enfermeiros, 2024")
+    _cartao_tic(colunas[1], "Usam sempre, entre quem tem", "E9", ENF,
+                "Sempre", "denominador diferente: só quem tem computador")
+
+    _barras_tic(tic_agregados.tabela("E6B", ENF), "tic_internet",
+                "Internet nos equipamentos do estabelecimento")
+    _barras_tic(tic_agregados.tabela("E9", ENF), "tic_frequencia",
+                "Com que frequência usam o computador no trabalho")
+    st.caption(
+        "Os dois cartões têm denominadores diferentes: o primeiro é sobre "
+        "todos os enfermeiros, o segundo só sobre quem tem computador. Não "
+        "se multiplicam.")
+
+
+def _pratica_tic() -> None:
+    """(b) Prescrição de enfermagem e telessaúde."""
+    st.markdown("#### Tecnologias na prática de enfermagem")
+    _responde_tic("Eixo 3 · P 3.1",
+                  "quais tecnologias a enfermagem usa no cuidado")
+
+    _barras_tic(tic_agregados.tabela("E15B", ENF), "tic_prescricao",
+                "Como a prescrição de enfermagem é registrada",
+                curtos=ROTULOS_CURTOS_E15B)
+
+    st.markdown("##### Telessaúde: o que existe e o que é usado")
+    servicos = tic_agregados.tabela("E14A", ENF)
+    indisponivel = servicos[servicos["resposta"].str.contains(
+        "Não está disponível", regex=False)].copy()
+    indisponivel["resposta"] = [
+        tic_agregados.grupo_e_resposta(r)[0]
+        for r in indisponivel["resposta"]]
+    _barras_tic(indisponivel, "tic_telessaude_indisponivel",
+                "Serviço NÃO disponível no estabelecimento", altura=420)
+    st.caption(
+        "A barra mede ausência: quanto maior, menos o serviço existe. Entre "
+        "quem tem computador, a telessaúde esbarra antes na falta do "
+        "serviço do que na falta de uso.")
+
+
+def _habilidades_tic() -> None:
+    """(c) Capacitação e IA generativa."""
+    st.markdown("#### Formação e uso de IA")
+    _responde_tic("Eixo 4 · P 2.2",
+                  "que habilidades digitais a enfermagem tem")
+
+    _barras_tic(tic_agregados.com_grupo("F1D", ENF, GRUPO_TREINAMENTO),
+                "tic_capacitacao",
+                "Fez curso de informática em saúde nos últimos 12 meses")
+    _barras_tic(tic_agregados.tabela("F3", ENF), "tic_ia_generativa",
+                "Usa recursos de inteligência artificial generativa")
+
+
+def _avaliacao_tic() -> None:
+    """(d) O que os próprios enfermeiros acham, em barras empilhadas."""
+    st.markdown("#### O que os enfermeiros acham dos sistemas")
+    _responde_tic("Eixo 4 · P 2.3",
+                  "como a enfermagem avalia as tecnologias que usa")
+
+    linhas, rotulos_do_eixo = [], []
+    for trecho, rotulo in AFIRMACOES_F2A:
+        try:
+            afirmacao = tic_agregados.grupo_por_trecho("F2A", ENF, trecho)
+            dados = tic_agregados.com_grupo("F2A", ENF, afirmacao)
+        except tic_agregados.TabelaAusente:
+            continue
+        rotulos_do_eixo.append((afirmacao, rotulo))
+        for _, linha in dados.iterrows():
+            if linha["resposta"] not in ESCALA_F2A:
+                continue
+            linhas.append({
+                "afirmacao": afirmacao,
+                "posicao": ROTULO_DA_ESCALA[linha["resposta"]],
+                "proporcao": linha["proporcao"],
+                "margem_erro": linha["margem_erro"],
+            })
+    if not linhas:
+        st.info("Sem a tabela F2A nesta publicação.")
+        return
+
+    quadro = pd.DataFrame(linhas)
+    fig = px.bar(quadro, x="proporcao", y="afirmacao", color="posicao",
+                 orientation="h",
+                 category_orders={"posicao": list(CORES_DA_ESCALA)},
+                 color_discrete_map=CORES_DA_ESCALA,
+                 labels={"proporcao": "% dos enfermeiros", "afirmacao": "",
+                         "posicao": ""},
+                 custom_data=["posicao", "margem_erro"])
+    fig.update_traces(
+        hovertemplate="%{customdata[0]}: %{x:.1f}%"
+                      " ± %{customdata[1]:.1f}<extra></extra>")
+    fig.update_yaxes(tickmode="array",
+                     tickvals=[a for a, _ in rotulos_do_eixo],
+                     ticktext=[r for _, r in rotulos_do_eixo])
+    mostra_grafico(fig, key="tic_avaliacao", altura=320)
+    st.caption(
+        "Empilhado soma 100% menos quem não soube responder. As margens "
+        "estão no hover: as diferenças entre as duas afirmações são "
+        "menores que elas.")
+
+
+def _inovacoes_tic() -> None:
+    """(e) Estabelecimentos 2025, público × privado."""
+    st.markdown("#### Inovação nos serviços de saúde")
+    _responde_tic("Eixo 3 · P 3.4",
+                  "que inovações os serviços de saúde adotaram")
+    st.caption(
+        "Outra edição e outra população: **gestores de estabelecimentos, "
+        "2025**. Não é a mesma gente das barras acima e não forma série "
+        "com elas.")
+
+    perguntas = [
+        ("B0", "Sim", "Prontuário eletrônico", "tic_inova_b0"),
+        ("B10", "Sim", "Integrado à RNDS", "tic_inova_b10"),
+        ("D5B", f"{GRUPO_IA} — Sim", "Usa inteligência artificial",
+         "tic_inova_d5b"),
+    ]
+    for codigo, resposta, titulo, key in perguntas:
+        try:
+            dados = tic_agregados.por_esfera(codigo, EST, resposta)
+        except tic_agregados.TicIndisponivel:
+            continue
+        dados = dados.copy()
+        dados["resposta"] = dados["categoria"]
+        _barras_tic(dados, key, titulo, altura=260)
+        if codigo == "B10":
+            nao_sabe, _ = tic_agregados.valor("B10", EST, "Não sabe")
+            if nao_sabe is not None:
+                st.caption(
+                    f"{pct_br(nao_sabe)} dos gestores responderam “não "
+                    f"sabe”; o valor real pode ser maior.")
+
+    try:
+        _barras_tic(tic_agregados.tabela("C2", EST), "tic_inova_c2",
+                    "Serviços de telessaúde disponíveis", altura=360)
+    except tic_agregados.TicIndisponivel:
+        pass
+
+
+def _barreiras_tic() -> None:
+    """(f) Por que não usam IA."""
+    st.markdown("#### O que trava a adoção")
+    _responde_tic("Eixo 3 · P 3.4",
+                  "que barreiras os serviços encontram para inovar")
+    try:
+        motivos = tic_agregados.resposta_unica("D8", EST, "Sim")
+    except tic_agregados.TicIndisponivel:
+        st.info("Sem a tabela D8 nesta publicação.")
+        return
+    _barras_tic(motivos, "tic_barreiras",
+                "Motivos para não usar IA, entre quem não usa", altura=420)
+    st.caption(_nota_das_barreiras(motivos))
+
+
+def _rodape_tic() -> None:
+    with st.expander("Fonte, amostra e método (TIC Saúde)"):
+        st.markdown(
+            "**Fonte.** Cetic.br | NIC.br, Pesquisa TIC Saúde — tabelas de "
+            "proporção e de margem de erro, licença **CC BY 4.0**. Edição "
+            "2024 (enfermeiros) e 2025 (estabelecimentos), baixadas em "
+            "28/12/2026.\n\n"
+            "**É pesquisa por amostra.** Todo número desta aba é uma "
+            "proporção estimada, nunca uma contagem. Por isso **nada daqui "
+            "se soma nem se compara** com CNES, COFEN ou RAIS, que contam "
+            "registros — e por isso as tabelas de “total” do pacote do "
+            "Cetic, que projetam população a partir da amostra, não são "
+            "sequer lidas pelo conversor.\n\n"
+            "**A margem de erro é parte do número.** Ela aparece desenhada "
+            "na barra, escrita no rótulo e repetida no hover. Acima de 10 "
+            "pontos a barra sai em cinza-claro: a estimativa não sustenta "
+            "ordenar nem comparar. Duas barras cujas margens se sobrepõem "
+            "podem estar na ordem inversa na população.\n\n"
+            "**Recortes.** Só TOTAL, esfera administrativa e tipo de "
+            "estabelecimento. Região, faixa etária, localização e UBS "
+            "existem nos CSV e ficam de fora: a amostra por célula é "
+            "pequena e as margens passam de 15 pontos.\n\n"
+            "**O hífen do Cetic é não resposta ao item** — está no "
+            "relatório metodológico. Não é “não se aplica”: essa é opção "
+            "de resposta, com coluna própria. No CSV vira célula vazia, e "
+            "a barra não é desenhada.\n\n"
+            "**Só enfermeiros.** A TIC Saúde entrevista médicos e "
+            "enfermeiros; o painel usa os enfermeiros. **Não há técnico "
+            "nem auxiliar de enfermagem** nesta base — justamente as duas "
+            "categorias que somam a maioria da força de trabalho em todas "
+            "as outras abas.\n\n"
+            "**2024 e 2025 não formam série.** A edição 2024 é a última "
+            "com profissionais; a 2025 pesquisou **apenas "
+            "estabelecimentos**. São populações diferentes respondendo "
+            "questionários diferentes: o bloco de inovações fala de "
+            "gestores, não dos enfermeiros das barras acima.\n\n"
+            "**O que esta base NÃO responde.** Os canais de comunicação "
+            "entre profissionais e serviços (Eixo 4 · O.6) não estão "
+            "cobertos pelas tabelas publicadas; e nada aqui descreve "
+            "técnicos e auxiliares. As tabelas F1G e F4 existem e foram "
+            "deixadas de fora: margens de 15 a 22 pontos."
+        )
+
+
+def aba_tecnologia_na_enfermagem() -> None:
+    st.subheader("Tecnologia na enfermagem (TIC Saúde)")
+    st.markdown(
+        "A **TIC Saúde (Cetic.br)** é uma pesquisa **por amostra**. Os "
+        "resultados são percentuais com **margem de erro**. Ela entrevista "
+        "só **enfermeiros** (sem técnicos e auxiliares); a edição **2024** "
+        "é a última com profissionais, a **2025** traz só os "
+        "estabelecimentos."
+    )
+    st.caption(TIC_FONTE)
+    _acesso_tic()
+    st.divider()
+    _pratica_tic()
+    st.divider()
+    _habilidades_tic()
+    st.divider()
+    _avaliacao_tic()
+    st.divider()
+    _inovacoes_tic()
+    st.divider()
+    _barreiras_tic()
+    st.divider()
+    _rodape_tic()
+
+
+# ======================================================================
 # Aba "Segurança do paciente (Anvisa)"
 #
 # Uma pergunta só, do Canvas de Dados: quais ferramentas de monitoramento,
@@ -2366,9 +2776,14 @@ NOTA_UF_ANVISA = (
     "Contagem, sem taxa: SP e MG lideram também por terem mais serviços."
 )
 
+# A redação anterior dizia que "o técnico fica abaixo", lado a lado com a
+# barra MAIS ALTA do gráfico — o técnico é a categoria com maior cobertura.
+# Era verdade no sentido pretendido (abaixo do que seria só no hospital) e
+# ilegível no gráfico.
 NOTA_TECNICO_ANVISA = (
-    "O técnico da Saúde da Família trabalha sobretudo em UBS, que raramente "
-    "têm NSP; por isso o técnico fica abaixo do que seria só no hospital."
+    "Mesmo sendo a categoria com maior cobertura, o técnico é puxado para "
+    "baixo pelo técnico da Saúde da Família, que atende sobretudo em UBS, "
+    "e UBS raramente tem NSP."
 )
 
 
@@ -2399,11 +2814,11 @@ def _nsp_por_grupo() -> None:
     st.markdown("#### Onde estão os núcleos cadastrados")
     _responde_anvisa()
     tabela = anvisa_agregados.por_grupo()
+    # Cor padrão, não a paleta por categoria: aquela pintava os grupos de
+    # cinza-escuro, e cinza no painel quer dizer sem informação.
     fig = px.bar(tabela, x="grupo", y="estabelecimentos",
                  labels={"grupo": "", "estabelecimentos": "estabelecimentos"},
-                 color="grupo",
-                 color_discrete_map=mapa_de_cores_de_categoria(
-                     tabela["grupo"]),
+                 color_discrete_sequence=[CORES[0]],
                  custom_data=["cadastros"])
     fig.update_traces(
         hovertemplate="%{x}<br>%{y:,} estabelecimentos"
@@ -2420,10 +2835,19 @@ def _nsp_por_uf() -> None:
     st.markdown("#### Estabelecimentos com NSP por UF")
     _responde_anvisa()
     tabela = anvisa_agregados.por_uf().sort_values("estabelecimentos")
+    # "Não informada" não é UF: vai para o fim e em cinza, como a raça/cor
+    # do SINAN. Ordenada junto com os estados, ela apareceria no meio do
+    # ranking como se fosse um.
+    sem_uf = tabela["uf"].map(anvisa_agregados.e_uf_sem_informacao)
+    tabela = pd.concat([tabela[sem_uf], tabela[~sem_uf]])
+    cores = [CINZAS_SEM_INFORMACAO[0] if marca else CORES[0]
+             for marca in tabela["uf"].map(
+                 anvisa_agregados.e_uf_sem_informacao)]
     fig = px.bar(tabela, x="estabelecimentos", y="uf", orientation="h",
                  labels={"estabelecimentos": "estabelecimentos", "uf": ""},
                  custom_data=["cadastros"])
     fig.update_traces(
+        marker_color=cores,
         hovertemplate="%{y}<br>%{x:,} estabelecimentos"
                       "<br>%{customdata[0]:,} cadastros<extra></extra>")
     mostra_grafico(fig, key="anvisa_uf", altura=max(ALTURA_GRAFICO, 620))
@@ -2465,11 +2889,16 @@ def _cobertura_por_uf() -> None:
         hovertemplate="%{y}<br>%{x:.1f}% dos vínculos"
                       "<br>%{customdata[0]:,} de %{customdata[1]:,}"
                       "<extra></extra>")
+    brasil = anvisa_agregados.cobertura_geral()
+    fig.add_vline(x=brasil, line_dash="dash", line_color="#8E3E52",
+                  annotation_text=f"Brasil {pct_br(brasil)}",
+                  annotation_position="top")
     mostra_grafico(fig, key="anvisa_cobertura_uf",
                    altura=max(ALTURA_GRAFICO, 620))
     st.caption(
         "As três categorias juntas. O denominador é o vínculo de enfermagem "
-        "do próprio CNES naquela UF.")
+        "do próprio CNES naquela UF. A linha tracejada é o Brasil, "
+        "calculado do CSV.")
 
 
 def _rodape_anvisa() -> None:
@@ -2600,6 +3029,11 @@ def main() -> None:
     if tem_sinan:
         indice_sinan = len(rotulos)
         rotulos.append("🩹 Saúde do trabalhador (SINAN)")
+    tem_tic = tic_agregados.existe()
+    indice_tic = None
+    if tem_tic:
+        indice_tic = len(rotulos)
+        rotulos.append("💻 Tecnologia na enfermagem (TIC Saúde)")
     tem_anvisa = anvisa_agregados.existe()
     indice_anvisa = None
     if tem_anvisa:
@@ -2650,6 +3084,17 @@ def main() -> None:
                     "Não consegui ler os agregados do SINAN em "
                     f"`publicado/sinan/`: {erro}. As outras abas continuam "
                     "funcionando.", icon="⚠️")
+    if indice_tic is not None:
+        with abas[indice_tic]:
+            try:
+                aba_tecnologia_na_enfermagem()
+            except tic_agregados.TicIndisponivel as erro:
+                # Arquivo que sumiu entre o existe() e a leitura, esquema
+                # inesperado, ou tabela que a edição não tem.
+                st.warning(
+                    "Não consegui ler os agregados da TIC Saúde em "
+                    f"`publicado/tic_saude/`: {erro}. As outras abas "
+                    "continuam funcionando.", icon="⚠️")
     if indice_anvisa is not None:
         with abas[indice_anvisa]:
             try:

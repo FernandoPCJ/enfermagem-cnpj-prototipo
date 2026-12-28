@@ -671,6 +671,106 @@ CNES que escreve em `publicado/`. **A RAIS não precisa ser regenerada** por
 causa desta mudança: a regra dela já era esta. Só o `publicado/rais/2025/`
 segue anterior à exclusão do `223570` — pendência antiga, de outra ordem.
 
+### TIC Saúde (Cetic.br)
+
+Pesquisa **amostral** sobre uso de TIC nos estabelecimentos de saúde e pelos
+profissionais. Entrou em 28/12/2026 como `scripts/tic_saude.py`. São
+**tabelas prontas, não microdados**: cada célula já é uma proporção
+estimada, com margem de erro.
+
+**Esta base não se soma nem se compara com as outras.** CNES, COFEN e RAIS
+contam registros; a TIC Saúde estima proporções a partir de uma amostra. Um
+número daqui ao lado de um número do CNES é comparação entre coisas
+diferentes, por mais que as unidades pareçam as mesmas.
+
+Daí a regra mais importante do conversor: as tabelas **`tabela_total` e
+`margem_de_erro_total`** do mesmo pacote **nunca são lidas**. São
+estimativas de população projetadas da amostra — e, postas ao lado do
+"1.818.920 vínculos" do CNES, seriam lidas como contagem concorrente. O
+script recusa esses arquivos **pelo nome, antes de abrir**, e há teste para
+cada variante do nome.
+
+**Só enfermeiros.** A edição 2024 pesquisou profissionais (médicos e
+enfermeiros); o recorte do projeto usa os enfermeiros. **Não há técnico nem
+auxiliar de enfermagem na TIC Saúde** — então esta base não responde nada
+sobre as duas categorias que são a maioria da força de trabalho em todas as
+outras bases do painel.
+
+**2024 é a última edição com profissionais.** A de 2025 (12ª) pesquisou
+**apenas estabelecimentos**. As duas não formam série de uma mesma coisa.
+
+**O hífen é NÃO RESPOSTA AO ITEM.** Está no relatório metodológico do
+Cetic, repetido em todas as pesquisas da casa. Não é "não se aplica" nem
+"sem casos na amostra" — e isso importa porque **"Não se aplica" existe como
+opção de resposta própria**, com coluna própria, em E6B e F2A. No CSV o
+hífen vira célula vazia, e o significado fica registrado no script e na
+saída do `--inspecionar`.
+
+**Toda proporção tem margem de erro.** As duas planilhas têm a mesma forma,
+célula a célula; o conversor junta pela posição e recusa a margem se as abas
+não baterem. Nenhuma proporção deve ser citada sem a margem: com amostra
+deste tamanho, diferenças de poucos pontos entre recortes podem não existir.
+
+**Saída.** `tic_saude_<publico>_<ano>.csv` em formato longo (`ano`,
+`publico`, `tabela`, `titulo`, `denominador`, `recorte`, `categoria`,
+`resposta`, `proporcao`, `margem_erro`) e
+`tic_saude_<publico>_<ano>_tabelas.csv` (`tabela`, `titulo`, `denominador`,
+`notas`). Quando o cabeçalho tem dois níveis, o grupo entra na `resposta`
+("Treinamento — Sim"): sem ele, "Sim" apareceria seis vezes por aba sem
+dizer de quê.
+
+**Leitura das planilhas.** O layout não é suposto: o script acha a linha
+`TOTAL` para saber onde começa o corpo, e deriva dela as linhas de
+cabeçalho. As pastas do Cetic declaram um desenho que não está dentro do
+zip, e o openpyxl quebra ao procurá-lo; o script desliga a leitura de
+imagem. O modo `read_only`, que também contorna, perde as mesclas — e sem
+mesclas não há como saber a que recorte pertence cada linha.
+
+Rodada de 28/12/2026 sobre a edição 2024 de enfermeiros: 25 tabelas, 10.165
+linhas, 2.101 sem proporção (não resposta).
+
+**Fonte.** Cetic.br, TIC Saúde 2024, tabelas em
+`tic_saude_2024_enfermeiros_tabela_xlsx_v1.0.zip`, licença CC BY 4.0,
+baixado em 28/12/2026.
+
+#### A aba "Tecnologia na enfermagem (TIC Saúde)"
+
+O `tic_agregados.py` lê `publicado/tic_saude/` no padrão do
+`anvisa_agregados.py`: exceções próprias (`TicIndisponivel`,
+`EsquemaInesperado` e `TabelaAusente`, as duas últimas subclasses da
+primeira para a aba tratar tudo com um aviso só), colunas validadas na
+leitura e `existe()` checando as duas edições.
+
+**O que esta aba faz de diferente das outras.** É a única sobre pesquisa
+amostral, então a margem de erro é parte do número, não nota de rodapé:
+
+- toda figura recebe `error_x`/`error_y` — a margem aparece **desenhada**;
+- o rótulo do eixo traz `(± n)` e o hover repete;
+- margem acima de **10 pontos** pinta a barra de cinza-claro, com aviso de
+  estimativa imprecisa. Em D8 isso vale para 7 das 9 barras, e em C2 para
+  3 das 6 — sem a marcação, o gráfico seria lido como ranking;
+- não há nenhum cartão de contagem, e o rodapé diz explicitamente que nada
+  daqui se soma nem se compara com CNES, COFEN ou RAIS.
+
+**Recortes bloqueados na origem.** `tabela()` só aceita TOTAL, esfera
+administrativa e tipo de estabelecimento; pedir "REGIÃO" **levanta exceção**
+em vez de devolver dado. O dado existe no CSV — há teste provando isso. O
+bloqueio é da consulta, porque o jeito de uma margem de 18 pontos virar
+gráfico é alguém conseguir pedi-la sem perceber.
+
+**Afirmações casadas por trecho.** As frases do F2A têm 90 caracteres e
+mudam de redação entre edições. `grupo_por_trecho()` casa por fragmento e
+exige **exatamente um** resultado: ambíguo falha alto, em vez de escolher o
+primeiro. Escrevi a frase inteira na primeira tentativa, errei a redação e
+o bloco sumiu calado — foi o que motivou a função.
+
+**Denominadores diferentes na mesma tela.** O cartão "com computador" fala
+de todos os enfermeiros; o "usam sempre" só de quem tem computador. A aba
+diz isso embaixo dos dois, porque multiplicá-los daria um número sem
+sentido.
+
+**Tabelas deixadas de fora:** F1G e F4, com margens de 15 a 22 pontos.
+
 #### A aba "Segurança do paciente (Anvisa)"
 
 O `anvisa_agregados.py` lê `publicado/anvisa_nsp/` no mesmo padrão do

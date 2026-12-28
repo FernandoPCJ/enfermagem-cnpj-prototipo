@@ -162,6 +162,15 @@ def por_grupo(raiz=None) -> pd.DataFrame:
             .drop(columns="_ordem").reset_index(drop=True))
 
 
+# A linha que o anvisa_nsp.py grava quando a UF vem em branco ou como 99.
+UF_SEM_INFORMACAO = "Não informada"
+
+
+def e_uf_sem_informacao(valor) -> bool:
+    """Se a "UF" não é UF. Vai para o fim do gráfico, em cinza."""
+    return str(valor).strip().lower().startswith("não informada")
+
+
 def por_uf(raiz=None) -> pd.DataFrame:
     """Estabelecimentos por UF, do maior para o menor."""
     return (le("nsp_por_uf", raiz)

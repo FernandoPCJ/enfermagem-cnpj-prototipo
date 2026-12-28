@@ -236,7 +236,7 @@ class TestKeysEstaticas:
     def test_key_de_grafico_tem_prefixo_da_aba(self, arvore):
         prefixos = ("visao_", "territorio_", "perfil_", "evolucao_",
                     "dicionario_", "sidebar_", "filtro_", "cruzamento_",
-                    "cnes_", "rais_", "sinan_", "anvisa_")
+                    "cnes_", "rais_", "sinan_", "anvisa_", "tic_")
         fora_do_padrao = []
         for no in ast.walk(arvore):
             if (isinstance(no, ast.Call) and isinstance(no.func, ast.Name)
@@ -2524,8 +2524,43 @@ class TestAbaAnvisa:
         assert "Contagem, sem taxa" in self._texto_da_aba(arvore)
 
     def test_a_nota_do_tecnico(self, arvore):
+        """A redação de 28/12, não a anterior.
+
+        A versão antiga dizia que "o técnico fica abaixo", ao lado da barra
+        MAIS ALTA do gráfico — o técnico é a categoria com maior cobertura.
+        O teste anterior só exigia "Saúde da Família" e "UBS", que estão nas
+        duas versões: por isso não pegou a troca que ficou por fazer.
+        """
         texto = self._texto_da_aba(arvore)
-        assert "Saúde da Família" in texto and "UBS" in texto
+        assert "Mesmo sendo a categoria com maior cobertura" in texto
+        assert "puxado para baixo" in texto
+        assert "UBS raramente tem NSP" in texto
+
+    def test_a_nota_antiga_do_tecnico_saiu(self, arvore):
+        texto = self._texto_da_aba(arvore)
+        assert "fica abaixo do que seria só no hospital" not in texto
+
+    def test_as_barras_do_grupo_nao_sao_cinzas(self, arvore):
+        """Cinza no painel quer dizer sem informação."""
+        fonte = ast.dump(self._funcao(arvore, "_nsp_por_grupo"))
+        assert "mapa_de_cores_de_categoria" not in fonte
+        assert "CORES" in fonte
+
+    def test_uf_sem_informacao_vai_para_o_fim_em_cinza(self, arvore):
+        fonte = ast.dump(self._funcao(arvore, "_nsp_por_uf"))
+        assert "e_uf_sem_informacao" in fonte
+        assert "CINZAS_SEM_INFORMACAO" in fonte
+
+    def test_a_cobertura_por_uf_tem_a_linha_do_brasil(self, arvore):
+        funcao = self._funcao(arvore, "_cobertura_por_uf")
+        fonte = ast.dump(funcao)
+        assert "add_vline" in fonte
+        assert "cobertura_geral" in fonte
+
+    def test_a_linha_do_brasil_nao_e_fixa(self, arvore):
+        texto = self._textos(self._funcao(arvore, "_cobertura_por_uf"))
+        for numero in ("55,4", "55.4", "55,42"):
+            assert numero not in texto, numero
 
     def test_o_metodo_cobre_os_seis_pontos(self, arvore):
         texto = self._textos(self._funcao(arvore, "_rodape_anvisa"))
@@ -2546,3 +2581,229 @@ class TestAbaAnvisa:
         """Nada de :.1f solto: o percentual passa pelo pct_br."""
         funcao = self._funcao(arvore, "_cartoes_anvisa")
         assert "pct_br" in ast.dump(funcao)
+
+
+class TestAbaTicSaude:
+    """A aba de tecnologia (TIC Saúde).
+
+    O que estes testes protegem, acima de tudo: que nenhum número desta
+    aba apareça sem a margem de erro. É pesquisa por amostra — a
+    proporção sozinha não quer dizer nada.
+    """
+
+    FUNCOES_DA_ABA = (
+        "aba_tecnologia_na_enfermagem", "_acesso_tic", "_pratica_tic",
+        "_habilidades_tic", "_avaliacao_tic", "_inovacoes_tic",
+        "_barreiras_tic", "_rodape_tic", "_cartao_tic", "_barras_tic",
+    )
+    BLOCOS = ("_acesso_tic", "_pratica_tic", "_habilidades_tic",
+              "_avaliacao_tic", "_inovacoes_tic", "_barreiras_tic")
+
+    def _funcao(self, arvore, nome):
+        for no in ast.walk(arvore):
+            if isinstance(no, ast.FunctionDef) and no.name == nome:
+                return no
+        return None
+
+    def _textos(self, no) -> str:
+        return " ".join(" ".join(c.value.split()) for c in ast.walk(no)
+                        if isinstance(c, ast.Constant)
+                        and isinstance(c.value, str))
+
+    def _constantes(self, arvore) -> str:
+        pedacos = []
+        for no in arvore.body:
+            if isinstance(no, ast.Assign) and any(
+                    any(marca in getattr(a, "id", "")
+                        for marca in ("TIC", "F2A", "IMPRECIS", "NOTA_",
+                                      "ESCALA", "ROTULOS_CURTOS",
+                                      "MOTIVO_"))
+                    for a in no.targets):
+                pedacos.append(self._textos(no))
+        return " ".join(pedacos)
+
+    # ---------------- existe e está ligada ----------------
+
+    @pytest.mark.parametrize("nome", FUNCOES_DA_ABA)
+    def test_a_funcao_existe(self, arvore, nome):
+        assert self._funcao(arvore, nome) is not None
+
+    def test_a_aba_so_aparece_se_houver_dados(self, arvore):
+        fonte = ast.dump(self._funcao(arvore, "main"))
+        assert "tic_agregados" in fonte and "indice_tic" in fonte
+
+    def test_o_main_trata_a_excecao(self, arvore):
+        assert "TicIndisponivel" in ast.dump(self._funcao(arvore, "main"))
+
+    # ---------------- a margem é obrigatória ----------------
+
+    def test_todo_grafico_desenha_a_margem(self, arvore):
+        """error_x ou error_y em toda figura da aba, sem exceção."""
+        sem_margem = []
+        for nome in self.FUNCOES_DA_ABA:
+            for no in ast.walk(self._funcao(arvore, nome)):
+                if not isinstance(no, ast.Call):
+                    continue
+                if getattr(getattr(no.func, "value", None), "id",
+                           None) != "px":
+                    continue
+                argumentos = {kw.arg for kw in no.keywords}
+                if not argumentos & {"error_x", "error_y", "color"}:
+                    sem_margem.append(f"px.{no.func.attr} em {nome}")
+        assert not sem_margem, sem_margem
+
+    def test_o_cartao_mostra_a_margem(self, arvore):
+        fonte = ast.dump(self._funcao(arvore, "_cartao_tic"))
+        assert "margem" in fonte
+        assert "±" in self._textos(self._funcao(arvore, "_cartao_tic"))
+
+    def test_o_rotulo_carrega_a_margem(self, arvore):
+        assert "±" in self._textos(self._funcao(arvore,
+                                                "_rotulo_com_margem"))
+
+    def test_o_hover_carrega_a_margem(self, arvore):
+        assert "±" in self._textos(self._funcao(arvore, "_barras_tic"))
+
+    def test_margem_larga_fica_mais_clara(self, arvore):
+        fonte = ast.dump(self._funcao(arvore, "_cores_da_tabela"))
+        assert "imprecisa" in fonte and "COR_IMPRECISA" in fonte
+
+    def test_o_aviso_de_imprecisao_existe(self, arvore):
+        constantes = self._constantes(arvore)
+        assert "estimativa imprecisa" in constantes
+        assert "10 pontos" in constantes
+
+    # ---------------- cards ----------------
+
+    def test_nenhum_numero_fixo_nos_cards(self, arvore):
+        """98,7% e 91,1% saem do CSV, não do código."""
+        texto = " ".join(self._textos(self._funcao(arvore, n))
+                         for n in ("_acesso_tic", "_cartao_tic"))
+        for numero in ("98.7", "98,7", "91.1", "91,1", "19.3", "19,3"):
+            assert numero not in texto, numero
+
+    def test_o_card_pega_o_valor_do_modulo(self, arvore):
+        assert "valor" in ast.dump(self._funcao(arvore, "_cartao_tic"))
+
+    def test_o_card_nao_faz_conta(self, arvore):
+        funcao = self._funcao(arvore, "_cartao_tic")
+        assert not [no for no in ast.walk(funcao)
+                    if isinstance(no, ast.BinOp)]
+
+    # ---------------- nada de tabela total ----------------
+
+    def test_a_aba_nao_menciona_tabela_total(self, arvore):
+        """Estimativa de população não entra, nem por engano."""
+        proibidos = ("tabela_total", "_total.csv", "margem_de_erro_total")
+        for nome in self.FUNCOES_DA_ABA:
+            texto = self._textos(self._funcao(arvore, nome)).lower()
+            for proibido in proibidos:
+                assert proibido not in texto, (nome, proibido)
+
+    def test_a_aba_nao_le_csv_direto(self, arvore):
+        proibidas = {"read_csv", "read_parquet", "open"}
+        achados = []
+        for nome in self.FUNCOES_DA_ABA:
+            for no in ast.walk(self._funcao(arvore, nome)):
+                if isinstance(no, ast.Call):
+                    alvo = getattr(no.func, "attr", None) or getattr(
+                        no.func, "id", None)
+                    if alvo in proibidas:
+                        achados.append(f"{alvo} em {nome}")
+        assert not achados, achados
+
+    def test_so_os_recortes_permitidos(self, arvore):
+        """Nenhum literal de recorte de amostra pequena."""
+        for nome in self.FUNCOES_DA_ABA:
+            texto = self._textos(self._funcao(arvore, nome))
+            for recorte in ("REGIÃO", "FAIXA ETÁRIA", "LOCALIZAÇÃO"):
+                assert recorte not in texto, (nome, recorte)
+
+    # ---------------- keys ----------------
+
+    def test_as_keys_sao_unicas_e_prefixadas(self, arvore):
+        keys = []
+        for nome in self.FUNCOES_DA_ABA:
+            for no in ast.walk(self._funcao(arvore, nome)):
+                if (isinstance(no, ast.Call) and isinstance(no.func, ast.Name)
+                        and no.func.id in HELPERS_DE_GRAFICO):
+                    for kw in no.keywords:
+                        if kw.arg == "key" and isinstance(kw.value,
+                                                          ast.Constant):
+                            keys.append(kw.value.value)
+        assert keys
+        assert len(keys) == len(set(keys)), keys
+        assert all(k.startswith("tic_") for k in keys), keys
+
+    # ---------------- vocabulário ----------------
+
+    def test_todo_bloco_tem_o_responde(self, arvore):
+        for nome in self.BLOCOS:
+            assert "_responde_tic" in ast.dump(self._funcao(arvore, nome)), \
+                nome
+
+    def test_a_abertura_diz_que_e_amostra(self, arvore):
+        texto = self._textos(self._funcao(arvore,
+                                          "aba_tecnologia_na_enfermagem"))
+        assert "por amostra" in texto
+        assert "margem de erro" in texto
+        assert "sem técnicos e auxiliares" in texto
+
+    def test_a_abertura_cita_a_licenca(self, arvore):
+        assert "CC BY 4.0" in self._constantes(arvore)
+
+    def test_sem_pizza(self, arvore):
+        for nome in self.FUNCOES_DA_ABA:
+            assert "pie" not in ast.dump(
+                self._funcao(arvore, nome)).lower(), nome
+
+    def test_o_metodo_cobre_os_pontos(self, arvore):
+        texto = self._textos(self._funcao(arvore, "_rodape_tic"))
+        for pedaco in ("CC BY 4.0", "amostra", "margem de erro",
+                       "não resposta", "não se aplica",
+                       "técnico", "não formam série", "F1G", "F4",
+                       "O.6"):
+            assert pedaco in texto, pedaco
+
+    def test_o_metodo_proibe_comparar_com_contagem(self, arvore):
+        texto = self._textos(self._funcao(arvore, "_rodape_tic"))
+        assert "CNES" in texto and "COFEN" in texto
+        assert "nada daqui se soma nem se compara" in texto
+
+    def test_a_nota_do_b10_vem_do_csv(self, arvore):
+        """22,6% é calculado, não escrito."""
+        funcao = self._funcao(arvore, "_inovacoes_tic")
+        texto = self._textos(funcao)
+        assert "22,6" not in texto and "22.6" not in texto
+        assert "não sabe" in texto.lower()
+        assert "valor" in ast.dump(funcao)
+
+    def test_a_nota_das_barreiras_nao_afirma_ordem(self, arvore):
+        """As barras do D8 se sobrepõem: não dá para dizer qual é o maior."""
+        texto = self._textos(self._funcao(arvore, "_nota_das_barreiras"))
+        assert "não permite ordenar os motivos" in texto
+        assert "margens que se sobrepõem" in texto
+        assert "vão de cerca de" in texto
+        assert "Falta de pessoas capacitadas" in texto
+
+    def test_a_nota_das_barreiras_vem_do_csv(self, arvore):
+        """"cerca de metade" e "1 em 5" são calculados, não escritos."""
+        funcao = self._funcao(arvore, "_nota_das_barreiras")
+        texto = self._textos(funcao)
+        for numero in ("1 em 5", "36%", "62%", "19,3", "19.3"):
+            assert numero not in texto, numero
+        fonte = ast.dump(funcao)
+        assert "min" in fonte and "max" in fonte and "valor" in fonte
+
+    def test_a_media_das_barreiras_ignora_o_resto(self, arvore):
+        """"Outros motivos" é categoria-resto: puxaria a média para baixo."""
+        funcao = self._funcao(arvore, "_nota_das_barreiras")
+        assert "MOTIVO_RESTO" in ast.dump(funcao)
+
+    def test_o_rotulo_curto_guarda_o_original(self, arvore):
+        """Encurta no eixo; o hover continua dizendo o que foi perguntado."""
+        constantes = self._constantes(arvore)
+        assert "No computador (eletrônica, pode ser impressa)" in constantes
+        assert "No computador, em formato eletrônico e impressa" in constantes
+        fonte = ast.dump(self._funcao(arvore, "_barras_tic"))
+        assert "customdata" in fonte

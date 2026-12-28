@@ -1,3 +1,24 @@
-# Só para rodar os testes localmente; o Streamlit Cloud não instala este arquivo.
+# Dependências de DESENVOLVIMENTO: rodar os testes e regenerar os dados.
+#
+# O Streamlit Community Cloud NÃO instala este arquivo — ele lê só o
+# requirements.txt. Nada aqui pode ser necessário para o app rodar: o app
+# lê apenas os agregados já publicados (.csv, .parquet, .json), nunca um
+# .xlsx ou um .dbc. Manter esta separação é o que impede o deploy de
+# carregar leitor de planilha e descompressor de DBF que ele não usa.
 -r requirements.txt
+
+# --- testes ---
 pytest==8.4.2
+
+# --- scripts de ingestão ---
+# Cada linha diz qual script quebra sem ela, para a próxima pessoa que
+# receber um ModuleNotFoundError saber o que estava tentando fazer.
+
+# scripts/tic_saude.py — planilhas .xlsx da TIC Saúde (Cetic.br).
+openpyxl==3.1.5
+
+# cnes_dbc.py, usado por scripts/processar_cnes.py, explorar_cnes_pf.py e
+# sinan_enfermagem.py — arquivos .dbc do DATASUS (DBF comprimido em PKWare
+# DCL). São dois pacotes: um descomprime, o outro lê o DBF.
+datasus-dbc==0.1.3
+dbfread==2.0.7
